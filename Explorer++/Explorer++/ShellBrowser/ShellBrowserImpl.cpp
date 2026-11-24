@@ -1444,16 +1444,21 @@ std::optional<std::vector<std::wstring>> ShellBrowserImpl::GetFilePathsForMerge(
 	return items;
 }
 
+bool ShellBrowserImpl::CanShowLinkTarget() const
+{
+	return !!MaybeGetShowLinkTargetItem();
+}
+
 void ShellBrowserImpl::ShowLinkTarget()
 {
-	int index = ListView_GetNextItem(m_listView, -1, LVNI_FOCUSED | LVNI_SELECTED);
+	auto index = MaybeGetShowLinkTargetItem();
 
-	if (index == -1)
+	if (!index)
 	{
 		return;
 	}
 
-	const auto &item = GetItemByIndex(index);
+	const auto &item = GetItemByIndex(*index);
 
 	PidlAbsolute target;
 	HRESULT hr = MaybeResolveLinkTarget(m_listView, item.pidlComplete.Raw(), target);
@@ -1473,6 +1478,18 @@ void ShellBrowserImpl::ShowLinkTarget()
 	auto navigateParams = NavigateParams::Normal(targetParent.Raw());
 	navigateParams.itemsToSelect = { target };
 	m_browser->GetActiveTabBar()->CreateNewTab(navigateParams, { .selected = true });
+}
+
+std::optional<int> ShellBrowserImpl::MaybeGetShowLinkTargetItem() const
+{
+	int index = ListView_GetNextItem(m_listView, -1, LVNI_FOCUSED | LVNI_SELECTED);
+
+	if (index == -1)
+	{
+		return std::nullopt;
+	}
+
+	return index;
 }
 
 void ShellBrowserImpl::CopySelectedItemsToFolder(TransferAction action)

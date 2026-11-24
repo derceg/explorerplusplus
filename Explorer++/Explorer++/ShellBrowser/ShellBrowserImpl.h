@@ -109,6 +109,7 @@ public:
 	void SplitFile() override;
 	bool CanMergeFiles() const override;
 	void MergeFiles() override;
+	bool CanShowLinkTarget() const override;
 	void ShowLinkTarget() override;
 	void SelectAllItems() override;
 	void InvertSelection() override;
@@ -465,6 +466,7 @@ private:
 	void CopySelectedItemsToFolder(TransferAction action);
 	std::optional<std::wstring> GetFilePathForSplit() const;
 	std::optional<std::vector<std::wstring>> GetFilePathsForMerge() const;
+	std::optional<int> MaybeGetShowLinkTargetItem() const;
 
 	// Listview header context menu
 	void OnListViewHeaderRightClick(const POINTS &cursorPos);

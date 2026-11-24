@@ -224,6 +224,11 @@ void ShellBrowserFake::MergeFiles()
 {
 }
 
+bool ShellBrowserFake::CanShowLinkTarget() const
+{
+	return false;
+}
+
 void ShellBrowserFake::ShowLinkTarget()
 {
 }

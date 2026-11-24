@@ -103,6 +103,9 @@ bool BrowserCommandController::IsCommandEnabled(int command) const
 	case IDM_EDIT_WILDCARDDESELECT:
 		return GetActiveShellBrowser()->CanStartWildcardSelection(SelectionType::Deselect);
 
+	case IDM_EDIT_RESOLVELINK:
+		return GetActiveShellBrowser()->CanShowLinkTarget();
+
 	case IDM_VIEW_DECREASE_TEXT_SIZE:
 		return CanChangeMainFontSize(FontSizeType::Decrease);
 

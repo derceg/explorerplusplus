@@ -696,6 +696,7 @@ MenuItemEnabledCallback MainMenu::MaybeGetEnabledCallback(WORD id) const
 	case IDM_EDIT_PASTE_SYMBOLIC_LINK:
 	case IDM_EDIT_COPYTOFOLDER:
 	case IDM_EDIT_MOVETOFOLDER:
+	case IDM_EDIT_RESOLVELINK:
 	case IDM_EDIT_SELECTNONE:
 	case IDM_EDIT_WILDCARDDESELECT:
 	case IDM_VIEW_DECREASE_TEXT_SIZE:
@@ -713,7 +714,6 @@ MenuItemEnabledCallback MainMenu::MaybeGetEnabledCallback(WORD id) const
 			return m_browser->GetCommandController()->IsCommandEnabled(id);
 		};
 
-	case IDM_EDIT_RESOLVELINK:
 	case IDM_ACTIONS_DESTROYFILES:
 		return [this]
 		{
