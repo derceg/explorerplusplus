@@ -91,6 +91,9 @@ bool BrowserCommandController::IsCommandEnabled(int command) const
 	case IDM_FILE_OPENCOMMANDPROMPTADMINISTRATOR:
 		return CanStartCommandPrompt();
 
+	case IDM_FILE_COPYCOLUMNTEXT:
+		return GetActiveShellBrowser()->CanCopyColumnTextToClipboard();
+
 	case IDM_EDIT_UNDO:
 		return m_appServices->GetFileActionHandler()->CanUndo();
 
@@ -222,6 +225,10 @@ void BrowserCommandController::ExecuteCommand(int command, OpenFolderDisposition
 
 	case IDM_FILE_COPYFOLDERPATH:
 		CopyFolderPath();
+		break;
+
+	case IDM_FILE_COPYCOLUMNTEXT:
+		GetActiveShellBrowser()->CopyColumnTextToClipboard();
 		break;
 
 	case IDM_FILE_EXIT:

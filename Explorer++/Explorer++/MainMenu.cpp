@@ -681,6 +681,7 @@ MenuItemEnabledCallback MainMenu::MaybeGetEnabledCallback(WORD id) const
 	case IDM_FILE_OPENCOMMANDPROMPTADMINISTRATOR:
 	case IDM_FILE_COPYITEMPATH:
 	case IDM_FILE_COPYUNIVERSALFILEPATHS:
+	case IDM_FILE_COPYCOLUMNTEXT:
 	case IDM_FILE_SETFILEATTRIBUTES:
 	case IDM_FILE_DELETE:
 	case IDM_FILE_DELETEPERMANENTLY:
@@ -710,16 +711,6 @@ MenuItemEnabledCallback MainMenu::MaybeGetEnabledCallback(WORD id) const
 		return [this, id]
 		{
 			return m_browser->GetCommandController()->IsCommandEnabled(id);
-		};
-
-	case IDM_FILE_COPYCOLUMNTEXT:
-		return [this]
-		{
-			auto *shellBrowser =
-				m_browser->GetActiveTabBar()->GetSelectedTab().GetShellBrowserImpl();
-
-			return shellBrowser->GetNumSelected() > 0
-				&& (shellBrowser->GetViewMode() == ViewMode::Details);
 		};
 
 	case IDM_EDIT_RESOLVELINK:

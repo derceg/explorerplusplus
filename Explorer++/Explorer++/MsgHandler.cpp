@@ -17,7 +17,6 @@
 #include "PlatformContext.h"
 #include "Runtime.h"
 #include "SelectColumnsDialog.h"
-#include "ShellBrowser/ColumnHelper.h"
 #include "ShellBrowser/NavigateParams.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
 #include "ShellBrowser/ShellNavigationController.h"
@@ -26,7 +25,6 @@
 #include "TabBar.h"
 #include "TabBarBacking.h"
 #include "TabBarBackingView.h"
-#include "../Helper/BulkClipboardWriter.h"
 #include "../Helper/DpiCompatibility.h"
 #include "../Helper/Helper.h"
 #include "../Helper/ListViewHelper.h"
@@ -469,52 +467,6 @@ void Explorerplusplus::UpdateLayout()
 
 	auto res = RedrawWindow(m_hwnd, nullptr, nullptr, RDW_ALLCHILDREN | RDW_UPDATENOW);
 	CHECK(res);
-}
-
-void Explorerplusplus::CopyColumnInfoToClipboard()
-{
-	const auto &currentColumns = m_pActiveShellBrowser->GetCurrentColumnSet();
-
-	std::wstring strColumnInfo;
-	int nActiveColumns = 0;
-
-	for (const auto &column : currentColumns)
-	{
-		if (column.checked)
-		{
-			strColumnInfo += GetColumnName(m_resourceLoader, column.type) + L"\t";
-
-			nActiveColumns++;
-		}
-	}
-
-	/* Remove the trailing tab. */
-	strColumnInfo = strColumnInfo.substr(0, strColumnInfo.size() - 1);
-
-	strColumnInfo += _T("\r\n");
-
-	int iItem = -1;
-
-	while ((iItem = ListView_GetNextItem(m_hActiveListView, iItem, LVNI_SELECTED)) != -1)
-	{
-		for (int i = 0; i < nActiveColumns; i++)
-		{
-			TCHAR szText[64];
-			ListView_GetItemText(m_hActiveListView, iItem, i, szText, std::size(szText));
-
-			strColumnInfo += std::wstring(szText) + _T("\t");
-		}
-
-		strColumnInfo = strColumnInfo.substr(0, strColumnInfo.size() - 1);
-
-		strColumnInfo += _T("\r\n");
-	}
-
-	/* Remove the trailing newline. */
-	strColumnInfo = strColumnInfo.substr(0, strColumnInfo.size() - 2);
-
-	BulkClipboardWriter clipboardWriter(m_platformContext->GetClipboardStore());
-	clipboardWriter.WriteText(strColumnInfo);
 }
 
 void Explorerplusplus::OnDirectoryContentsChanged(const ShellBrowser *shellBrowser)

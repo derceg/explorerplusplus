@@ -119,13 +119,7 @@ LRESULT Explorerplusplus::HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT n
 	case IDM_FILE_COPYFOLDERPATH:
 	case IDM_FILE_COPYITEMPATH:
 	case IDM_FILE_COPYUNIVERSALFILEPATHS:
-		m_commandController.ExecuteCommand(id);
-		break;
-
 	case IDM_FILE_COPYCOLUMNTEXT:
-		CopyColumnInfoToClipboard();
-		break;
-
 	case IDM_FILE_SETFILEATTRIBUTES:
 	case IDM_FILE_DELETE:
 	case IDM_FILE_DELETEPERMANENTLY:

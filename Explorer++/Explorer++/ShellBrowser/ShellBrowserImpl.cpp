@@ -27,6 +27,7 @@
 #include "ResourceLoader.h"
 #include "Runtime.h"
 #include "ServiceProvider.h"
+#include "ShellBrowser/ColumnHelper.h"
 #include "ShellEnumeratorImpl.h"
 #include "ShellNavigationController.h"
 #include "SortModes.h"
@@ -36,6 +37,7 @@
 #include "ViewModes.h"
 #include "WildcardSelectDialog.h"
 #include "WindowThemeManager.h"
+#include "../Helper/BulkClipboardWriter.h"
 #include "../Helper/ClipboardStore.h"
 #include "../Helper/ClipboardWatcher.h"
 #include "../Helper/Controls.h"
@@ -46,6 +48,7 @@
 #include "../Helper/ScopedDropTargetRegistration.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/WindowSubclass.h"
+#include <boost/algorithm/string/join.hpp>
 #include <wil/com.h>
 #include <commoncontrols.h>
 #include <list>
@@ -1573,6 +1576,53 @@ void ShellBrowserImpl::SaveDirectoryListing()
 	}
 
 	FileOperations::SaveDirectoryListing(m_directoryState.directory, filePath);
+}
+
+bool ShellBrowserImpl::CanCopyColumnTextToClipboard() const
+{
+	return (m_folderSettings.viewMode == ViewMode::Details) && (GetNumSelected() > 0);
+}
+
+void ShellBrowserImpl::CopyColumnTextToClipboard()
+{
+	if (!CanCopyColumnTextToClipboard())
+	{
+		return;
+	}
+
+	const auto &currentColumns = GetCurrentColumnSet();
+
+	std::vector<std::wstring> lines;
+	std::vector<std::wstring> columnNames;
+	int numActiveColumns = 0;
+
+	for (const auto &column : currentColumns | std::views::filter(&Column_t::checked))
+	{
+		columnNames.push_back(GetColumnName(m_resourceLoader, column.type));
+
+		numActiveColumns++;
+	}
+
+	lines.push_back(boost::algorithm::join(columnNames, L"\t"));
+
+	int index = -1;
+
+	while ((index = ListView_GetNextItem(m_listView, index, LVNI_SELECTED)) != -1)
+	{
+		std::vector<std::wstring> columnValues;
+
+		for (int i = 0; i < numActiveColumns; i++)
+		{
+			columnValues.push_back(ListViewHelper::GetItemText(m_listView, index, i));
+		}
+
+		lines.push_back(boost::algorithm::join(columnValues, L"\t"));
+	}
+
+	std::wstring columnInfo = boost::algorithm::join(lines, L"\r\n");
+
+	BulkClipboardWriter clipboardWriter(m_clipboardStore);
+	clipboardWriter.WriteText(columnInfo);
 }
 
 boost::signals2::connection ShellBrowserImpl::AddDestroyedObserver(

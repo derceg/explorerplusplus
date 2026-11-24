@@ -81,6 +81,8 @@ public:
 	void EditFilterSettings() override;
 	bool CanSaveDirectoryListing() const override;
 	void SaveDirectoryListing() override;
+	bool CanCopyColumnTextToClipboard() const override;
+	void CopyColumnTextToClipboard() override;
 	boost::signals2::connection AddDestroyedObserver(
 		const DestroyedSignal::slot_type &observer) override;
 

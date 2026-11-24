@@ -307,6 +307,15 @@ void ShellBrowserFake::SaveDirectoryListing()
 {
 }
 
+bool ShellBrowserFake::CanCopyColumnTextToClipboard() const
+{
+	return false;
+}
+
+void ShellBrowserFake::CopyColumnTextToClipboard()
+{
+}
+
 boost::signals2::connection ShellBrowserFake::AddDestroyedObserver(
 	const DestroyedSignal::slot_type &observer)
 {

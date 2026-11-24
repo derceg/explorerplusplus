@@ -101,6 +101,8 @@ public:
 
 	virtual bool CanSaveDirectoryListing() const = 0;
 	virtual void SaveDirectoryListing() = 0;
+	virtual bool CanCopyColumnTextToClipboard() const = 0;
+	virtual void CopyColumnTextToClipboard() = 0;
 
 	virtual boost::signals2::connection AddDestroyedObserver(
 		const DestroyedSignal::slot_type &observer) = 0;

@@ -192,9 +192,6 @@ private:
 	void UpdateDisplayWindowForOneFile(const Tab &tab);
 	void UpdateDisplayWindowForMultipleFiles(const Tab &tab);
 
-	/* Columns. */
-	void CopyColumnInfoToClipboard();
-
 	ShellBrowserImpl *GetActiveShellBrowserImpl() const;
 
 	bool ConfirmClose();
