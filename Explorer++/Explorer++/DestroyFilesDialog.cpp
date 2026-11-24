@@ -18,16 +18,16 @@ const TCHAR DestroyFilesDialogPersistentSettings::SETTING_OVERWRITE_METHOD[] =
 	_T("OverwriteMethod");
 
 DestroyFilesDialog *DestroyFilesDialog::Create(const ResourceLoader *resourceLoader, HWND hParent,
-	const std::list<std::wstring> &FullFilenameList, BOOL bShowFriendlyDates)
+	const std::vector<std::wstring> &filePaths, BOOL bShowFriendlyDates)
 {
-	return new DestroyFilesDialog(resourceLoader, hParent, FullFilenameList, bShowFriendlyDates);
+	return new DestroyFilesDialog(resourceLoader, hParent, filePaths, bShowFriendlyDates);
 }
 
 DestroyFilesDialog::DestroyFilesDialog(const ResourceLoader *resourceLoader, HWND hParent,
-	const std::list<std::wstring> &FullFilenameList, BOOL bShowFriendlyDates) :
+	const std::vector<std::wstring> &filePaths, BOOL bShowFriendlyDates) :
 	BaseDialog(resourceLoader, IDD_DESTROYFILES, hParent, DialogSizingType::Both)
 {
-	m_FullFilenameList = FullFilenameList;
+	m_filePaths = filePaths;
 	m_bShowFriendlyDates = bShowFriendlyDates;
 
 	m_pdfdps = &DestroyFilesDialogPersistentSettings::GetInstance();
@@ -69,7 +69,7 @@ INT_PTR DestroyFilesDialog::OnInitDialog()
 
 	int iItem = 0;
 
-	for (const auto &strFullFilename : m_FullFilenameList)
+	for (const auto &strFullFilename : m_filePaths)
 	{
 		TCHAR szFullFilename[MAX_PATH];
 
@@ -223,7 +223,7 @@ void DestroyFilesDialog::OnConfirmDestroy()
 	}
 
 	/* TODO: Perform in background thread. */
-	for (const auto &strFullFilename : m_FullFilenameList)
+	for (const auto &strFullFilename : m_filePaths)
 	{
 		DeleteFileSecurely(strFullFilename, overwriteMethod);
 	}

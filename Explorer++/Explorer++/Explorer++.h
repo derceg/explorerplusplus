@@ -152,7 +152,6 @@ private:
 	void OnNewTab();
 	void OnCloneWindow();
 	void OnSelectColumns();
-	void OnDestroyFiles();
 
 	int HighlightSimilarFiles(HWND ListView) const;
 

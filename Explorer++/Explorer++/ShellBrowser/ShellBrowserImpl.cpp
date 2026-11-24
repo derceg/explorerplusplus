@@ -11,6 +11,7 @@
 #include "ColorRuleModel.h"
 #include "ColumnDataRetrieval.h"
 #include "Config.h"
+#include "DestroyFilesDialog.h"
 #include "DialogHelper.h"
 #include "DirectoryOperationsHelper.h"
 #include "FeatureList.h"
@@ -1438,6 +1439,60 @@ std::optional<std::vector<std::wstring>> ShellBrowserImpl::GetFilePathsForMerge(
 	if (items.size() < 2)
 	{
 		// There have to be at least 2 items to perform a merge.
+		return std::nullopt;
+	}
+
+	return items;
+}
+
+bool ShellBrowserImpl::CanDestroyFiles() const
+{
+	return !!GetFilePathsForDestroy();
+}
+
+void ShellBrowserImpl::DestroyFiles()
+{
+	auto items = GetFilePathsForDestroy();
+
+	if (!items)
+	{
+		return;
+	}
+
+	auto *destroyFilesDialog = DestroyFilesDialog::Create(m_resourceLoader, m_owner, *items,
+		m_config->globalFolderSettings.showFriendlyDates);
+	destroyFilesDialog->ShowModalDialog();
+}
+
+std::optional<std::vector<std::wstring>> ShellBrowserImpl::GetFilePathsForDestroy() const
+{
+	if (m_directoryState.virtualFolder)
+	{
+		return std::nullopt;
+	}
+
+	if (DoesItemHaveAttributes(m_directoryState.pidlDirectory.Raw(), SFGAO_STREAM))
+	{
+		return std::nullopt;
+	}
+
+	std::vector<std::wstring> items;
+	int index = -1;
+
+	while ((index = ListView_GetNextItem(m_listView, index, LVNI_SELECTED)) != -1)
+	{
+		const auto &itemInfo = GetItemByIndex(index);
+
+		if (WI_IsFlagSet(itemInfo.wfd.dwFileAttributes, FILE_ATTRIBUTE_DIRECTORY))
+		{
+			return std::nullopt;
+		}
+
+		items.push_back(itemInfo.parsingName);
+	}
+
+	if (items.empty())
+	{
 		return std::nullopt;
 	}
 

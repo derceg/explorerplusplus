@@ -19,11 +19,9 @@
 #include "ResourceIconModel.h"
 #include "ResourceLoader.h"
 #include "ShellBrowser/ShellBrowser.h"
-#include "ShellBrowser/ShellBrowserImpl.h"
 #include "ShellIconModel.h"
 #include "SortGroupMenu.h"
 #include "StockIconModel.h"
-#include "TabBar.h"
 #include "TabRestorerMenu.h"
 #include "ToolbarOptionsMenu.h"
 #include "ToolsMenu.h"
@@ -371,7 +369,8 @@ void MainMenu::AppendItem(MenuView *menuView, WORD id, UINT textResourceId)
 			.SetIconModel(MaybeCreateIconModel(id))
 			.SetHelpText(helpText)
 			.SetAcceleratorText(GetAcceleratorTextForId(id))
-			.SetEnabledCallback(MaybeGetEnabledCallback(id))
+			.SetEnabledCallback(
+				[this, id] { return m_browser->GetCommandController()->IsCommandEnabled(id); })
 			.SetCheckedCallback(MaybeGetCheckedCallback(id))
 			.SetSelectedCallback([this, id] { SendCommandToBrowser(id); }));
 }
@@ -669,63 +668,6 @@ std::optional<UINT> MainMenu::MaybeGetHelpTextIdForCommand(WORD id)
 	}
 
 	return std::nullopt;
-}
-
-MenuItemEnabledCallback MainMenu::MaybeGetEnabledCallback(WORD id) const
-{
-	switch (id)
-	{
-	case IDM_FILE_CLOSETAB:
-	case IDM_FILE_SAVEDIRECTORYLISTING:
-	case IDM_FILE_OPENCOMMANDPROMPT:
-	case IDM_FILE_OPENCOMMANDPROMPTADMINISTRATOR:
-	case IDM_FILE_COPYITEMPATH:
-	case IDM_FILE_COPYUNIVERSALFILEPATHS:
-	case IDM_FILE_COPYCOLUMNTEXT:
-	case IDM_FILE_SETFILEATTRIBUTES:
-	case IDM_FILE_DELETE:
-	case IDM_FILE_DELETEPERMANENTLY:
-	case IDM_FILE_RENAME:
-	case IDM_FILE_PROPERTIES:
-	case IDM_EDIT_UNDO:
-	case IDM_EDIT_CUT:
-	case IDM_EDIT_COPY:
-	case IDM_EDIT_PASTE:
-	case IDM_EDIT_PASTESHORTCUT:
-	case IDM_EDIT_PASTEHARDLINK:
-	case IDM_EDIT_PASTE_SYMBOLIC_LINK:
-	case IDM_EDIT_COPYTOFOLDER:
-	case IDM_EDIT_MOVETOFOLDER:
-	case IDM_EDIT_RESOLVELINK:
-	case IDM_EDIT_SELECTNONE:
-	case IDM_EDIT_WILDCARDDESELECT:
-	case IDM_VIEW_DECREASE_TEXT_SIZE:
-	case IDM_VIEW_INCREASE_TEXT_SIZE:
-	case IDM_VIEW_AUTOARRANGE:
-	case IDM_VIEW_AUTOSIZECOLUMNS:
-	case IDM_ACTIONS_NEWFOLDER:
-	case IDM_ACTIONS_SPLITFILE:
-	case IDM_ACTIONS_MERGEFILES:
-	case IDM_GO_BACK:
-	case IDM_GO_FORWARD:
-	case IDM_GO_UP:
-		return [this, id]
-		{
-			return m_browser->GetCommandController()->IsCommandEnabled(id);
-		};
-
-	case IDM_ACTIONS_DESTROYFILES:
-		return [this]
-		{
-			return m_browser->GetActiveTabBar()
-					   ->GetSelectedTab()
-					   .GetShellBrowserImpl()
-					   ->GetNumSelected()
-				> 0;
-		};
-	}
-
-	return {};
 }
 
 MenuItemCheckedCallback MainMenu::MaybeGetCheckedCallback(WORD id) const

@@ -244,13 +244,7 @@ LRESULT Explorerplusplus::HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT n
 	case IDM_ACTIONS_NEWFOLDER:
 	case IDM_ACTIONS_SPLITFILE:
 	case IDM_ACTIONS_MERGEFILES:
-		m_commandController.ExecuteCommand(id);
-		break;
-
 	case IDM_ACTIONS_DESTROYFILES:
-		OnDestroyFiles();
-		break;
-
 	case IDM_GO_BACK:
 	case IDM_GO_FORWARD:
 	case IDM_GO_UP:
@@ -267,9 +261,6 @@ LRESULT Explorerplusplus::HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT n
 	case IDM_GO_PRINTERS:
 	case IDM_GO_NETWORK:
 	case IDM_GO_WSL_DISTRIBUTIONS:
-		m_commandController.ExecuteCommand(id, DetermineOpenDisposition(false));
-		break;
-
 	case IDM_BOOKMARKS_BOOKMARK_THIS_TAB:
 	case IDM_BOOKMARKS_BOOKMARK_ALL_TABS:
 	case IDM_BOOKMARKS_MANAGE_BOOKMARKS:
@@ -300,7 +291,7 @@ LRESULT Explorerplusplus::HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT n
 	case IDA_SELECT_LAST_TAB:
 	case IDA_RESTORE_LAST_TAB:
 	case IDM_CYCLE_VIEW:
-		m_commandController.ExecuteCommand(id);
+		m_commandController.ExecuteCommand(id, DetermineOpenDisposition(false));
 		break;
 	}
 

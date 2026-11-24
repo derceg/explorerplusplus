@@ -8,6 +8,8 @@
 #include "../Helper/DialogSettings.h"
 #include "../Helper/FileOperations.h"
 #include "../Helper/ResizableDialogHelper.h"
+#include <string>
+#include <vector>
 
 class DestroyFilesDialog;
 
@@ -41,7 +43,7 @@ class DestroyFilesDialog : public BaseDialog
 {
 public:
 	static DestroyFilesDialog *Create(const ResourceLoader *resourceLoader, HWND hParent,
-		const std::list<std::wstring> &FullFilenameList, BOOL bShowFriendlyDates);
+		const std::vector<std::wstring> &filePaths, BOOL bShowFriendlyDates);
 
 protected:
 	INT_PTR OnInitDialog() override;
@@ -50,7 +52,7 @@ protected:
 
 private:
 	DestroyFilesDialog(const ResourceLoader *resourceLoader, HWND hParent,
-		const std::list<std::wstring> &FullFilenameList, BOOL bShowFriendlyDates);
+		const std::vector<std::wstring> &filePaths, BOOL bShowFriendlyDates);
 	~DestroyFilesDialog() = default;
 
 	std::vector<ResizableDialogControl> GetResizableControls() override;
@@ -60,7 +62,7 @@ private:
 	void OnCancel();
 	void OnConfirmDestroy();
 
-	std::list<std::wstring> m_FullFilenameList;
+	std::vector<std::wstring> m_filePaths;
 
 	DestroyFilesDialogPersistentSettings *m_pdfdps;
 

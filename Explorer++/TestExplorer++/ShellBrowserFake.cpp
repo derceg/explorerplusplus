@@ -224,6 +224,15 @@ void ShellBrowserFake::MergeFiles()
 {
 }
 
+bool ShellBrowserFake::CanDestroyFiles() const
+{
+	return false;
+}
+
+void ShellBrowserFake::DestroyFiles()
+{
+}
+
 bool ShellBrowserFake::CanShowLinkTarget() const
 {
 	return false;

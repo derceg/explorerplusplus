@@ -9,7 +9,6 @@
 #include "BrowserList.h"
 #include "BrowserPaneView.h"
 #include "Config.h"
-#include "DestroyFilesDialog.h"
 #include "FeatureList.h"
 #include "FoldersPaneView.h"
 #include "MainRebarView.h"
@@ -521,22 +520,6 @@ bool Explorerplusplus::OnActivate(int activationState, bool minimized)
 	}
 
 	return false;
-}
-
-void Explorerplusplus::OnDestroyFiles()
-{
-	std::list<std::wstring> fullFilenameList;
-	int iItem = -1;
-
-	while ((iItem = ListView_GetNextItem(m_hActiveListView, iItem, LVNI_SELECTED)) != -1)
-	{
-		std::wstring fullFilename = m_pActiveShellBrowser->GetItemFullName(iItem);
-		fullFilenameList.push_back(fullFilename);
-	}
-
-	auto *destroyFilesDialog = DestroyFilesDialog::Create(m_resourceLoader, m_hwnd,
-		fullFilenameList, m_config->globalFolderSettings.showFriendlyDates);
-	destroyFilesDialog->ShowModalDialog();
 }
 
 void Explorerplusplus::OnSelectColumns()

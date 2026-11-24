@@ -80,6 +80,8 @@ public:
 	virtual void SplitFile() = 0;
 	virtual bool CanMergeFiles() const = 0;
 	virtual void MergeFiles() = 0;
+	virtual bool CanDestroyFiles() const = 0;
+	virtual void DestroyFiles() = 0;
 	virtual bool CanShowLinkTarget() const = 0;
 	virtual void ShowLinkTarget() = 0;
 

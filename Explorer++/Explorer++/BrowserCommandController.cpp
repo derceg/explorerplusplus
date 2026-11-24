@@ -127,6 +127,9 @@ bool BrowserCommandController::IsCommandEnabled(int command) const
 	case IDM_ACTIONS_MERGEFILES:
 		return GetActiveShellBrowser()->CanMergeFiles();
 
+	case IDM_ACTIONS_DESTROYFILES:
+		return GetActiveShellBrowser()->CanDestroyFiles();
+
 	case IDM_GO_BACK:
 		return GetActiveShellBrowser()->GetNavigationController()->CanGoBack();
 
@@ -333,6 +336,10 @@ void BrowserCommandController::ExecuteCommand(int command, OpenFolderDisposition
 
 	case IDM_ACTIONS_MERGEFILES:
 		GetActiveShellBrowser()->MergeFiles();
+		break;
+
+	case IDM_ACTIONS_DESTROYFILES:
+		GetActiveShellBrowser()->DestroyFiles();
 		break;
 
 	case IDM_GO_BACK:

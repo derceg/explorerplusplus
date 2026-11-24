@@ -63,6 +63,8 @@ public:
 	void SplitFile() override;
 	bool CanMergeFiles() const override;
 	void MergeFiles() override;
+	bool CanDestroyFiles() const override;
+	void DestroyFiles() override;
 	bool CanShowLinkTarget() const override;
 	void ShowLinkTarget() override;
 	void SelectAllItems() override;
