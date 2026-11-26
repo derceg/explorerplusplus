@@ -209,24 +209,27 @@ private:
 	BrowserViewImpl m_view;
 	HWND m_hwnd;
 	BrowserCommandController m_commandController;
-
-	/** Internal state. **/
+	ShellBrowserFactoryImpl m_shellBrowserFactory;
+	Applications::ApplicationExecutorImpl m_applicationExecutor;
 	HWND m_lastActiveWindow;
 	bool m_bShowTabBar;
+	int m_numTopLevelMenusActive = 0;
+	std::unique_ptr<WindowSubclass> m_mainWindowSubclass;
+	std::vector<boost::signals2::scoped_connection> m_connections;
 
 #if DCHECK_IS_ON()
 	bool m_performingLayout = false;
 #endif
 
-	std::unique_ptr<StatusBar> m_statusBar;
-
-	DisplayWindow *m_displayWindow = nullptr;
-	int m_displayWindowWidth = LayoutDefaults::DEFAULT_DISPLAY_WINDOW_WIDTH;
-	int m_displayWindowHeight = LayoutDefaults::DEFAULT_DISPLAY_WINDOW_HEIGHT;
-
 	std::unique_ptr<MainMenu> m_mainMenu;
 
-	int m_numTopLevelMenusActive = 0;
+	// Main rebar and children
+	std::unique_ptr<MainRebar> m_mainRebar;
+	std::unique_ptr<MainToolbar> m_mainToolbar;
+	std::unique_ptr<AddressBar> m_addressBar;
+	std::unique_ptr<BookmarksToolbar> m_bookmarksToolbar;
+	std::unique_ptr<DrivesToolbar> m_drivesToolbar;
+	std::unique_ptr<Applications::ApplicationToolbar> m_applicationToolbar;
 
 	// Treeview
 	std::unique_ptr<FoldersPane> m_foldersPane;
@@ -235,22 +238,13 @@ private:
 
 	std::unique_ptr<BrowserPane> m_browserPane;
 
-	ShellBrowserFactoryImpl m_shellBrowserFactory;
+	DisplayWindow *m_displayWindow = nullptr;
+	int m_displayWindowWidth = LayoutDefaults::DEFAULT_DISPLAY_WINDOW_WIDTH;
+	int m_displayWindowHeight = LayoutDefaults::DEFAULT_DISPLAY_WINDOW_HEIGHT;
+
+	std::unique_ptr<StatusBar> m_statusBar;
 
 	TaskbarTabManager m_taskbarTabManager;
-
-	std::unique_ptr<WindowSubclass> m_mainWindowSubclass;
-	std::vector<boost::signals2::scoped_connection> m_connections;
-
-	// Main rebar
-	std::unique_ptr<MainRebar> m_mainRebar;
-	std::unique_ptr<MainToolbar> m_mainToolbar;
-	std::unique_ptr<AddressBar> m_addressBar;
-	std::unique_ptr<BookmarksToolbar> m_bookmarksToolbar;
-	std::unique_ptr<DrivesToolbar> m_drivesToolbar;
-	std::unique_ptr<Applications::ApplicationToolbar> m_applicationToolbar;
-
-	Applications::ApplicationExecutorImpl m_applicationExecutor;
 
 	WeakPtrFactory<Explorerplusplus> m_weakPtrFactory{ this };
 };

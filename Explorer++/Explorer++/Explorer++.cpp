@@ -57,9 +57,9 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData, AppServ
 	m_hwnd(m_view.GetHWND()),
 	m_commandController(this, appServices),
 	m_shellBrowserFactory(this, appServices, resourceInstance),
+	m_applicationExecutor(this),
 	m_taskbarTabManager(this, m_appServices,
-		[]() { return wil::CoCreateInstanceNoThrow<ITaskbarList4>(CLSID_TaskbarList); }),
-	m_applicationExecutor(this)
+		[]() { return wil::CoCreateInstanceNoThrow<ITaskbarList4>(CLSID_TaskbarList); })
 {
 	m_bShowTabBar = true;
 	m_lastActiveWindow = nullptr;
