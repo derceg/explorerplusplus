@@ -57,6 +57,7 @@ public:
 	void SetAutoArrangeEnabled(bool enabled) override;
 	bool CanAutoSizeColumns() const override;
 	void AutoSizeColumns() override;
+	void SaveColumnLayoutAsDefault() override;
 	bool CanCreateNewFolder() const override;
 	void CreateNewFolder() override;
 	bool CanSplitFile() const override;

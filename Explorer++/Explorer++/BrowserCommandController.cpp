@@ -318,6 +318,10 @@ void BrowserCommandController::ExecuteCommand(int command, OpenFolderDisposition
 		GetActiveShellBrowser()->AutoSizeColumns();
 		break;
 
+	case IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT:
+		GetActiveShellBrowser()->SaveColumnLayoutAsDefault();
+		break;
+
 	case IDM_VIEW_CHANGEDISPLAYCOLOURS:
 		OnChangeDisplayColors();
 		break;

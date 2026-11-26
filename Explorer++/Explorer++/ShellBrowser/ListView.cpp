@@ -1431,6 +1431,40 @@ void ShellBrowserImpl::AutoSizeColumns()
 	}
 }
 
+void ShellBrowserImpl::SaveColumnLayoutAsDefault()
+{
+	switch (m_activeFolderColumnSet)
+	{
+	case ShellBrowserImpl::FolderColumnSet::ControlPanel:
+		m_config->globalFolderSettings.folderColumns.controlPanelColumns = *m_pActiveColumns;
+		break;
+
+	case ShellBrowserImpl::FolderColumnSet::MyComputer:
+		m_config->globalFolderSettings.folderColumns.myComputerColumns = *m_pActiveColumns;
+		break;
+
+	case ShellBrowserImpl::FolderColumnSet::RecycleBin:
+		m_config->globalFolderSettings.folderColumns.recycleBinColumns = *m_pActiveColumns;
+		break;
+
+	case ShellBrowserImpl::FolderColumnSet::Printers:
+		m_config->globalFolderSettings.folderColumns.printersColumns = *m_pActiveColumns;
+		break;
+
+	case ShellBrowserImpl::FolderColumnSet::NetworkConnections:
+		m_config->globalFolderSettings.folderColumns.networkConnectionsColumns = *m_pActiveColumns;
+		break;
+
+	case ShellBrowserImpl::FolderColumnSet::NetworkPlaces:
+		m_config->globalFolderSettings.folderColumns.myNetworkPlacesColumns = *m_pActiveColumns;
+		break;
+
+	case ShellBrowserImpl::FolderColumnSet::FilesystemFolder:
+		m_config->globalFolderSettings.folderColumns.realFolderColumns = *m_pActiveColumns;
+		break;
+	}
+}
+
 BOOL ShellBrowserImpl::OnListViewBeginLabelEdit(const NMLVDISPINFO *dispInfo)
 {
 	const auto &item = GetItemByIndex(dispInfo->item.iItem);

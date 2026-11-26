@@ -11,21 +11,15 @@
 #include "ApplicationToolbarView.h"
 #include "Bookmarks/UI/BookmarksToolbar.h"
 #include "Bookmarks/UI/Views/BookmarksToolbarView.h"
-#include "Config.h"
 #include "DrivesToolbar.h"
 #include "DrivesToolbarView.h"
-#include "MainRebarView.h"
 #include "MainResource.h"
 #include "MainToolbar.h"
 #include "MenuRanges.h"
 #include "Plugins/PluginCommandManager.h"
-#include "ResourceLoader.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
 #include "TabBar.h"
 #include "../Helper/Controls.h"
-#include "../Helper/EnumHelper.h"
-#include "../Helper/FileActionHandler.h"
-#include <windowsx.h>
 
 LRESULT Explorerplusplus::WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
@@ -164,76 +158,7 @@ LRESULT Explorerplusplus::HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT n
 		break;
 
 	case IDM_VIEW_AUTOSIZECOLUMNS:
-		m_commandController.ExecuteCommand(id);
-		break;
-
 	case IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT:
-	{
-		/* Dump the columns from the current tab, and save
-		them as the default columns for the appropriate folder
-		type.. */
-		const auto &currentColumns = m_pActiveShellBrowser->GetCurrentColumnSet();
-		const auto &pidl = m_pActiveShellBrowser->GetDirectory();
-
-		unique_pidl_absolute pidlDrives;
-		SHGetFolderLocation(nullptr, CSIDL_DRIVES, nullptr, 0, wil::out_param(pidlDrives));
-
-		unique_pidl_absolute pidlControls;
-		SHGetFolderLocation(nullptr, CSIDL_CONTROLS, nullptr, 0, wil::out_param(pidlControls));
-
-		unique_pidl_absolute pidlBitBucket;
-		SHGetFolderLocation(nullptr, CSIDL_BITBUCKET, nullptr, 0, wil::out_param(pidlBitBucket));
-
-		unique_pidl_absolute pidlPrinters;
-		SHGetFolderLocation(nullptr, CSIDL_PRINTERS, nullptr, 0, wil::out_param(pidlPrinters));
-
-		unique_pidl_absolute pidlConnections;
-		SHGetFolderLocation(nullptr, CSIDL_CONNECTIONS, nullptr, 0,
-			wil::out_param(pidlConnections));
-
-		unique_pidl_absolute pidlNetwork;
-		SHGetFolderLocation(nullptr, CSIDL_NETWORK, nullptr, 0, wil::out_param(pidlNetwork));
-
-		IShellFolder *pShellFolder;
-		SHGetDesktopFolder(&pShellFolder);
-
-		if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY, pidl.Raw(), pidlDrives.get()) == 0)
-		{
-			m_config->globalFolderSettings.folderColumns.myComputerColumns = currentColumns;
-		}
-		else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY, pidl.Raw(), pidlControls.get())
-			== 0)
-		{
-			m_config->globalFolderSettings.folderColumns.controlPanelColumns = currentColumns;
-		}
-		else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY, pidl.Raw(), pidlBitBucket.get())
-			== 0)
-		{
-			m_config->globalFolderSettings.folderColumns.recycleBinColumns = currentColumns;
-		}
-		else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY, pidl.Raw(), pidlPrinters.get())
-			== 0)
-		{
-			m_config->globalFolderSettings.folderColumns.printersColumns = currentColumns;
-		}
-		else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY, pidl.Raw(), pidlConnections.get())
-			== 0)
-		{
-			m_config->globalFolderSettings.folderColumns.networkConnectionsColumns = currentColumns;
-		}
-		else if (pShellFolder->CompareIDs(SHCIDS_CANONICALONLY, pidl.Raw(), pidlNetwork.get()) == 0)
-		{
-			m_config->globalFolderSettings.folderColumns.myNetworkPlacesColumns = currentColumns;
-		}
-		else
-		{
-			m_config->globalFolderSettings.folderColumns.realFolderColumns = currentColumns;
-		}
-
-		pShellFolder->Release();
-	}
-	break;
-
 	case IDM_ACTIONS_NEWFOLDER:
 	case IDM_ACTIONS_SPLITFILE:
 	case IDM_ACTIONS_MERGEFILES:

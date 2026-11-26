@@ -233,34 +233,42 @@ void ShellBrowserImpl::DeleteAllColumns()
 
 void ShellBrowserImpl::SetActiveColumnSet()
 {
+	FolderColumnSet folderColumnSet;
 	std::vector<Column_t> *pActiveColumns = nullptr;
 
 	if (CompareVirtualFolders(CSIDL_CONTROLS))
 	{
+		folderColumnSet = FolderColumnSet::ControlPanel;
 		pActiveColumns = &m_folderColumns.controlPanelColumns;
 	}
 	else if (CompareVirtualFolders(CSIDL_DRIVES))
 	{
+		folderColumnSet = FolderColumnSet::MyComputer;
 		pActiveColumns = &m_folderColumns.myComputerColumns;
 	}
 	else if (CompareVirtualFolders(CSIDL_BITBUCKET))
 	{
+		folderColumnSet = FolderColumnSet::RecycleBin;
 		pActiveColumns = &m_folderColumns.recycleBinColumns;
 	}
 	else if (CompareVirtualFolders(CSIDL_PRINTERS))
 	{
+		folderColumnSet = FolderColumnSet::Printers;
 		pActiveColumns = &m_folderColumns.printersColumns;
 	}
 	else if (CompareVirtualFolders(CSIDL_CONNECTIONS))
 	{
+		folderColumnSet = FolderColumnSet::NetworkConnections;
 		pActiveColumns = &m_folderColumns.networkConnectionsColumns;
 	}
 	else if (CompareVirtualFolders(CSIDL_NETWORK))
 	{
+		folderColumnSet = FolderColumnSet::NetworkPlaces;
 		pActiveColumns = &m_folderColumns.myNetworkPlacesColumns;
 	}
 	else
 	{
+		folderColumnSet = FolderColumnSet::FilesystemFolder;
 		pActiveColumns = &m_folderColumns.realFolderColumns;
 	}
 
@@ -271,6 +279,7 @@ void ShellBrowserImpl::SetActiveColumnSet()
 	place them (else do nothing). */
 	if (m_pActiveColumns != pActiveColumns)
 	{
+		m_activeFolderColumnSet = folderColumnSet;
 		m_pActiveColumns = pActiveColumns;
 	}
 }

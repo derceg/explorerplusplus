@@ -73,6 +73,7 @@ public:
 	virtual void SetAutoArrangeEnabled(bool enabled) = 0;
 	virtual bool CanAutoSizeColumns() const = 0;
 	virtual void AutoSizeColumns() = 0;
+	virtual void SaveColumnLayoutAsDefault() = 0;
 
 	virtual bool CanCreateNewFolder() const = 0;
 	virtual void CreateNewFolder() = 0;

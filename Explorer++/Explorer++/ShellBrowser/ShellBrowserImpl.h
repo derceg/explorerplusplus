@@ -103,6 +103,7 @@ public:
 	void SetAutoArrangeEnabled(bool enabled) override;
 	bool CanAutoSizeColumns() const override;
 	void AutoSizeColumns() override;
+	void SaveColumnLayoutAsDefault() override;
 	bool CanCreateNewFolder() const override;
 	void CreateNewFolder() override;
 	bool CanSplitFile() const override;
@@ -354,6 +355,17 @@ private:
 		NoFolderShown,
 		WillCommit,
 		Committed
+	};
+
+	enum class FolderColumnSet
+	{
+		ControlPanel,
+		MyComputer,
+		RecycleBin,
+		Printers,
+		NetworkConnections,
+		NetworkPlaces,
+		FilesystemFolder
 	};
 
 	static const UINT WM_APP_COLUMN_RESULT_READY = WM_APP + 150;
@@ -684,7 +696,7 @@ private:
 	bool m_folderVisited = false;
 
 	ShellBrowserEvents *const m_shellBrowserEvents;
-	const Config *const m_config;
+	Config *const m_config;
 	ClipboardStore *const m_clipboardStore;
 	const ResourceLoader *const m_resourceLoader;
 	FolderSettings m_folderSettings;
@@ -701,6 +713,7 @@ private:
 	int m_thumbnailItemHeight;
 
 	/* Column related data. */
+	FolderColumnSet m_activeFolderColumnSet;
 	std::vector<Column_t> *m_pActiveColumns;
 	FolderColumns m_folderColumns;
 	int m_nCurrentColumns;

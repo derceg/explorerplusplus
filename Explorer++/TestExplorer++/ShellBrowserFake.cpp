@@ -197,6 +197,10 @@ void ShellBrowserFake::AutoSizeColumns()
 {
 }
 
+void ShellBrowserFake::SaveColumnLayoutAsDefault()
+{
+}
+
 bool ShellBrowserFake::CanCreateNewFolder() const
 {
 	return false;
