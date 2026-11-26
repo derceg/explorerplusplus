@@ -7,6 +7,7 @@
 #include "BrowserView.h"
 #include "BrowserWindow.h"
 #include "Tab.h"
+#include "WindowStorage.h"
 #include "../Helper/DropTargetDelegate.h"
 #include "../Helper/WindowSubclass.h"
 #include <boost/signals2.hpp>
@@ -57,6 +58,7 @@ public:
 	BrowserPaneView *GetBrowserPaneView() const;
 	StatusBarView *GetStatusBarView() const;
 
+	void Show(WindowShowState showState);
 	void RedrawMenuBar();
 
 	// BrowserView

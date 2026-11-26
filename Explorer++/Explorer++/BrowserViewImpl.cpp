@@ -388,6 +388,12 @@ void BrowserViewImpl::UpdateWindowText()
 	SetWindowText(GetHWND(), title.c_str());
 }
 
+void BrowserViewImpl::Show(WindowShowState showState)
+{
+	ShowWindow(GetHWND(), ShowStateToNativeShowState(showState));
+	UpdateWindow(GetHWND());
+}
+
 void BrowserViewImpl::RedrawMenuBar()
 {
 	auto res = DrawMenuBar(GetHWND());

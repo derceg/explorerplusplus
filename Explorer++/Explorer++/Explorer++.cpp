@@ -75,15 +75,9 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData, AppServ
 
 	Initialize(storageData);
 
-	WindowShowState showState = storageData.showState;
-
-	if (showState == WindowShowState::Minimized)
-	{
-		showState = WindowShowState::Normal;
-	}
-
-	ShowWindow(m_hwnd, ShowStateToNativeShowState(showState));
-	UpdateWindow(m_hwnd);
+	auto showState = (storageData.showState == WindowShowState::Minimized) ? WindowShowState::Normal
+																		   : storageData.showState;
+	m_view.Show(showState);
 
 	m_browserList->AddBrowser(this);
 }
