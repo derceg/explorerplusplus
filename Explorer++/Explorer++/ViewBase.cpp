@@ -24,6 +24,11 @@ HWND ViewBase::GetHWND() const
 	return m_hwnd;
 }
 
+void ViewBase::Hide()
+{
+	ShowWindow(GetHWND(), SW_HIDE);
+}
+
 void ViewBase::EnableDropTarget(DropTargetDelegate *dropTargetDelegate)
 {
 	m_dropTargetRegistration =

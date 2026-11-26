@@ -391,7 +391,7 @@ void Explorerplusplus::BeginShutdown()
 
 	// Past this point, the remaining tabs will be closed, which can cause other UI updates. There's
 	// no need for that to be shown, however, since the window will be destroyed shortly afterwards.
-	ShowWindow(m_hwnd, SW_HIDE);
+	m_view.Hide();
 }
 
 concurrencpp::null_result Explorerplusplus::ScheduleFinishShutdown(WeakPtr<Explorerplusplus> self,
