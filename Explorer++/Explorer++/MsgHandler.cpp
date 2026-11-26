@@ -13,7 +13,6 @@
 #include "FoldersPaneView.h"
 #include "MainRebarView.h"
 #include "MainResource.h"
-#include "PlatformContext.h"
 #include "Runtime.h"
 #include "SelectColumnsDialog.h"
 #include "ShellBrowser/NavigateParams.h"
@@ -25,9 +24,6 @@
 #include "TabBarBacking.h"
 #include "TabBarBackingView.h"
 #include "../Helper/DpiCompatibility.h"
-#include "../Helper/Helper.h"
-#include "../Helper/ListViewHelper.h"
-#include "../Helper/PidlHelper.h"
 #include "../Helper/ShellHelper.h"
 #include "../Helper/WindowHelper.h"
 #include <boost/range/adaptor/map.hpp>
@@ -527,41 +523,4 @@ void Explorerplusplus::OnSelectColumns()
 	auto *selectColumnsDialog = SelectColumnsDialog::Create(m_resourceLoader, m_hwnd,
 		GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowserImpl());
 	selectColumnsDialog->ShowModalDialog();
-}
-
-int Explorerplusplus::HighlightSimilarFiles(HWND ListView) const
-{
-	BOOL bSimilarTypes;
-	int iSelected;
-	int nItems;
-	int nSimilar = 0;
-	int i = 0;
-
-	iSelected = ListView_GetNextItem(ListView, -1, LVNI_SELECTED);
-
-	if (iSelected == -1)
-		return -1;
-
-	std::wstring testFile = m_pActiveShellBrowser->GetItemFullName(iSelected);
-
-	nItems = ListView_GetItemCount(ListView);
-
-	for (i = 0; i < nItems; i++)
-	{
-		std::wstring fullFileName = m_pActiveShellBrowser->GetItemFullName(i);
-
-		bSimilarTypes = CompareFileTypes(fullFileName.c_str(), testFile.c_str());
-
-		if (bSimilarTypes)
-		{
-			ListViewHelper::SelectItem(ListView, i, true);
-			nSimilar++;
-		}
-		else
-		{
-			ListViewHelper::SelectItem(ListView, i, false);
-		}
-	}
-
-	return nSimilar;
 }

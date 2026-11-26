@@ -1697,6 +1697,59 @@ void ShellBrowserImpl::CopyColumnTextToClipboard()
 	clipboardWriter.WriteText(columnInfo);
 }
 
+void ShellBrowserImpl::SelectAllOfSameType()
+{
+	struct CaseInsensitiveCompare
+	{
+		using is_transparent = void;
+
+		bool operator()(std::wstring_view left, std::wstring_view right) const
+		{
+			int result = CompareStringOrdinal(left.data(), static_cast<int>(left.size()),
+				right.data(), static_cast<int>(right.size()), true);
+			CHECK(result != 0);
+			return result == CSTR_LESS_THAN;
+		}
+	};
+
+	bool areAnyDirectoriesSelected = false;
+	std::set<std::wstring, CaseInsensitiveCompare> selectedExtensions;
+	int index = -1;
+
+	while ((index = ListView_GetNextItem(m_listView, index, LVNI_SELECTED)) != -1)
+	{
+		const auto &itemInfo = GetItemByIndex(index);
+
+		if (WI_IsFlagSet(itemInfo.wfd.dwFileAttributes, FILE_ATTRIBUTE_DIRECTORY))
+		{
+			areAnyDirectoriesSelected = true;
+		}
+		else
+		{
+			selectedExtensions.insert(PathFindExtension(itemInfo.wfd.cFileName));
+		}
+	}
+
+	int numItems = ListView_GetItemCount(m_listView);
+
+	for (int i = 0; i < numItems; i++)
+	{
+		const auto &itemInfo = GetItemByIndex(i);
+		bool isDirectory = WI_IsFlagSet(itemInfo.wfd.dwFileAttributes, FILE_ATTRIBUTE_DIRECTORY);
+
+		bool match = isDirectory
+			? areAnyDirectoriesSelected
+			: selectedExtensions.contains(PathFindExtension(itemInfo.wfd.cFileName));
+
+		if (match)
+		{
+			ListViewHelper::SelectItem(m_listView, i, true);
+		}
+	}
+
+	SetFocus(m_listView);
+}
+
 boost::signals2::connection ShellBrowserImpl::AddDestroyedObserver(
 	const DestroyedSignal::slot_type &observer)
 {

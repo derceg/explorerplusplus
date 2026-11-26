@@ -152,22 +152,6 @@ BOOL GetFileSizeEx(const TCHAR *szFileName, PLARGE_INTEGER lpFileSize)
 	return bSuccess;
 }
 
-BOOL CompareFileTypes(const TCHAR *pszFile1, const TCHAR *pszFile2)
-{
-	SHFILEINFO shfi1;
-	SHFILEINFO shfi2;
-
-	DWORD_PTR result1 = SHGetFileInfo(pszFile1, NULL, &shfi1, sizeof(shfi1), SHGFI_TYPENAME);
-	DWORD_PTR result2 = SHGetFileInfo(pszFile2, NULL, &shfi2, sizeof(shfi2), SHGFI_TYPENAME);
-
-	if (result1 != 0 && result2 != 0 && StrCmp(shfi1.szTypeName, shfi2.szTypeName) == 0)
-	{
-		return TRUE;
-	}
-
-	return FALSE;
-}
-
 std::wstring BuildFileAttributesString(DWORD fileAttributes)
 {
 	auto appendAttribute = [](std::wstring &text, bool isAttributeSet, WCHAR attributeCharacter)

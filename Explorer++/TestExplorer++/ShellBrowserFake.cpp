@@ -250,6 +250,10 @@ void ShellBrowserFake::InvertSelection()
 {
 }
 
+void ShellBrowserFake::SelectAllOfSameType()
+{
+}
+
 bool ShellBrowserFake::CanStartWildcardSelection(SelectionType selectionType) const
 {
 	UNREFERENCED_PARAMETER(selectionType);

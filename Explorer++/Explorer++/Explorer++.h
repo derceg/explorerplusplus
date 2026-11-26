@@ -153,8 +153,6 @@ private:
 	void OnCloneWindow();
 	void OnSelectColumns();
 
-	int HighlightSimilarFiles(HWND ListView) const;
-
 	/* Tabs. */
 	void InitializeTabs();
 	void MaybeUpdateTabBarVisibility();

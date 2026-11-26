@@ -253,6 +253,10 @@ void BrowserCommandController::ExecuteCommand(int command, OpenFolderDisposition
 		GetActiveShellBrowser()->InvertSelection();
 		break;
 
+	case IDM_EDIT_SELECTALLOFSAMETYPE:
+		GetActiveShellBrowser()->SelectAllOfSameType();
+		break;
+
 	case IDM_EDIT_SELECTNONE:
 		GetActiveShellBrowser()->ClearSelection();
 		break;

@@ -69,6 +69,7 @@ public:
 	void ShowLinkTarget() override;
 	void SelectAllItems() override;
 	void InvertSelection() override;
+	void SelectAllOfSameType() override;
 	bool CanStartWildcardSelection(SelectionType selectionType) const override;
 	void StartWildcardSelection(SelectionType selectionType) override;
 	void SelectItemsMatchingPattern(const std::wstring &pattern,

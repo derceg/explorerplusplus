@@ -34,7 +34,6 @@ BOOL CreateSystemTimeString(const SYSTEMTIME *localSystemTime, TCHAR *szBuffer, 
 BOOL CreateFriendlySystemTimeString(const SYSTEMTIME *localSystemTime, TCHAR *szBuffer,
 	size_t cchMax);
 BOOL GetFileSizeEx(const TCHAR *szFileName, PLARGE_INTEGER lpFileSize);
-BOOL CompareFileTypes(const TCHAR *pszFile1, const TCHAR *pszFile2);
 std::wstring BuildFileAttributesString(DWORD fileAttributes);
 BOOL GetFileOwner(const TCHAR *szFile, TCHAR *szOwner, size_t cchMax);
 std::optional<DWORD> GetNumFileHardLinks(const TCHAR *lpszFileName);

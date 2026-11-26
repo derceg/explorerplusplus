@@ -137,15 +137,8 @@ LRESULT Explorerplusplus::HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT n
 	case IDM_EDIT_COPYTOFOLDER:
 	case IDM_EDIT_SELECTALL:
 	case IDM_EDIT_INVERTSELECTION:
-	case IDM_EDIT_SELECTNONE:
-		m_commandController.ExecuteCommand(id);
-		break;
-
 	case IDM_EDIT_SELECTALLOFSAMETYPE:
-		HighlightSimilarFiles(m_hActiveListView);
-		SetFocus(m_hActiveListView);
-		break;
-
+	case IDM_EDIT_SELECTNONE:
 	case IDM_EDIT_WILDCARDSELECTION:
 	case IDM_EDIT_WILDCARDDESELECT:
 	case IDM_EDIT_RESOLVELINK:
