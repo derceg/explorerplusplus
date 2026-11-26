@@ -192,13 +192,11 @@ void Explorerplusplus::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
 		ShowWindow(optPreviousTab->GetShellBrowserImpl()->GetListView(), SW_HIDE);
 	}
 
-	m_pActiveShellBrowser = tab.GetShellBrowserImpl();
-
-	UpdateWindowStates(tab);
-
 	HWND activeListView = tab.GetShellBrowserImpl()->GetListView();
 	ShowWindow(activeListView, SW_SHOW);
 	SetFocus(activeListView);
+
+	UpdateWindowStates(tab);
 }
 
 void Explorerplusplus::ShowTabBar()

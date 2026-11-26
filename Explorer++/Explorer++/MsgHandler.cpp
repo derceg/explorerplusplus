@@ -472,7 +472,7 @@ void Explorerplusplus::OnDirectoryContentsChanged(const ShellBrowser *shellBrows
 
 void Explorerplusplus::OnCloneWindow()
 {
-	std::wstring currentDirectory = m_pActiveShellBrowser->GetDirectoryPath();
+	std::wstring currentDirectory = GetActiveShellBrowser()->GetDirectoryPath();
 
 	TCHAR szQuotedCurrentDirectory[MAX_PATH];
 	StringCchPrintf(szQuotedCurrentDirectory, std::size(szQuotedCurrentDirectory), _T("\"%s\""),
@@ -483,7 +483,7 @@ void Explorerplusplus::OnCloneWindow()
 
 ShellBrowserImpl *Explorerplusplus::GetActiveShellBrowserImpl() const
 {
-	return m_pActiveShellBrowser;
+	return GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowserImpl();
 }
 
 void Explorerplusplus::FocusActiveTab()

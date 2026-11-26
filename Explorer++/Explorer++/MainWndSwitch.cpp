@@ -224,7 +224,7 @@ LRESULT Explorerplusplus::HandleControlNotification(HWND hwnd, UINT notification
 	{
 	case CBN_DROPDOWN:
 		AddPathsToComboBoxEx(m_addressBar->GetView()->GetHWND(),
-			m_pActiveShellBrowser->GetDirectoryPath().c_str());
+			GetActiveShellBrowser()->GetDirectoryPath().c_str());
 		break;
 	}
 

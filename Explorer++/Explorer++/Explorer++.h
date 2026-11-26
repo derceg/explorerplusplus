@@ -235,7 +235,6 @@ private:
 
 	std::unique_ptr<BrowserPane> m_browserPane;
 
-	ShellBrowserImpl *m_pActiveShellBrowser;
 	ShellBrowserFactoryImpl m_shellBrowserFactory;
 
 	TaskbarTabManager m_taskbarTabManager;

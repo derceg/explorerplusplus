@@ -62,7 +62,6 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData, AppServ
 	m_applicationExecutor(this)
 {
 	m_bShowTabBar = true;
-	m_pActiveShellBrowser = nullptr;
 	m_lastActiveWindow = nullptr;
 
 	m_treeViewWidth = storageData.treeViewWidth;
