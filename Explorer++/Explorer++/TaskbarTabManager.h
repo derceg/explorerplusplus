@@ -77,7 +77,7 @@ private:
 	void SetUpThumbnails();
 	void SetUpObservers();
 	void CreateTabProxy(const Tab &tab);
-	void OnTabSelectionChanged(const Tab &tab);
+	void OnTabSelectionChanged(const Tab &tab, const Tab *optPreviousTab);
 	void OnTabMoved(const Tab &tab, int fromIndex, int toIndex);
 	void OnTabUpdated(const Tab &tab, Tab::PropertyType propertyType);
 	void OnNavigationCommitted(const NavigationRequest *request);

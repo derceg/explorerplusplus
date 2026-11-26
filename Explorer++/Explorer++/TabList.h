@@ -129,7 +129,7 @@ private:
 	// clang-format on
 
 	void OnTabCreated(Tab &tab);
-	void OnTabSelected(const Tab &tab);
+	void OnTabSelected(const Tab &tab, const Tab *optPreviousTab);
 	void OnTabRemoved(const Tab &tab);
 	static Tab *ExtractTab(const TabData &tabData);
 

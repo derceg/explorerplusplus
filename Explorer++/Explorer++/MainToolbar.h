@@ -46,9 +46,6 @@ private:
 	std::vector<ToolbarItem> ToToolbarItems(const std::vector<MainToolbarButtonId> &buttonIds);
 	std::vector<MainToolbarButtonId> GetDefaultButtons() const;
 
-	void OnTabSelected(const Tab &tab);
-	void OnNavigationCommitted(const NavigationRequest *request);
-	void OnBrowserCommandTargetChanged();
 	void OnBrowserLifecycleStateChanged(BrowserWindow::LifecycleState updatedState);
 	void OnUseLargeToolbarIconsUpdated(BOOL newValue);
 	void OnClipboardUpdate();

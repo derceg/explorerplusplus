@@ -88,8 +88,10 @@ void TabList::OnTabCreated(Tab &tab)
 	DCHECK(didInsert);
 }
 
-void TabList::OnTabSelected(const Tab &tab)
+void TabList::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
 {
+	UNREFERENCED_PARAMETER(optPreviousTab);
+
 	auto itr = m_tabs.find(&tab);
 
 	if (itr == m_tabs.end())

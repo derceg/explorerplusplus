@@ -77,13 +77,6 @@ private:
 	void OnDpiChanged(const RECT *updatedWindowRect);
 
 	void OnBrowserLifecycleStateChanged(BrowserWindow::LifecycleState updatedState);
-	void OnNavigationCommitted(const NavigationRequest *request);
-	void OnDirectoryPropertiesChanged(const ShellBrowser *shellBrowser);
-	void OnTabSelected(const Tab &tab);
-
-	void OnShowFullTitlePathUpdated(BOOL newValue);
-	void OnShowUserNameInTitleBarUpdated(BOOL newValue);
-	void OnShowPrivilegeLevelInTitleBarUpdated(BOOL newValue);
 
 	void UpdateWindowText();
 

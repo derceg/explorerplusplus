@@ -570,7 +570,7 @@ TEST_F(TabBarTest, SelectedSignal)
 	const auto *tab1 = m_browser->AddTab(L"c:\\");
 	const auto *tab2 = m_browser->AddTab(L"d:\\");
 
-	MockFunction<void(const Tab &tab)> callback;
+	MockFunction<void(const Tab &tab, const Tab *optPreviousTab)> callback;
 	m_tabEvents.AddSelectedObserver(callback.AsStdFunction(),
 		TabEventScope::ForBrowser(*m_browser));
 
@@ -578,13 +578,13 @@ TEST_F(TabBarTest, SelectedSignal)
 	{
 		InSequence seq;
 
-		EXPECT_CALL(callback, Call(Ref(*tab2)));
+		EXPECT_CALL(callback, Call(Ref(*tab2), tab1));
 		EXPECT_CALL(check, Call(1));
-		EXPECT_CALL(callback, Call(Ref(*tab1)));
+		EXPECT_CALL(callback, Call(Ref(*tab1), tab2));
 		EXPECT_CALL(check, Call(2));
-		EXPECT_CALL(callback, Call(Ref(*tab2)));
+		EXPECT_CALL(callback, Call(Ref(*tab2), tab1));
 		EXPECT_CALL(check, Call(3));
-		EXPECT_CALL(callback, Call(Ref(*tab1)));
+		EXPECT_CALL(callback, Call(Ref(*tab1), tab2));
 	}
 
 	m_tabBar->SelectTab(*tab2);
@@ -598,29 +598,41 @@ TEST_F(TabBarTest, SelectedSignal)
 
 TEST_F(TabBarTest, SelectedSignalOnFirstTabCreation)
 {
-	MockFunction<void(const Tab &tab)> callback;
+	MockFunction<void(const Tab &tab, const Tab *optPreviousTab)> callback;
 	m_tabEvents.AddSelectedObserver(callback.AsStdFunction(),
 		TabEventScope::ForBrowser(*m_browser));
 
 	// The first tab will be selected on creation. That should trigger a selection event.
 	const Tab *callbackTab = nullptr;
-	EXPECT_CALL(callback, Call(_))
-		.WillOnce([&callbackTab](const auto &selectedTab) { callbackTab = &selectedTab; });
+	EXPECT_CALL(callback, Call(_, nullptr))
+		.WillOnce(
+			[&callbackTab](const auto &selectedTab, const Tab *optPreviousTab)
+			{
+				UNREFERENCED_PARAMETER(optPreviousTab);
+
+				callbackTab = &selectedTab;
+			});
 	const auto *tab = m_browser->AddTab(L"c:\\");
 	EXPECT_EQ(tab, callbackTab);
 }
 
 TEST_F(TabBarTest, SelectedSignalOnSelectedTabCreation)
 {
-	m_browser->AddTab(L"c:\\");
+	const auto *tab1 = m_browser->AddTab(L"c:\\");
 
-	MockFunction<void(const Tab &tab)> callback;
+	MockFunction<void(const Tab &tab, const Tab *optPreviousTab)> callback;
 	m_tabEvents.AddSelectedObserver(callback.AsStdFunction(),
 		TabEventScope::ForBrowser(*m_browser));
 
 	const Tab *callbackTab = nullptr;
-	EXPECT_CALL(callback, Call(_))
-		.WillOnce([&callbackTab](const auto &selectedTab) { callbackTab = &selectedTab; });
+	EXPECT_CALL(callback, Call(_, tab1))
+		.WillOnce(
+			[&callbackTab](const auto &selectedTab, const Tab *optPreviousTab)
+			{
+				UNREFERENCED_PARAMETER(optPreviousTab);
+
+				callbackTab = &selectedTab;
+			});
 	const auto *tab2 = m_browser->AddTab(L"c:\\", { .selected = true });
 	EXPECT_EQ(tab2, callbackTab);
 }
@@ -632,13 +644,13 @@ TEST_F(TabBarTest, SelectedSignalOnClose)
 
 	m_tabBar->SelectTab(m_tabBar->GetTab(tabId2));
 
-	MockFunction<void(const Tab &tab)> callback;
+	MockFunction<void(const Tab &tab, const Tab *optPreviousTab)> callback;
 	m_tabEvents.AddSelectedObserver(callback.AsStdFunction(),
 		TabEventScope::ForBrowser(*m_browser));
 
 	// The second tab is selected, so closing it should result in the first tab being selected and a
 	// signal being emitted.
-	EXPECT_CALL(callback, Call(Property(&Tab::GetId, tabId1)));
+	EXPECT_CALL(callback, Call(Property(&Tab::GetId, tabId1), &m_tabBar->GetTab(tabId2)));
 	m_tabBar->CloseTab(m_tabBar->GetTab(tabId2));
 }
 

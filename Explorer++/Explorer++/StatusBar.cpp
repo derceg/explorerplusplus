@@ -60,8 +60,10 @@ void StatusBar::SetStandardParts()
 	m_view->SetParts({ 50, 75, 100 });
 }
 
-void StatusBar::OnTabSelected(const Tab &tab)
+void StatusBar::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
 {
+	UNREFERENCED_PARAMETER(optPreviousTab);
+
 	UpdateText(tab);
 }
 

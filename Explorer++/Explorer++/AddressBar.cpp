@@ -137,8 +137,10 @@ void AddressBar::OnFocused()
 	m_commandTarget.TargetFocused();
 }
 
-void AddressBar::OnTabSelected(const Tab &tab)
+void AddressBar::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
 {
+	UNREFERENCED_PARAMETER(optPreviousTab);
+
 	UpdateTextAndIcon(tab.GetShellBrowser());
 }
 

@@ -183,8 +183,7 @@ TabBar::TabBar(TabBarView *view, BrowserWindow *browser, ShellBrowserFactory *sh
 	m_appServices(appServices),
 	m_tabEvents(appServices->GetTabEvents()),
 	m_timerManager(view->GetHWND()),
-	m_config(appServices->GetConfig()),
-	m_iPreviousTabSelectionId(-1)
+	m_config(appServices->GetConfig())
 {
 	m_view->SetDelegate(this);
 	m_view->EnableDropTarget(this);
@@ -217,14 +216,15 @@ void TabBar::OnTabRightClicked(Tab *tab, const MouseEvent &event)
 
 void TabBar::OnTabSelected(const Tab &tab)
 {
-	if (m_iPreviousTabSelectionId != -1)
+	if (m_selectedTab)
 	{
-		m_tabSelectionHistory.push_back(m_iPreviousTabSelectionId);
+		m_tabSelectionHistory.push_back(m_selectedTab->GetId());
 	}
 
-	m_iPreviousTabSelectionId = tab.GetId();
+	auto *previouslySelectedTab = m_selectedTab;
+	m_selectedTab = &tab;
 
-	m_tabEvents->NotifySelected(tab);
+	m_tabEvents->NotifySelected(tab, previouslySelectedTab);
 }
 
 TabBarView *TabBar::GetView()
@@ -450,7 +450,15 @@ void TabBar::RemoveTabFromControl(const Tab &tab)
 
 	const int index = GetTabIndex(tab);
 
-	if (IsTabSelected(tab) && m_tabs.size() > 1)
+	if (m_tabs.size() == 1)
+	{
+		// This is the only tab, so it should be selected.
+		CHECK(IsTabSelected(tab));
+
+		// Since this is the only tab and it's being closed, m_selectedTab will no longer be valid.
+		m_selectedTab = nullptr;
+	}
+	else if (IsTabSelected(tab))
 	{
 		int newIndex;
 

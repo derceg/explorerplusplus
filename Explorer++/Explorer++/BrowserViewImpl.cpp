@@ -44,24 +44,24 @@ BrowserViewImpl::BrowserViewImpl(BrowserWindow *browser, const RECT &bounds,
 		std::bind_front(&BrowserViewImpl::OnBrowserLifecycleStateChanged, this)));
 
 	m_connections.push_back(appServices->GetTabEvents()->AddSelectedObserver(
-		std::bind_front(&BrowserViewImpl::OnTabSelected, this),
+		std::bind(&BrowserViewImpl::UpdateWindowText, this),
 		TabEventScope::ForBrowser(*m_browser)));
 
 	m_connections.push_back(
 		appServices->GetShellBrowserEvents()->AddDirectoryPropertiesChangedObserver(
-			std::bind_front(&BrowserViewImpl::OnDirectoryPropertiesChanged, this),
+			std::bind(&BrowserViewImpl::UpdateWindowText, this),
 			NavigationEventScope::ForActiveShellBrowser(*m_browser)));
 
 	m_connections.push_back(appServices->GetNavigationEvents()->AddCommittedObserver(
-		std::bind_front(&BrowserViewImpl::OnNavigationCommitted, this),
+		std::bind(&BrowserViewImpl::UpdateWindowText, this),
 		NavigationEventScope::ForActiveShellBrowser(*m_browser)));
 
 	m_connections.push_back(m_config->showFullTitlePath.addObserver(
-		std::bind_front(&BrowserViewImpl::OnShowFullTitlePathUpdated, this)));
+		std::bind(&BrowserViewImpl::UpdateWindowText, this)));
 	m_connections.push_back(m_config->showUserNameInTitleBar.addObserver(
-		std::bind_front(&BrowserViewImpl::OnShowUserNameInTitleBarUpdated, this)));
+		std::bind(&BrowserViewImpl::UpdateWindowText, this)));
 	m_connections.push_back(m_config->showPrivilegeLevelInTitleBar.addObserver(
-		std::bind_front(&BrowserViewImpl::OnShowPrivilegeLevelInTitleBarUpdated, this)));
+		std::bind(&BrowserViewImpl::UpdateWindowText, this)));
 
 	// The window is registered as a drop target only so that the drag image will be consistently
 	// shown when an item is being dragged. For the drag image to be shown, the relevant
@@ -311,48 +311,6 @@ void BrowserViewImpl::OnBrowserLifecycleStateChanged(BrowserWindow::LifecycleSta
 
 		UpdateWindowText();
 	}
-}
-
-void BrowserViewImpl::OnNavigationCommitted(const NavigationRequest *request)
-{
-	UNREFERENCED_PARAMETER(request);
-
-	UpdateWindowText();
-}
-
-void BrowserViewImpl::OnDirectoryPropertiesChanged(const ShellBrowser *shellBrowser)
-{
-	UNREFERENCED_PARAMETER(shellBrowser);
-
-	UpdateWindowText();
-}
-
-void BrowserViewImpl::OnTabSelected(const Tab &tab)
-{
-	UNREFERENCED_PARAMETER(tab);
-
-	UpdateWindowText();
-}
-
-void BrowserViewImpl::OnShowFullTitlePathUpdated(BOOL newValue)
-{
-	UNREFERENCED_PARAMETER(newValue);
-
-	UpdateWindowText();
-}
-
-void BrowserViewImpl::OnShowUserNameInTitleBarUpdated(BOOL newValue)
-{
-	UNREFERENCED_PARAMETER(newValue);
-
-	UpdateWindowText();
-}
-
-void BrowserViewImpl::OnShowPrivilegeLevelInTitleBarUpdated(BOOL newValue)
-{
-	UNREFERENCED_PARAMETER(newValue);
-
-	UpdateWindowText();
 }
 
 void BrowserViewImpl::UpdateWindowText()

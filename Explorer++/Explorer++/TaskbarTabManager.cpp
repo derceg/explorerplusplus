@@ -192,7 +192,7 @@ void TaskbarTabManager::SetUpThumbnails()
 
 		if (tabBar->IsTabSelected(*tab))
 		{
-			OnTabSelectionChanged(*tab);
+			OnTabSelectionChanged(*tab, nullptr);
 		}
 	}
 
@@ -245,8 +245,10 @@ void TaskbarTabManager::CreateTabProxy(const Tab &tab)
 	DCHECK(didInsert);
 }
 
-void TaskbarTabManager::OnTabSelectionChanged(const Tab &tab)
+void TaskbarTabManager::OnTabSelectionChanged(const Tab &tab, const Tab *optPreviousTab)
 {
+	UNREFERENCED_PARAMETER(optPreviousTab);
+
 	auto *proxy = GetProxyForTab(&tab);
 	m_taskbarList->SetTabActive(proxy->GetWindow(), m_browser->GetView()->GetHWND(), 0);
 

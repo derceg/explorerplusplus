@@ -54,9 +54,9 @@ void TabEvents::NotifyCreated(Tab &tab)
 	m_createdSignal(tab);
 }
 
-void TabEvents::NotifySelected(const Tab &tab)
+void TabEvents::NotifySelected(const Tab &tab, const Tab *optPreviousTab)
 {
-	m_selectedSignal(tab);
+	m_selectedSignal(tab, optPreviousTab);
 }
 
 void TabEvents::NotifyMoved(const Tab &tab, int fromIndex, int toIndex)

@@ -99,7 +99,7 @@ void Explorerplusplus::UpdateDisplayWindowForOneFile(const Tab &tab)
 	TCHAR szDisplayDate[512];
 	int iSelected;
 
-	iSelected = ListView_GetNextItem(m_hActiveListView, -1, LVNI_SELECTED);
+	iSelected = ListView_GetNextItem(GetActiveShellBrowserImpl()->GetListView(), -1, LVNI_SELECTED);
 
 	if (iSelected != -1)
 	{

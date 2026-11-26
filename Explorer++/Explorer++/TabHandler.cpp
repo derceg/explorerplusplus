@@ -185,19 +185,20 @@ void Explorerplusplus::CreateTabsFromStorageData(const WindowStorageData &storag
 	}
 }
 
-void Explorerplusplus::OnTabSelected(const Tab &tab)
+void Explorerplusplus::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
 {
-	/* Hide the old listview. */
-	ShowWindow(m_hActiveListView, SW_HIDE);
+	if (optPreviousTab)
+	{
+		ShowWindow(optPreviousTab->GetShellBrowserImpl()->GetListView(), SW_HIDE);
+	}
 
-	m_hActiveListView = tab.GetShellBrowserImpl()->GetListView();
 	m_pActiveShellBrowser = tab.GetShellBrowserImpl();
 
 	UpdateWindowStates(tab);
 
-	/* Show the new listview. */
-	ShowWindow(m_hActiveListView, SW_SHOW);
-	SetFocus(m_hActiveListView);
+	HWND activeListView = tab.GetShellBrowserImpl()->GetListView();
+	ShowWindow(activeListView, SW_SHOW);
+	SetFocus(activeListView);
 }
 
 void Explorerplusplus::ShowTabBar()

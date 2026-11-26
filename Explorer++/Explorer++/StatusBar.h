@@ -35,7 +35,7 @@ public:
 private:
 	void SetStandardParts();
 
-	void OnTabSelected(const Tab &tab);
+	void OnTabSelected(const Tab &tab, const Tab *optPreviousTab);
 	void OnDirectoryContentsChanged(const ShellBrowser *shellBrowser);
 	void OnListViewSelectionChanged(const ShellBrowser *shellBrowser);
 	void UpdateTextForNavigation(const NavigationRequest *request);

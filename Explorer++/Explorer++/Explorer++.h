@@ -157,7 +157,7 @@ private:
 	void InitializeTabs();
 	void MaybeUpdateTabBarVisibility();
 	void OnTabCreated(const Tab &tab);
-	void OnTabSelected(const Tab &tab);
+	void OnTabSelected(const Tab &tab, const Tab *optPreviousTab);
 	void ShowTabBar();
 	void HideTabBar();
 	void CreateInitialTabs(const WindowStorageData &storageData);
@@ -235,7 +235,6 @@ private:
 
 	std::unique_ptr<BrowserPane> m_browserPane;
 
-	HWND m_hActiveListView;
 	ShellBrowserImpl *m_pActiveShellBrowser;
 	ShellBrowserFactoryImpl m_shellBrowserFactory;
 

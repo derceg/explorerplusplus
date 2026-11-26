@@ -152,7 +152,7 @@ private:
 	const Config *const m_config;
 
 	std::vector<int> m_tabSelectionHistory;
-	int m_iPreviousTabSelectionId;
+	const Tab *m_selectedTab = nullptr;
 
 	// Drop handling
 	std::optional<DropTargetContext> m_dropTargetContext;

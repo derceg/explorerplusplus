@@ -58,12 +58,12 @@ TEST_F(TabEventsTest, UpdatedSignal)
 
 TEST_F(TabEventsTest, SelectedSignal)
 {
-	m_browser1->AddTab(L"c:\\");
+	auto *tab1 = m_browser1->AddTab(L"c:\\");
 	auto *tab2 = m_browser1->AddTab(L"c:\\");
 
-	MockFunction<void(const Tab &tab)> tabSelectedCallback;
+	MockFunction<void(const Tab &tab, const Tab *optPreviousTab)> tabSelectedCallback;
 	m_tabEvents.AddSelectedObserver(tabSelectedCallback.AsStdFunction(), TabEventScope::Global());
-	EXPECT_CALL(tabSelectedCallback, Call(Ref(*tab2)));
+	EXPECT_CALL(tabSelectedCallback, Call(Ref(*tab2), tab1));
 
 	m_browser1->GetActiveTabBar()->SelectTab(*tab2);
 }

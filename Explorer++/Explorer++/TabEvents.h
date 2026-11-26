@@ -32,7 +32,11 @@ class TabEvents : private boost::noncopyable
 {
 public:
 	using CreatedSignal = boost::signals2::signal<void(Tab &tab)>;
-	using SelectedSignal = boost::signals2::signal<void(const Tab &tab)>;
+
+	// Note that, when the first tab is selected, there won't be any previously selected tab and
+	// optPreviousTab will be null.
+	using SelectedSignal = boost::signals2::signal<void(const Tab &tab, const Tab *optPreviousTab)>;
+
 	using MovedSignal = boost::signals2::signal<void(const Tab &tab, int fromIndex, int toIndex)>;
 	using PreRemovalSignal = boost::signals2::signal<void(const Tab &tab, int index)>;
 	using RemovedSignal = boost::signals2::signal<void(const Tab &tab)>;
@@ -67,7 +71,7 @@ public:
 		SlotGroup slotGroup = SlotGroup::Default);
 
 	void NotifyCreated(Tab &tab);
-	void NotifySelected(const Tab &tab);
+	void NotifySelected(const Tab &tab, const Tab *optPreviousTab);
 	void NotifyMoved(const Tab &tab, int fromIndex, int toIndex);
 	void NotifyPreRemoval(const Tab &tab, int index);
 	void NotifyRemoved(const Tab &tab);
