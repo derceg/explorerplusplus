@@ -52,6 +52,16 @@ void BrowserWindowFakeView::RegisterBrowserWindowClass()
 	CHECK(atom);
 }
 
+bool BrowserWindowFakeView::IsActive() const
+{
+	return m_active;
+}
+
+void BrowserWindowFakeView::Activate()
+{
+	m_activationCount++;
+}
+
 MainToolbarView *BrowserWindowFakeView::GetMainToolbarView() const
 {
 	return nullptr;
@@ -65,4 +75,14 @@ AddressBarView *BrowserWindowFakeView::GetAddressBarView() const
 void BrowserWindowFakeView::FocusNextWindow(FocusChangeDirection direction)
 {
 	UNREFERENCED_PARAMETER(direction);
+}
+
+void BrowserWindowFakeView::SetActive(bool active)
+{
+	m_active = active;
+}
+
+int BrowserWindowFakeView::GetActivationCount() const
+{
+	return m_activationCount;
 }

@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "ProcessManager.h"
 #include "BrowserList.h"
+#include "BrowserView.h"
 #include "BrowserWindow.h"
 #include "CommandLine.h"
 #include "Config.h"
@@ -106,7 +107,7 @@ void ProcessManager::OnCopyData(const COPYDATASTRUCT *cds)
 		browser->OpenDefaultItem(OpenFolderDisposition::NewTabDefault);
 	}
 
-	browser->Activate();
+	browser->GetView()->Activate();
 }
 
 void ProcessManager::AttemptToNotifyExistingProcess(HWND existingWindow,

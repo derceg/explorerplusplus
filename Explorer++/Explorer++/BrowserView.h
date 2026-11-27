@@ -22,6 +22,9 @@ public:
 	{
 	}
 
+	virtual bool IsActive() const = 0;
+	virtual void Activate() = 0;
+
 	virtual MainToolbarView *GetMainToolbarView() const = 0;
 	virtual AddressBarView *GetAddressBarView() const = 0;
 

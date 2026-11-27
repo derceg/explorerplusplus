@@ -125,7 +125,7 @@ TEST_F(BrowserListTest, LastActive)
 	EXPECT_EQ(m_browserList.GetLastActive(), &browser3);
 
 	BrowserWindowMock browser4;
-	EXPECT_CALL(browser4, IsActive()).WillOnce(Return(true));
+	browser4.GetView()->SetActive(true);
 	m_browserList.AddBrowser(&browser4);
 	EXPECT_EQ(m_browserList.GetLastActive(), &browser4);
 }

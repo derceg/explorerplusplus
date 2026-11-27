@@ -5,6 +5,7 @@
 #pragma once
 
 #include "BrowserWindow.h"
+#include "BrowserWindowFakeView.h"
 #include "RebarBandStorageData.h"
 #include "TabStorage.h"
 #include "WindowStorage.h"
@@ -13,9 +14,11 @@
 class BrowserWindowMock : public BrowserWindow
 {
 public:
+	BrowserWindowMock();
+
 	// BrowserWindow
-	MOCK_METHOD(BrowserView *, GetView, (), (override));
-	MOCK_METHOD(const BrowserView *, GetView, (), (const, override));
+	BrowserWindowFakeView *GetView() override;
+	const BrowserWindowFakeView *GetView() const override;
 	MOCK_METHOD(BrowserCommandController *, GetCommandController, (), (override));
 	MOCK_METHOD(BrowserPane *, GetActivePane, (), (const, override));
 	MOCK_METHOD(TabBar *, GetActiveTabBar, (), (override));
@@ -34,8 +37,6 @@ public:
 	MOCK_METHOD(ShellBrowser *, GetActiveShellBrowser, (), (override));
 	MOCK_METHOD(const ShellBrowser *, GetActiveShellBrowser, (), (const, override));
 	MOCK_METHOD(WindowStorageData, GetStorageData, (), (const, override));
-	MOCK_METHOD(bool, IsActive, (), (const, override));
-	MOCK_METHOD(void, Activate, (), (override));
 	MOCK_METHOD(void, TryClose, (), (override));
 	MOCK_METHOD(void, Close, (), (override));
 
@@ -43,4 +44,7 @@ public:
 	MOCK_METHOD(void, NotifyTopLevelMenuShown, (), (override));
 	MOCK_METHOD(void, NotifyTopLevelMenuClosed, (), (override));
 	MOCK_METHOD(void, SetMenuHelpText, (const std::wstring &text), (override));
+
+private:
+	BrowserWindowFakeView m_view;
 };

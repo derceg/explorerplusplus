@@ -62,6 +62,8 @@ public:
 	void RedrawMenuBar();
 
 	// BrowserView
+	bool IsActive() const override;
+	void Activate() override;
 	MainToolbarView *GetMainToolbarView() const override;
 	AddressBarView *GetAddressBarView() const override;
 	void FocusNextWindow(FocusChangeDirection direction) override;

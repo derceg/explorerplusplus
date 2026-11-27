@@ -206,15 +206,6 @@ WindowStorageData BrowserWindowFake::GetStorageData() const
 		.selectedTab = tabBar->GetSelectedTabIndex() };
 }
 
-bool BrowserWindowFake::IsActive() const
-{
-	return false;
-}
-
-void BrowserWindowFake::Activate()
-{
-}
-
 void BrowserWindowFake::TryClose()
 {
 }

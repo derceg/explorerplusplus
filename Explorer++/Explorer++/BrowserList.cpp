@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 #include "BrowserList.h"
+#include "BrowserView.h"
 #include "BrowserWindow.h"
 
 void BrowserList::AddBrowser(BrowserWindow *browser)
@@ -12,7 +13,7 @@ void BrowserList::AddBrowser(BrowserWindow *browser)
 	auto [itr, didInsert] = m_browsers.insert(browser);
 	DCHECK(didInsert);
 
-	if (browser->IsActive())
+	if (browser->GetView()->IsActive())
 	{
 		SetLastActive(browser);
 	}

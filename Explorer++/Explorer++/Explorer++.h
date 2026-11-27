@@ -92,8 +92,6 @@ public:
 
 	const ShellBrowser *GetActiveShellBrowser() const override;
 	WindowStorageData GetStorageData() const override;
-	bool IsActive() const override;
-	void Activate() override;
 	void TryClose() override;
 	void Close() override;
 

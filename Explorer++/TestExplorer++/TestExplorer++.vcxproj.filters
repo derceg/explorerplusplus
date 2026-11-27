@@ -674,6 +674,9 @@
     <ClCompile Include="CustomDropHelperTest.cpp">
       <Filter>Data Exchange</Filter>
     </ClCompile>
+    <ClCompile Include="BrowserWindowMock.cpp">
+      <Filter>Browser</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Bookmarks">

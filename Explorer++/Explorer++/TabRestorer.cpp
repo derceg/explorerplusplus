@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "TabRestorer.h"
 #include "BrowserList.h"
+#include "BrowserView.h"
 #include "BrowserWindow.h"
 #include "TabEvents.h"
 
@@ -93,7 +94,7 @@ Tab *TabRestorer::RestoreTabIntoBrowser(const PreservedTab *tab)
 	}
 
 	auto *restoredTab = targetBrowser->CreateTabFromPreservedTab(tab);
-	targetBrowser->Activate();
+	targetBrowser->GetView()->Activate();
 
 	return restoredTab;
 }

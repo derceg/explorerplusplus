@@ -421,7 +421,7 @@ LRESULT TaskbarTabManager::TaskbarTabProxy::WndProc(HWND hwnd, UINT msg, WPARAM 
 	case WM_ACTIVATE:
 		if (LOWORD(wParam) != WA_INACTIVE)
 		{
-			m_browser->Activate();
+			m_browser->GetView()->Activate();
 			m_tab->GetTabBar()->SelectTab(*m_tab);
 		}
 		return 0;

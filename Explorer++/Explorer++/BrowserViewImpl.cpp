@@ -394,6 +394,16 @@ void BrowserViewImpl::Show(WindowShowState showState)
 	UpdateWindow(GetHWND());
 }
 
+bool BrowserViewImpl::IsActive() const
+{
+	return GetActiveWindow() == GetHWND();
+}
+
+void BrowserViewImpl::Activate()
+{
+	BringWindowToForeground(GetHWND());
+}
+
 void BrowserViewImpl::RedrawMenuBar()
 {
 	auto res = DrawMenuBar(GetHWND());

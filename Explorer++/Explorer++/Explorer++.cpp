@@ -317,16 +317,6 @@ WindowStorageData Explorerplusplus::GetStorageData() const
 		.displayWindowHeight = m_displayWindowHeight };
 }
 
-bool Explorerplusplus::IsActive() const
-{
-	return GetActiveWindow() == m_hwnd;
-}
-
-void Explorerplusplus::Activate()
-{
-	BringWindowToForeground(m_hwnd);
-}
-
 void Explorerplusplus::TryClose()
 {
 	if (!ConfirmClose())
