@@ -81,7 +81,7 @@ TEST_F(BookmarksToolbarTest, UpdateBookmarks)
 {
 	const auto &bookmarks = m_bookmarkTree.GetBookmarksToolbarFolder()->GetChildren();
 	bookmarks[0]->SetName(L"Updated folder name");
-	bookmarks[1]->SetName(L"Updated bookmark name");
+	bookmarks[1]->SetLocation(L"c:\\");
 
 	VerifyToolbarButtons();
 }

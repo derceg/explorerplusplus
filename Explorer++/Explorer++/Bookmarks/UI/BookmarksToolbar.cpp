@@ -76,7 +76,7 @@ public:
 
 	void InvalidateCachedIcon()
 	{
-		m_scopedStopSource.reset();
+		m_scopedStopSource = std::make_unique<ScopedStopSource>();
 		m_iconIndex.reset();
 	}
 
