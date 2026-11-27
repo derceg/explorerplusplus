@@ -25,13 +25,6 @@ LRESULT Explorerplusplus::WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LP
 {
 	switch (msg)
 	{
-	case WM_ACTIVATE:
-		if (OnActivate(LOWORD(wParam), HIWORD(wParam)))
-		{
-			return 0;
-		}
-		break;
-
 	case WM_TIMER:
 		if (wParam == LISTVIEW_ITEM_CHANGED_TIMER_ID)
 		{

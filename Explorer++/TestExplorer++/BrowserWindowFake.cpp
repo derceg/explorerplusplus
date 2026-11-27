@@ -60,6 +60,10 @@ BrowserCommandController *BrowserWindowFake::GetCommandController()
 	return nullptr;
 }
 
+void BrowserWindowFake::OnActivated()
+{
+}
+
 BrowserPane *BrowserWindowFake::GetActivePane() const
 {
 	return nullptr;

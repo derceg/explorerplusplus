@@ -20,6 +20,7 @@ public:
 	BrowserWindowFakeView *GetView() override;
 	const BrowserWindowFakeView *GetView() const override;
 	MOCK_METHOD(BrowserCommandController *, GetCommandController, (), (override));
+	MOCK_METHOD(void, OnActivated, (), (override));
 	MOCK_METHOD(BrowserPane *, GetActivePane, (), (const, override));
 	MOCK_METHOD(TabBar *, GetActiveTabBar, (), (override));
 	MOCK_METHOD(const TabBar *, GetActiveTabBar, (), (const, override));

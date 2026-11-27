@@ -69,6 +69,7 @@ public:
 	BrowserView *GetView() override;
 	const BrowserView *GetView() const override;
 	BrowserCommandController *GetCommandController() override;
+	void OnActivated() override;
 	BrowserPane *GetActivePane() const override;
 	TabBar *GetActiveTabBar() override;
 	const TabBar *GetActiveTabBar() const override;
@@ -139,7 +140,6 @@ private:
 	void OnTabRemoved(const Tab &tab);
 	void CreateFolderControls();
 	void OnFoldersPaneResizeRequested(int updatedWidth);
-	bool OnActivate(int activationState, bool minimized);
 	void OnSize(UINT state);
 	static concurrencpp::null_result ScheduleUpdateLayout(WeakPtr<Explorerplusplus> self,
 		Runtime *runtime);
@@ -209,7 +209,6 @@ private:
 	BrowserCommandController m_commandController;
 	ShellBrowserFactoryImpl m_shellBrowserFactory;
 	Applications::ApplicationExecutorImpl m_applicationExecutor;
-	HWND m_lastActiveWindow;
 	bool m_bShowTabBar;
 	int m_numTopLevelMenusActive = 0;
 	std::unique_ptr<WindowSubclass> m_mainWindowSubclass;

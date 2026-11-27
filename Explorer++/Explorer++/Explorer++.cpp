@@ -62,7 +62,6 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData, AppServ
 		[]() { return wil::CoCreateInstanceNoThrow<ITaskbarList4>(CLSID_TaskbarList); })
 {
 	m_bShowTabBar = true;
-	m_lastActiveWindow = nullptr;
 
 	m_treeViewWidth = storageData.treeViewWidth;
 	m_displayWindowWidth = storageData.displayWindowWidth;
@@ -407,6 +406,17 @@ void Explorerplusplus::FinishShutdown()
 BrowserCommandController *Explorerplusplus::GetCommandController()
 {
 	return &m_commandController;
+}
+
+void Explorerplusplus::OnActivated()
+{
+	// The window may be activated before the browser is added to the list. If that happens, there's
+	// no need to make the call below (and doing so will trigger a DCHECK, in any case). The active
+	// state will be checked when the browser is added to the list, so this will be handled there.
+	if (m_browserList->MaybeGetById(GetId()))
+	{
+		m_browserList->SetLastActive(this);
+	}
 }
 
 BrowserPane *Explorerplusplus::GetActivePane() const

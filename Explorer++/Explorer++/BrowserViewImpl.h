@@ -77,6 +77,7 @@ private:
 	void CreateMainRebarAndChildren();
 
 	LRESULT WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+	bool OnActivate(int activationState, bool minimized);
 	std::optional<UINT> MaybeGetCommandForAppCommand(UINT appCommand);
 	void OnDpiChanged(const RECT *updatedWindowRect);
 
@@ -96,6 +97,7 @@ private:
 	const Config *const m_config;
 	WindowThemeManager *const m_windowThemeManager;
 	const ResourceLoader *const m_resourceLoader;
+	HWND m_lastFocusedWindow = nullptr;
 	std::vector<boost::signals2::scoped_connection> m_connections;
 
 	std::unique_ptr<ThemeWindowTracker> m_themeWindowTracker;

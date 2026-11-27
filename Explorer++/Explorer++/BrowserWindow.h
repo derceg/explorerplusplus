@@ -62,6 +62,7 @@ public:
 	virtual BrowserView *GetView() = 0;
 	virtual const BrowserView *GetView() const = 0;
 	virtual BrowserCommandController *GetCommandController() = 0;
+	virtual void OnActivated() = 0;
 
 	virtual BrowserPane *GetActivePane() const = 0;
 	virtual TabBar *GetActiveTabBar() = 0;

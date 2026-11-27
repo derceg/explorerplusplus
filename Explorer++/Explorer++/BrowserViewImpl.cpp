@@ -206,6 +206,13 @@ LRESULT BrowserViewImpl::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 {
 	switch (msg)
 	{
+	case WM_ACTIVATE:
+		if (OnActivate(LOWORD(wParam), HIWORD(wParam)))
+		{
+			return 0;
+		}
+		break;
+
 	case WM_APPCOMMAND:
 		if (auto command = MaybeGetCommandForAppCommand(GET_APPCOMMAND_LPARAM(lParam)))
 		{
@@ -246,6 +253,29 @@ LRESULT BrowserViewImpl::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 	}
 
 	return DefSubclassProc(hwnd, msg, wParam, lParam);
+}
+
+bool BrowserViewImpl::OnActivate(int activationState, bool minimized)
+{
+	if (activationState != WA_INACTIVE && !minimized)
+	{
+		m_browser->OnActivated();
+	}
+
+	if (activationState == WA_INACTIVE)
+	{
+		m_lastFocusedWindow = GetFocus();
+	}
+	else
+	{
+		if (!minimized && m_lastFocusedWindow)
+		{
+			SetFocus(m_lastFocusedWindow);
+			return true;
+		}
+	}
+
+	return false;
 }
 
 std::optional<UINT> BrowserViewImpl::MaybeGetCommandForAppCommand(UINT appCommand)

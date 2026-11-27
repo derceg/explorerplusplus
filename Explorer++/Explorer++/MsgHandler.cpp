@@ -492,32 +492,6 @@ void Explorerplusplus::FocusActiveTab()
 	SetFocus(selectedTab.GetShellBrowserImpl()->GetListView());
 }
 
-bool Explorerplusplus::OnActivate(int activationState, bool minimized)
-{
-	// This may be called while the window is being constructed, before it has been added to the
-	// browser list. In that case, the window won't be visible and there's no need to try and set it
-	// as the active browser.
-	if (IsWindowVisible(m_hwnd) && activationState != WA_INACTIVE && !minimized)
-	{
-		m_browserList->SetLastActive(this);
-	}
-
-	if (activationState == WA_INACTIVE)
-	{
-		m_lastActiveWindow = GetFocus();
-	}
-	else
-	{
-		if (!minimized && m_lastActiveWindow)
-		{
-			SetFocus(m_lastActiveWindow);
-			return true;
-		}
-	}
-
-	return false;
-}
-
 void Explorerplusplus::OnSelectColumns()
 {
 	auto *selectColumnsDialog = SelectColumnsDialog::Create(m_resourceLoader, m_hwnd,
