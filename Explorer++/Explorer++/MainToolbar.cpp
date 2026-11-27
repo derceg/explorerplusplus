@@ -17,6 +17,7 @@
 #include "ResourceLoader.h"
 #include "ShellBrowser/NavigationEvents.h"
 #include "ShellBrowser/ShellBrowser.h"
+#include "ShellBrowser/ShellBrowserEvents.h"
 #include "ShellBrowser/ShellNavigationController.h"
 #include "TabEvents.h"
 #include "TabHistoryMenu.h"
@@ -440,6 +441,10 @@ void MainToolbar::Initialize(const std::optional<MainToolbarLayout> &initialLayo
 	m_connections.push_back(m_appServices->GetNavigationEvents()->AddCommittedObserver(
 		std::bind(&MainToolbar::UpdateToolbarButtonStates, this),
 		NavigationEventScope::ForActiveShellBrowser(*m_browser)));
+
+	m_connections.push_back(m_appServices->GetShellBrowserEvents()->AddSelectionChangedObserver(
+		std::bind(&MainToolbar::UpdateToolbarButtonStates, this),
+		ShellBrowserEventScope::ForActiveShellBrowser(*m_browser)));
 
 	m_connections.push_back(m_browser->GetCommandTargetManager()->targetChangedSignal.AddObserver(
 		std::bind(&MainToolbar::UpdateToolbarButtonStates, this)));

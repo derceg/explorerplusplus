@@ -25,18 +25,6 @@ LRESULT Explorerplusplus::WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LP
 {
 	switch (msg)
 	{
-	case WM_TIMER:
-		if (wParam == LISTVIEW_ITEM_CHANGED_TIMER_ID)
-		{
-			Tab &selectedTab = GetActivePane()->GetTabBar()->GetSelectedTab();
-
-			UpdateDisplayWindow(selectedTab);
-			m_mainToolbar->UpdateToolbarButtonStates();
-
-			KillTimer(m_hwnd, LISTVIEW_ITEM_CHANGED_TIMER_ID);
-		}
-		break;
-
 	case WM_COMMAND:
 		return CommandHandler(hwnd, reinterpret_cast<HWND>(lParam), LOWORD(wParam), HIWORD(wParam));
 

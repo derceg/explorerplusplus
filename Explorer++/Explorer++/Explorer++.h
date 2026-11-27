@@ -120,9 +120,6 @@ private:
 	static constexpr UINT REBAR_BAND_ID_DRIVES_TOOLBAR = 3;
 	static constexpr UINT REBAR_BAND_ID_APPLICATIONS_TOOLBAR = 4;
 
-	static const UINT_PTR LISTVIEW_ITEM_CHANGED_TIMER_ID = 100001;
-	static const UINT LISTVIEW_ITEM_CHANGED_TIMEOUT = 50;
-
 	LRESULT WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 	void SetUpLayoutConfigListeners();

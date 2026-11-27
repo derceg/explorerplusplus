@@ -336,6 +336,11 @@ private:
 		uint64_t totalDirSize = 0;
 		uint64_t fileSelectionSize = 0;
 
+		// This will be used to batch selection change notifications. That is, rather than
+		// broadcasting a notification every time the selection changes, a single notification will
+		// be broadcast after a specified timeout.
+		concurrencpp::timer selectionChangedTimer;
+
 		mutable std::unordered_map<int, ULONGLONG> cachedFolderSizes;
 
 		// Thumbnails

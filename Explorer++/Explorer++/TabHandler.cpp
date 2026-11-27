@@ -43,14 +43,14 @@ void Explorerplusplus::InitializeTabs()
 
 	m_connections.push_back(m_navigationEvents->AddCommittedObserver(
 		std::bind_front(&Explorerplusplus::OnNavigationCommitted, this),
-		NavigationEventScope::ForActiveShellBrowser(*this), boost::signals2::at_front));
+		NavigationEventScope::ForActiveShellBrowser(*this)));
 
 	m_connections.push_back(m_shellBrowserEvents->AddItemsChangedObserver(
 		std::bind_front(&Explorerplusplus::OnDirectoryContentsChanged, this),
-		ShellBrowserEventScope::ForActiveShellBrowser(*this), boost::signals2::at_front));
+		ShellBrowserEventScope::ForActiveShellBrowser(*this)));
 	m_connections.push_back(m_shellBrowserEvents->AddSelectionChangedObserver(
 		std::bind_front(&Explorerplusplus::OnTabListViewSelectionChanged, this),
-		ShellBrowserEventScope::ForBrowser(*this), boost::signals2::at_front));
+		ShellBrowserEventScope::ForActiveShellBrowser(*this)));
 
 	auto updateLayoutObserverMethod = [this](BOOL newValue)
 	{
@@ -214,11 +214,7 @@ void Explorerplusplus::HideTabBar()
 void Explorerplusplus::OnTabListViewSelectionChanged(const ShellBrowser *shellBrowser)
 {
 	const auto *tab = shellBrowser->GetTab();
-
-	if (GetActivePane()->GetTabBar()->IsTabSelected(*tab))
-	{
-		SetTimer(m_hwnd, LISTVIEW_ITEM_CHANGED_TIMER_ID, LISTVIEW_ITEM_CHANGED_TIMEOUT, nullptr);
-	}
+	UpdateDisplayWindow(*tab);
 }
 
 void Explorerplusplus::UpdateWindowStates(const Tab &tab)

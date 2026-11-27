@@ -18,6 +18,7 @@
 #include "PopupMenuView.h"
 #include "ResourceHelper.h"
 #include "ResourceLoader.h"
+#include "Runtime.h"
 #include "RuntimeHelper.h"
 #include "SelectColumnsDialog.h"
 #include "ServiceProvider.h"
@@ -852,6 +853,8 @@ void ShellBrowserImpl::OnListViewItemInserted(const NMLISTVIEW *itemData)
 
 void ShellBrowserImpl::OnListViewItemChanged(const NMLISTVIEW *changeData)
 {
+	using namespace std::chrono_literals;
+
 	if (changeData->uChanged != LVIF_STATE)
 	{
 		return;
@@ -885,7 +888,14 @@ void ShellBrowserImpl::OnListViewItemChanged(const NMLISTVIEW *changeData)
 
 	UpdateFileSelectionInfo(static_cast<int>(changeData->lParam), currentlySelected);
 
-	m_shellBrowserEvents->NotifySelectionChanged(this);
+#pragma warning(push)
+#pragma warning(                                                                                   \
+	disable : 4244) // 'argument': conversion from '_Rep' to 'size_t', possible loss of data
+	m_directoryState.selectionChangedTimer =
+		m_appServices->GetRuntime()->GetTimerQueue()->make_one_shot_timer(50ms,
+			m_appServices->GetRuntime()->GetUiThreadExecutor(),
+			[this] { m_shellBrowserEvents->NotifySelectionChanged(this); });
+#pragma warning(pop)
 }
 
 void ShellBrowserImpl::UpdateFileSelectionInfo(int internalIndex, BOOL selected)
