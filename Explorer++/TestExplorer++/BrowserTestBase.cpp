@@ -24,8 +24,7 @@ BrowserTestBase::BrowserTestBase() :
 	m_historyTracker(&m_historyModel, &m_navigationEvents),
 	m_frequentLocationsModel(m_platformContext.GetSystemClock()),
 	m_frequentLocationsTracker(&m_frequentLocationsModel, &m_navigationEvents),
-	m_browserWindowFactory(
-		[this](const WindowStorageData &storageData) { return AddBrowser(storageData); }),
+	m_browserWindowFactory(&m_appServices),
 	m_tabRestorer(&m_tabEvents, &m_browserList),
 	m_driveModel(std::make_unique<DriveEnumeratorFake>(), &m_driveWatcher),
 	m_pluginCommandManager(&m_acceleratorManager, ACCELERATOR_PLUGIN_START_ID,
@@ -76,25 +75,7 @@ BrowserTestBase::~BrowserTestBase() = default;
 
 BrowserWindowFake *BrowserTestBase::AddBrowser(const WindowStorageData &storageData)
 {
-	auto browser = std::make_unique<BrowserWindowFake>(storageData, &m_appServices);
-	auto *rawBrowser = browser.get();
-
-	m_browsers.push_back(std::move(browser));
-	m_browserList.AddBrowser(rawBrowser);
-
-	return rawBrowser;
-}
-
-void BrowserTestBase::RemoveBrowser(BrowserWindowFake *browser)
-{
-	browser->NotifyBrowserClosing();
-
-	m_browserList.RemoveBrowser(browser);
-
-	auto itr = std::ranges::find_if(m_browsers,
-		[browser](const auto &currentBrowser) { return currentBrowser.get() == browser; });
-	ASSERT_TRUE(itr != m_browsers.end());
-	m_browsers.erase(itr);
+	return m_browserWindowFactory.CreateBrowserWindow(storageData);
 }
 
 void BrowserTestBase::NavigateTab(Tab *tab, const std::wstring &path, PidlAbsolute *outputPidl)

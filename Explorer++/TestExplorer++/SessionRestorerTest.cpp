@@ -65,7 +65,7 @@ TEST_F(SessionRestorerTest, RestorePrevious)
 
 		windowStorageData = browser->GetStorageData();
 
-		RemoveBrowser(browser);
+		browser->Close();
 	}
 
 	m_sessionRestorer.Restore({ windowStorageData });
@@ -115,7 +115,7 @@ TEST_F(SessionRestorerTest, RestoreCustomFoldersWithPreviousWindowState)
 
 		sessionWindow = browser->GetStorageData();
 
-		RemoveBrowser(browser);
+		browser->Close();
 	}
 
 	m_sessionRestorer.Restore({ sessionWindow });

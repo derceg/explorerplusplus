@@ -21,6 +21,7 @@
 #include "../Helper/WeakPtrFactory.h"
 #include <boost/signals2.hpp>
 #include <concurrencpp/concurrencpp.h>
+#include <functional>
 #include <optional>
 
 class AcceleratorManager;
@@ -62,8 +63,11 @@ class ApplicationToolbar;
 class Explorerplusplus : public BrowserWindow
 {
 public:
-	static Explorerplusplus *Create(const WindowStorageData &storageData, AppServices *appServices,
-		HINSTANCE resourceInstance);
+	using ClosedCallback = std::function<void(Explorerplusplus *browser)>;
+
+	Explorerplusplus(const WindowStorageData &storageData, AppServices *appServices,
+		HINSTANCE resourceInstance, ClosedCallback closedCallback);
+	~Explorerplusplus();
 
 	// BrowserWindow
 	BrowserView *GetView() override;
@@ -118,10 +122,6 @@ private:
 
 	static const UINT_PTR LISTVIEW_ITEM_CHANGED_TIMER_ID = 100001;
 	static const UINT LISTVIEW_ITEM_CHANGED_TIMEOUT = 50;
-
-	Explorerplusplus(const WindowStorageData &storageData, AppServices *appServices,
-		HINSTANCE resourceInstance);
-	~Explorerplusplus();
 
 	LRESULT WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -196,6 +196,7 @@ private:
 	void FinishShutdown();
 
 	AppServices *const m_appServices;
+	ClosedCallback m_closedCallback;
 	Config *const m_config;
 	PlatformContext *const m_platformContext;
 	AcceleratorManager *const m_acceleratorManager;

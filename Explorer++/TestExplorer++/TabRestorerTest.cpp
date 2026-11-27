@@ -80,7 +80,7 @@ TEST_F(TabRestorerTest, RestoreLastTabIntoDifferentBrowser)
 	auto *browser2 = AddBrowser();
 	browser2->AddTab(L"d:\\");
 
-	RemoveBrowser(browser1);
+	browser1->Close();
 	browser1 = nullptr;
 
 	auto *restoredTab = m_tabRestorer.RestoreLastTab();
@@ -103,7 +103,7 @@ TEST_F(TabRestorerTest, RestoreWithoutBrowser)
 	auto *tabBar = browser->GetActiveTabBar();
 	EXPECT_TRUE(tabBar->CloseTab(tabBar->GetTabByIndex(1)));
 
-	RemoveBrowser(browser);
+	browser->Close();
 	browser = nullptr;
 
 	// All browsers have been closed, so it's not possible to restore a tab.

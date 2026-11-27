@@ -67,7 +67,7 @@ TEST_F(TabListTest, Remove)
 	m_browser1->GetActiveTabBar()->CloseTab(*m_tab1);
 	EXPECT_THAT(GeneratorToVector(m_tabList.GetAll()), UnorderedElementsAre(m_tab2, m_tab3));
 
-	RemoveBrowser(m_browser2);
+	m_browser2->Close();
 	EXPECT_THAT(GeneratorToVector(m_tabList.GetAll()), UnorderedElementsAre(m_tab2));
 }
 

@@ -10,15 +10,20 @@
 #include "TabBar.h"
 #include "TabBarView.h"
 #include "../Helper/Pidl.h"
+#include <functional>
 
 class AppServices;
+class BrowserList;
 struct Config;
 struct WindowStorageData;
 
 class BrowserWindowFake : public BrowserWindow
 {
 public:
-	BrowserWindowFake(const WindowStorageData &storageData, AppServices *appServices);
+	using ClosedCallback = std::function<void(BrowserWindowFake *browser)>;
+
+	BrowserWindowFake(const WindowStorageData &storageData, AppServices *appServices,
+		ClosedCallback closedCallback);
 
 	// BrowserWindow
 	BrowserView *GetView() override;
@@ -42,8 +47,6 @@ public:
 	void TryClose() override;
 	void Close() override;
 
-	void NotifyBrowserClosing();
-
 	using BrowserWindow::SetLifecycleState;
 
 	// MenuHelpTextHost
@@ -59,8 +62,10 @@ public:
 	Tab *AddTab(const PidlAbsolute &pidl, const TabSettings &tabSettings = {});
 
 private:
+	ClosedCallback m_closedCallback;
 	BrowserWindowFakeView m_view;
 	const Config *const m_config;
+	BrowserList *const m_browserList;
 
 	ShellBrowserFactoryFake m_shellBrowserFactory;
 

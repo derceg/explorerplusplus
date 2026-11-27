@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "BrowserWindowFactoryImpl.h"
 #include "Explorer++.h"
+#include <algorithm>
 
 BrowserWindowFactoryImpl::BrowserWindowFactoryImpl(AppServices *appServices,
 	HINSTANCE resourceInstance) :
@@ -13,7 +14,21 @@ BrowserWindowFactoryImpl::BrowserWindowFactoryImpl(AppServices *appServices,
 {
 }
 
+BrowserWindowFactoryImpl::~BrowserWindowFactoryImpl() = default;
+
 BrowserWindow *BrowserWindowFactoryImpl::CreateBrowserWindow(const WindowStorageData &storageData)
 {
-	return Explorerplusplus::Create(storageData, m_appServices, m_resourceInstance);
+	auto browser = std::make_unique<Explorerplusplus>(storageData, m_appServices,
+		m_resourceInstance, std::bind_front(&BrowserWindowFactoryImpl::OnBrowserClosed, this));
+	auto *rawBrowser = browser.get();
+	m_browsers.push_back(std::move(browser));
+	return rawBrowser;
+}
+
+void BrowserWindowFactoryImpl::OnBrowserClosed(Explorerplusplus *browser)
+{
+	auto itr = std::ranges::find_if(m_browsers,
+		[browser](const auto &ownedBrowser) { return ownedBrowser.get() == browser; });
+	CHECK(itr != m_browsers.end());
+	m_browsers.erase(itr);
 }

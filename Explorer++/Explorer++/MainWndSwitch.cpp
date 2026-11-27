@@ -43,10 +43,6 @@ LRESULT Explorerplusplus::WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LP
 	case WM_SIZE:
 		OnSize(static_cast<UINT>(wParam));
 		return 0;
-
-	case WM_NCDESTROY:
-		delete this;
-		break;
 	}
 
 	return DefSubclassProc(hwnd, msg, wParam, lParam);

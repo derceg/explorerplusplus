@@ -36,15 +36,10 @@
 #include "../Helper/WindowSubclass.h"
 #include <fmt/xchar.h>
 
-Explorerplusplus *Explorerplusplus::Create(const WindowStorageData &storageData,
-	AppServices *appServices, HINSTANCE resourceInstance)
-{
-	return new Explorerplusplus(storageData, appServices, resourceInstance);
-}
-
 Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData, AppServices *appServices,
-	HINSTANCE resourceInstance) :
+	HINSTANCE resourceInstance, ClosedCallback closedCallback) :
 	m_appServices(appServices),
+	m_closedCallback(std::move(closedCallback)),
 	m_config(appServices->GetConfig()),
 	m_platformContext(appServices->GetPlatformContext()),
 	m_acceleratorManager(appServices->GetAcceleratorManager()),
@@ -401,6 +396,9 @@ void Explorerplusplus::FinishShutdown()
 	SetLifecycleState(LifecycleState::Closing);
 	m_browserList->RemoveBrowser(this);
 	m_view.Destroy();
+
+	// This call will destroy the object, so nothing should be done past this point.
+	m_closedCallback(this);
 }
 
 BrowserCommandController *Explorerplusplus::GetCommandController()

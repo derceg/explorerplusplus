@@ -5,18 +5,23 @@
 #pragma once
 
 #include "BrowserWindowFactory.h"
-#include <functional>
+#include "BrowserWindowFake.h"
+#include <memory>
+#include <vector>
+
+class AppServices;
 
 class BrowserWindowFactoryFake : public BrowserWindowFactory
 {
 public:
-	using CreationCallback = std::function<BrowserWindow *(const WindowStorageData &storageData)>;
-
-	BrowserWindowFactoryFake(CreationCallback creationCallback);
+	BrowserWindowFactoryFake(AppServices *appServices);
 
 	// BrowserWindowFactory
-	BrowserWindow *CreateBrowserWindow(const WindowStorageData &storageData) override;
+	BrowserWindowFake *CreateBrowserWindow(const WindowStorageData &storageData) override;
 
 private:
-	CreationCallback m_creationCallback;
+	void OnBrowserClosed(BrowserWindowFake *browser);
+
+	AppServices *const m_appServices;
+	std::vector<std::unique_ptr<BrowserWindowFake>> m_browsers;
 };

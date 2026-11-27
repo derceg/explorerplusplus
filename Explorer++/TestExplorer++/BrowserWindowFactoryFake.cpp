@@ -5,12 +5,25 @@
 #include "pch.h"
 #include "BrowserWindowFactoryFake.h"
 
-BrowserWindowFactoryFake::BrowserWindowFactoryFake(CreationCallback creationCallback) :
-	m_creationCallback(creationCallback)
+BrowserWindowFactoryFake::BrowserWindowFactoryFake(AppServices *appServices) :
+	m_appServices(appServices)
 {
 }
 
-BrowserWindow *BrowserWindowFactoryFake::CreateBrowserWindow(const WindowStorageData &storageData)
+BrowserWindowFake *BrowserWindowFactoryFake::CreateBrowserWindow(
+	const WindowStorageData &storageData)
 {
-	return m_creationCallback(storageData);
+	auto browser = std::make_unique<BrowserWindowFake>(storageData, m_appServices,
+		std::bind_front(&BrowserWindowFactoryFake::OnBrowserClosed, this));
+	auto *rawBrowser = browser.get();
+	m_browsers.push_back(std::move(browser));
+	return rawBrowser;
+}
+
+void BrowserWindowFactoryFake::OnBrowserClosed(BrowserWindowFake *browser)
+{
+	auto itr = std::ranges::find_if(m_browsers,
+		[browser](const auto &ownedBrowser) { return ownedBrowser.get() == browser; });
+	CHECK(itr != m_browsers.end());
+	m_browsers.erase(itr);
 }

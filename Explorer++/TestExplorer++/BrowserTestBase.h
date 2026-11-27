@@ -47,9 +47,7 @@
 #include "../Helper/CachedIcons.h"
 #include "../Helper/Pidl.h"
 #include <gtest/gtest.h>
-#include <memory>
 #include <string>
-#include <vector>
 
 class BrowserWindowFake;
 class Tab;
@@ -61,7 +59,6 @@ protected:
 	~BrowserTestBase();
 
 	BrowserWindowFake *AddBrowser(const WindowStorageData &storageData = {});
-	void RemoveBrowser(BrowserWindowFake *browser);
 
 	static void NavigateTab(Tab *tab, const std::wstring &path, PidlAbsolute *outputPidl = nullptr);
 
@@ -112,6 +109,4 @@ protected:
 
 private:
 	void SetUpAppServices();
-
-	std::vector<std::unique_ptr<BrowserWindowFake>> m_browsers;
 };
