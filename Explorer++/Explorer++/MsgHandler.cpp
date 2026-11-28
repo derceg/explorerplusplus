@@ -9,6 +9,7 @@
 #include "BrowserList.h"
 #include "BrowserPaneView.h"
 #include "Config.h"
+#include "DisplayWindowView.h"
 #include "FeatureList.h"
 #include "FoldersPaneView.h"
 #include "MainRebarView.h"
@@ -293,9 +294,11 @@ void Explorerplusplus::UpdateLayout()
 		dpiCompatibility.ScaleValue(m_view.GetFoldersPaneView()->GetHWND(), TREEVIEW_MINIMUM_WIDTH),
 		static_cast<int>(TREEVIEW_MAXIMUM_WIDTH_PERCENTAGE * mainWindowWidth));
 	m_displayWindowWidth = std::max(m_displayWindowWidth,
-		dpiCompatibility.ScaleValue(m_displayWindow->GetHWND(), DISPLAY_WINDOW_MINIMUM_WIDTH));
+		dpiCompatibility.ScaleValue(m_view.GetDisplayWindowView()->GetHWND(),
+			DISPLAY_WINDOW_MINIMUM_WIDTH));
 	m_displayWindowHeight = std::max(m_displayWindowHeight,
-		dpiCompatibility.ScaleValue(m_displayWindow->GetHWND(), DISPLAY_WINDOW_MINIMUM_HEIGHT));
+		dpiCompatibility.ScaleValue(m_view.GetDisplayWindowView()->GetHWND(),
+			DISPLAY_WINDOW_MINIMUM_HEIGHT));
 
 	auto *mainRebarView = m_view.GetMainRebarView();
 	auto rebarHeight = mainRebarView->GetHeight();
@@ -416,14 +419,15 @@ void Explorerplusplus::UpdateLayout()
 
 	if (m_config->displayWindowVertical.get())
 	{
-		SetWindowPos(m_displayWindow->GetHWND(), nullptr, mainWindowWidth - indentRight,
-			indentRebar, m_displayWindowWidth, mainWindowHeight - indentRebar - indentBottom,
-			displayWindowShowFlags);
+		SetWindowPos(m_view.GetDisplayWindowView()->GetHWND(), nullptr,
+			mainWindowWidth - indentRight, indentRebar, m_displayWindowWidth,
+			mainWindowHeight - indentRebar - indentBottom, displayWindowShowFlags);
 	}
 	else
 	{
-		SetWindowPos(m_displayWindow->GetHWND(), nullptr, 0, mainWindowHeight - indentBottom,
-			mainWindowWidth, m_displayWindowHeight, displayWindowShowFlags);
+		SetWindowPos(m_view.GetDisplayWindowView()->GetHWND(), nullptr, 0,
+			mainWindowHeight - indentBottom, mainWindowWidth, m_displayWindowHeight,
+			displayWindowShowFlags);
 	}
 
 	/* <---- ALL listview windows ----> */
@@ -462,12 +466,6 @@ void Explorerplusplus::UpdateLayout()
 
 	auto res = RedrawWindow(m_hwnd, nullptr, nullptr, RDW_ALLCHILDREN | RDW_UPDATENOW);
 	CHECK(res);
-}
-
-void Explorerplusplus::OnDirectoryContentsChanged(const ShellBrowser *shellBrowser)
-{
-	const auto *tab = shellBrowser->GetTab();
-	UpdateDisplayWindow(*tab);
 }
 
 void Explorerplusplus::OnCloneWindow()

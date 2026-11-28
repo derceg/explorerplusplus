@@ -7,9 +7,6 @@
 #include "ColumnStorage.h"
 #include "Config.h"
 #include "ShellBrowser/NavigateParams.h"
-#include "ShellBrowser/NavigationEvents.h"
-#include "ShellBrowser/NavigationRequest.h"
-#include "ShellBrowser/ShellBrowserEvents.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
 #include "TabBar.h"
 #include "TabBarBacking.h"
@@ -41,17 +38,6 @@ void Explorerplusplus::InitializeTabs()
 		m_tabEvents->AddSelectedObserver(std::bind_front(&Explorerplusplus::OnTabSelected, this),
 			TabEventScope::ForBrowser(*this), boost::signals2::at_front));
 
-	m_connections.push_back(m_navigationEvents->AddCommittedObserver(
-		std::bind_front(&Explorerplusplus::OnNavigationCommitted, this),
-		NavigationEventScope::ForActiveShellBrowser(*this)));
-
-	m_connections.push_back(m_shellBrowserEvents->AddItemsChangedObserver(
-		std::bind_front(&Explorerplusplus::OnDirectoryContentsChanged, this),
-		ShellBrowserEventScope::ForActiveShellBrowser(*this)));
-	m_connections.push_back(m_shellBrowserEvents->AddSelectionChangedObserver(
-		std::bind_front(&Explorerplusplus::OnTabListViewSelectionChanged, this),
-		ShellBrowserEventScope::ForActiveShellBrowser(*this)));
-
 	auto updateLayoutObserverMethod = [this](BOOL newValue)
 	{
 		UNREFERENCED_PARAMETER(newValue);
@@ -82,12 +68,6 @@ void Explorerplusplus::OnTabCreated(const Tab &tab)
 	// A tab has been created, so this call is needed in order to set the size and position of the
 	// tab's listview control.
 	UpdateLayout();
-}
-
-void Explorerplusplus::OnNavigationCommitted(const NavigationRequest *request)
-{
-	const auto *tab = request->GetShellBrowser()->GetTab();
-	UpdateWindowStates(*tab);
 }
 
 /* Creates a new tab. If a folder is selected, that folder is opened in a new
@@ -195,8 +175,6 @@ void Explorerplusplus::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
 	HWND activeListView = tab.GetShellBrowserImpl()->GetListView();
 	ShowWindow(activeListView, SW_SHOW);
 	SetFocus(activeListView);
-
-	UpdateWindowStates(tab);
 }
 
 void Explorerplusplus::ShowTabBar()
@@ -209,15 +187,4 @@ void Explorerplusplus::HideTabBar()
 {
 	m_bShowTabBar = false;
 	UpdateLayout();
-}
-
-void Explorerplusplus::OnTabListViewSelectionChanged(const ShellBrowser *shellBrowser)
-{
-	const auto *tab = shellBrowser->GetTab();
-	UpdateDisplayWindow(*tab);
-}
-
-void Explorerplusplus::UpdateWindowStates(const Tab &tab)
-{
-	UpdateDisplayWindow(tab);
 }

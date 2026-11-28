@@ -4,25 +4,22 @@
 
 #include "stdafx.h"
 #include "DisplayColoursDialog.h"
-#include "AppServices.h"
-#include "DisplayWindow/DisplayWindow.h"
+#include "DisplayWindowView.h"
 #include "MainResource.h"
 #include "ResourceLoader.h"
 
 const TCHAR DisplayColoursDialogPersistentSettings::SETTINGS_KEY[] = _T("DisplayColors");
 
-DisplayColoursDialog *DisplayColoursDialog::Create(HWND parent, BrowserWindow *browser,
-	AppServices *appServices)
+DisplayColoursDialog *DisplayColoursDialog::Create(const ResourceLoader *resourceLoader,
+	HWND parent, Config *config)
 {
-	return new DisplayColoursDialog(parent, browser, appServices);
+	return new DisplayColoursDialog(resourceLoader, parent, config);
 }
 
-DisplayColoursDialog::DisplayColoursDialog(HWND parent, BrowserWindow *browser,
-	AppServices *appServices) :
-	BaseDialog(appServices->GetResourceLoader(), IDD_DISPLAYCOLOURS, parent,
-		DialogSizingType::None),
-	m_browser(browser),
-	m_appServices(appServices)
+DisplayColoursDialog::DisplayColoursDialog(const ResourceLoader *resourceLoader, HWND parent,
+	Config *config) :
+	BaseDialog(resourceLoader, IDD_DISPLAYCOLOURS, parent, DialogSizingType::None),
+	m_config(config)
 {
 	m_pdcdps = &DisplayColoursDialogPersistentSettings::GetInstance();
 }
@@ -110,22 +107,19 @@ void DisplayColoursDialog::SetColorGroupValues(ColorGroup colorGroup[NUM_COLORS]
 
 void DisplayColoursDialog::InitializePreviewWindow()
 {
-	CopyDisplayConfigFields(*m_appServices->GetConfig(), m_previewConfig);
+	CopyDisplayConfigFields(*m_config, m_previewConfig);
 
 	HWND hStatic = GetDlgItem(m_hDlg, IDC_STATIC_PREVIEWDISPLAY);
-	m_previewDisplayWindow = DisplayWindow::Create(hStatic, DisplayWindow::Mode::Preview, m_browser,
-		m_appServices, &m_previewConfig);
-
-	DisplayWindow_ClearTextBuffer(m_previewDisplayWindow->GetHWND());
+	m_previewDisplayWindow = std::make_unique<DisplayWindowView>(hStatic, &m_previewConfig);
 
 	auto fileName = m_resourceLoader->LoadString(IDS_DISPLAYCOLORS_FILENAME);
-	DisplayWindow_BufferText(m_previewDisplayWindow->GetHWND(), fileName.c_str());
+	m_previewDisplayWindow->BufferText(fileName);
 
 	auto fileType = m_resourceLoader->LoadString(IDS_DISPLAYCOLORS_FILE_TYPE);
-	DisplayWindow_BufferText(m_previewDisplayWindow->GetHWND(), fileType.c_str());
+	m_previewDisplayWindow->BufferText(fileType);
 
 	auto modificationDate = m_resourceLoader->LoadString(IDS_DISPLAYCOLORS_MODIFICATION_DATE);
-	DisplayWindow_BufferText(m_previewDisplayWindow->GetHWND(), modificationDate.c_str());
+	m_previewDisplayWindow->BufferText(modificationDate);
 
 	RECT rc;
 	GetWindowRect(hStatic, &rc);
@@ -322,7 +316,7 @@ void DisplayColoursDialog::OnEnChange(UINT ControlID)
 
 void DisplayColoursDialog::OnOk()
 {
-	CopyDisplayConfigFields(m_previewConfig, *m_appServices->GetConfig());
+	CopyDisplayConfigFields(m_previewConfig, *m_config);
 
 	EndDialog(m_hDlg, 1);
 }

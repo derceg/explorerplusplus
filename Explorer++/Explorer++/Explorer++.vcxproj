@@ -1218,7 +1218,9 @@
     <ClCompile Include="DarkModeManager.cpp" />
     <ClCompile Include="DialogHelper.cpp" />
     <ClCompile Include="DirectoryWatcherFactoryImpl.cpp" />
-    <ClCompile Include="DisplayWindow\DisplayWindowContextMenu.cpp" />
+    <ClCompile Include="DisplayWindow.cpp" />
+    <ClCompile Include="DisplayWindowContextMenu.cpp" />
+    <ClCompile Include="DisplayWindowView.cpp" />
     <ClCompile Include="FileOperations.cpp" />
     <ClCompile Include="FoldersPane.cpp" />
     <ClCompile Include="FoldersPaneToolbar.cpp" />
@@ -1411,7 +1413,6 @@
     <ClCompile Include="Bookmarks\UI\BookmarksMainMenu.cpp" />
     <ClCompile Include="Bookmarks\BookmarkTree.cpp" />
     <ClCompile Include="Bookmarks\BookmarkXmlStorage.cpp" />
-    <ClCompile Include="DisplayWindow\DisplayWindow.cpp" />
     <ClCompile Include="PreservedTab.cpp" />
     <ClCompile Include="ShellBrowser\DocumentServiceProvider.cpp" />
     <ClCompile Include="ShellBrowser\Filtering.cpp" />
@@ -1434,7 +1435,6 @@
     <ClCompile Include="DestroyFilesDialog.cpp" />
     <ClCompile Include="DialogStorageHelper.cpp" />
     <ClCompile Include="DisplayColoursDialog.cpp" />
-    <ClCompile Include="DisplayWindow.cpp" />
     <ClCompile Include="DrivesToolbar.cpp" />
     <ClCompile Include="Plugins\Event.cpp" />
     <ClCompile Include="Explorer++.cpp" />
@@ -1557,6 +1557,10 @@
     <ClInclude Include="AppStorage.h" />
     <ClInclude Include="BrowserView.h" />
     <ClInclude Include="CustomDropHelper.h" />
+    <ClInclude Include="DisplayWindow.h" />
+    <ClInclude Include="DisplayWindowContextMenu.h" />
+    <ClInclude Include="DisplayWindowView.h" />
+    <ClInclude Include="DisplayWindowViewDelegate.h" />
     <ClInclude Include="FmtWrapper.h" />
     <ClInclude Include="IconFetcher.h" />
     <ClInclude Include="BaseDialog.h" />
@@ -1593,7 +1597,6 @@
     <ClInclude Include="DirectoryWatcher.h" />
     <ClInclude Include="DirectoryWatcherFactory.h" />
     <ClInclude Include="DirectoryWatcherFactoryImpl.h" />
-    <ClInclude Include="DisplayWindow\DisplayWindowContextMenu.h" />
     <ClInclude Include="FileOperations.h" />
     <ClInclude Include="FoldersPane.h" />
     <ClInclude Include="FoldersPaneToolbar.h" />
@@ -1839,7 +1842,6 @@
     <ClInclude Include="DestroyFilesDialog.h" />
     <ClInclude Include="DialogConstants.h" />
     <ClInclude Include="DisplayColoursDialog.h" />
-    <ClInclude Include="DisplayWindow\DisplayWindow.h" />
     <ClInclude Include="DrivesToolbar.h" />
     <ClInclude Include="Plugins\Event.h" />
     <ClInclude Include="Explorer++.h" />

@@ -8,10 +8,8 @@
 #include "Config.h"
 #include "../Helper/DialogSettings.h"
 
-class AppServices;
-class BrowserWindow;
 class DisplayColoursDialog;
-class DisplayWindow;
+class DisplayWindowView;
 
 class DisplayColoursDialogPersistentSettings : public DialogSettings
 {
@@ -33,8 +31,8 @@ private:
 class DisplayColoursDialog : public BaseDialog
 {
 public:
-	static DisplayColoursDialog *Create(HWND parent, BrowserWindow *browser,
-		AppServices *appServices);
+	static DisplayColoursDialog *Create(const ResourceLoader *resourceLoader, HWND parent,
+		Config *config);
 
 protected:
 	INT_PTR OnInitDialog() override;
@@ -62,7 +60,7 @@ private:
 	static const int NUM_COLORS = 3;
 	static const int TICK_REQUENCY = 10;
 
-	DisplayColoursDialog(HWND parent, BrowserWindow *browser, AppServices *appServices);
+	DisplayColoursDialog(const ResourceLoader *resourceLoader, HWND parent, Config *config);
 	~DisplayColoursDialog() = default;
 
 	void OnRestoreDefaults();
@@ -81,10 +79,9 @@ private:
 	void UpdateEditControlsFromSlider(ColorGroup colorGroup[NUM_COLORS]);
 	COLORREF GetColorFromSliderGroup(ColorGroup colorGroup[NUM_COLORS]);
 
-	BrowserWindow *const m_browser;
-	AppServices *const m_appServices;
+	Config *const m_config;
 	Config m_previewConfig;
-	DisplayWindow *m_previewDisplayWindow = nullptr;
+	std::unique_ptr<DisplayWindowView> m_previewDisplayWindow;
 
 	ColorGroup m_centerGroup[NUM_COLORS];
 	ColorGroup m_surroundingGroup[NUM_COLORS];

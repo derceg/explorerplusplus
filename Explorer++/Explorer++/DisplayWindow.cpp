@@ -3,46 +3,90 @@
 // See LICENSE in the top level directory
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "DisplayWindow.h"
+#include "AppServices.h"
+#include "BrowserPane.h"
+#include "BrowserWindow.h"
 #include "Config.h"
-#include "DisplayWindow/DisplayWindow.h"
+#include "DisplayWindowContextMenu.h"
+#include "DisplayWindowView.h"
+#include "IconFetcher.h"
 #include "MainResource.h"
+#include "PopupMenuView.h"
 #include "ResourceLoader.h"
+#include "ShellBrowser/NavigationEvents.h"
+#include "ShellBrowser/ShellBrowser.h"
+#include "ShellBrowser/ShellBrowserEvents.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
+#include "ShellItemContextMenuHelper.h"
+#include "Tab.h"
 #include "TabBar.h"
-#include "../Helper/FolderSize.h"
+#include "TabEvents.h"
 #include "../Helper/Helper.h"
-#include "../Helper/ShellHelper.h"
-#include <Shlwapi.h>
+#include "../Helper/StringHelper.h"
 
-void Explorerplusplus::UpdateDisplayWindow(const Tab &tab)
+DisplayWindow::DisplayWindow(DisplayWindowView *view, BrowserWindow *browser,
+	AppServices *appServices) :
+	m_view(view),
+	m_browser(browser),
+	m_iconFetcher(appServices->GetIconFetcher()),
+	m_config(appServices->GetConfig()),
+	m_acceleratorManager(appServices->GetAcceleratorManager()),
+	m_resourceLoader(appServices->GetResourceLoader())
 {
-	DisplayWindow_ClearTextBuffer(m_displayWindow->GetHWND());
+	m_view->SetDelegate(this);
 
-	int nSelected = tab.GetShellBrowserImpl()->GetNumSelected();
+	m_connections.push_back(appServices->GetNavigationEvents()->AddCommittedObserver(
+		std::bind(&DisplayWindow::UpdateView, this),
+		NavigationEventScope::ForActiveShellBrowser(*m_browser)));
+
+	m_connections.push_back(appServices->GetShellBrowserEvents()->AddItemsChangedObserver(
+		std::bind(&DisplayWindow::UpdateView, this),
+		ShellBrowserEventScope::ForActiveShellBrowser(*m_browser)));
+	m_connections.push_back(appServices->GetShellBrowserEvents()->AddSelectionChangedObserver(
+		std::bind(&DisplayWindow::UpdateView, this),
+		ShellBrowserEventScope::ForActiveShellBrowser(*m_browser)));
+	m_connections.push_back(
+		appServices->GetShellBrowserEvents()->AddDirectoryPropertiesChangedObserver(
+			std::bind(&DisplayWindow::UpdateView, this),
+			ShellBrowserEventScope::ForActiveShellBrowser(*m_browser)));
+
+	m_connections.push_back(appServices->GetTabEvents()->AddSelectedObserver(
+		std::bind(&DisplayWindow::UpdateView, this), TabEventScope::ForBrowser(*m_browser)));
+}
+
+void DisplayWindow::UpdateView()
+{
+	auto *shellBrowser =
+		m_browser->GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowserImpl();
+
+	m_view->ClearBuffer();
+	m_view->SetFolderIconIndex(
+		m_iconFetcher->GetCachedIconIndexOrDefault(shellBrowser->GetDirectory().Raw()));
+
+	int nSelected = shellBrowser->GetNumSelected();
 
 	if (nSelected == 0)
 	{
-		UpdateDisplayWindowForZeroFiles(tab);
+		UpdateViewForZeroFiles(shellBrowser);
 	}
 	else if (nSelected == 1)
 	{
-		UpdateDisplayWindowForOneFile(tab);
+		UpdateViewForOneFile(shellBrowser);
 	}
 	else if (nSelected > 1)
 	{
-		UpdateDisplayWindowForMultipleFiles(tab);
+		UpdateViewForMultipleFiles(shellBrowser);
 	}
 }
 
-void Explorerplusplus::UpdateDisplayWindowForZeroFiles(const Tab &tab)
+void DisplayWindow::UpdateViewForZeroFiles(const ShellBrowser *shellBrowser)
 {
-	/* Clear out any previous data shown in the display window. */
-	DisplayWindow_ClearTextBuffer(m_displayWindow->GetHWND());
-	DisplayWindow_SetThumbnailFile(m_displayWindow->GetHWND(), L"", FALSE);
+	m_view->ClearBuffer();
+	m_view->ClearThumbnail();
 
-	std::wstring currentDirectory = tab.GetShellBrowser()->GetDirectoryPath();
-	const auto &pidlDirectory = tab.GetShellBrowser()->GetDirectory();
+	std::wstring currentDirectory = shellBrowser->GetDirectoryPath();
+	const auto &pidlDirectory = shellBrowser->GetDirectory();
 
 	unique_pidl_absolute pidlComputer;
 	SHGetFolderLocation(nullptr, CSIDL_DRIVES, nullptr, 0, wil::out_param(pidlComputer));
@@ -52,7 +96,7 @@ void Explorerplusplus::UpdateDisplayWindowForZeroFiles(const Tab &tab)
 		TCHAR szDisplay[512];
 		DWORD dwSize = std::size(szDisplay);
 		GetComputerName(szDisplay, &dwSize);
-		DisplayWindow_BufferText(m_displayWindow->GetHWND(), szDisplay);
+		m_view->BufferText(szDisplay);
 
 		std::wstring cpuBrand;
 		HRESULT hr = GetCPUBrandString(cpuBrand);
@@ -63,7 +107,7 @@ void Explorerplusplus::UpdateDisplayWindowForZeroFiles(const Tab &tab)
 				m_resourceLoader->LoadString(IDS_GENERAL_DISPLAY_WINDOW_PROCESSOR);
 			StringCchPrintf(szDisplay, std::size(szDisplay), processorTemplate.c_str(),
 				cpuBrand.c_str());
-			DisplayWindow_BufferText(m_displayWindow->GetHWND(), szDisplay);
+			m_view->BufferText(szDisplay);
 		}
 
 		MEMORYSTATUSEX memoryStatus = {};
@@ -74,24 +118,24 @@ void Explorerplusplus::UpdateDisplayWindowForZeroFiles(const Tab &tab)
 		auto memoryTemplate = m_resourceLoader->LoadString(IDS_GENERAL_DISPLAY_WINDOW_MEMORY);
 		StringCchPrintf(szDisplay, std::size(szDisplay), memoryTemplate.c_str(),
 			memorySizeText.c_str());
-		DisplayWindow_BufferText(m_displayWindow->GetHWND(), szDisplay);
+		m_view->BufferText(szDisplay);
 	}
 	else
 	{
 		/* Folder name. */
 		std::wstring folderName;
 		GetDisplayName(currentDirectory.c_str(), SHGDN_INFOLDER, folderName);
-		DisplayWindow_BufferText(m_displayWindow->GetHWND(), folderName.c_str());
+		m_view->BufferText(folderName.c_str());
 
 		/* Folder type. */
 		SHFILEINFO shfi;
 		SHGetFileInfo(reinterpret_cast<LPCTSTR>(pidlDirectory.Raw()), 0, &shfi, sizeof(shfi),
 			SHGFI_PIDL | SHGFI_TYPENAME);
-		DisplayWindow_BufferText(m_displayWindow->GetHWND(), shfi.szTypeName);
+		m_view->BufferText(shfi.szTypeName);
 	}
 }
 
-void Explorerplusplus::UpdateDisplayWindowForOneFile(const Tab &tab)
+void DisplayWindow::UpdateViewForOneFile(const ShellBrowserImpl *shellBrowser)
 {
 	WIN32_FIND_DATA wfd;
 	SHFILEINFO shfi;
@@ -99,27 +143,27 @@ void Explorerplusplus::UpdateDisplayWindowForOneFile(const Tab &tab)
 	TCHAR szDisplayDate[512];
 	int iSelected;
 
-	iSelected = ListView_GetNextItem(GetActiveShellBrowserImpl()->GetListView(), -1, LVNI_SELECTED);
+	iSelected = ListView_GetNextItem(shellBrowser->GetListView(), -1, LVNI_SELECTED);
 
 	if (iSelected != -1)
 	{
-		std::wstring filename = tab.GetShellBrowserImpl()->GetItemName(iSelected);
+		std::wstring filename = shellBrowser->GetItemName(iSelected);
 
 		/* File name. */
-		DisplayWindow_BufferText(m_displayWindow->GetHWND(), filename.c_str());
+		m_view->BufferText(filename.c_str());
 
-		std::wstring fullItemName = tab.GetShellBrowserImpl()->GetItemFullName(iSelected);
+		std::wstring fullItemName = shellBrowser->GetItemFullName(iSelected);
 
-		if (!tab.GetShellBrowserImpl()->InVirtualFolder())
+		if (!shellBrowser->InVirtualFolder())
 		{
-			wfd = tab.GetShellBrowserImpl()->GetItemFileFindData(iSelected);
+			wfd = shellBrowser->GetItemFileFindData(iSelected);
 
 			DWORD dwAttributes = GetFileAttributes(fullItemName.c_str());
 
 			SHGetFileInfo(fullItemName.c_str(), wfd.dwFileAttributes, &shfi, sizeof(shfi),
 				SHGFI_TYPENAME | SHGFI_USEFILEATTRIBUTES);
 
-			DisplayWindow_BufferText(m_displayWindow->GetHWND(), shfi.szTypeName);
+			m_view->BufferText(shfi.szTypeName);
 
 			CreateFileTimeString(&wfd.ftLastWriteTime, szFileDate, std::size(szFileDate),
 				m_config->globalFolderSettings.showFriendlyDates);
@@ -129,7 +173,7 @@ void Explorerplusplus::UpdateDisplayWindowForOneFile(const Tab &tab)
 				dateModifiedText.c_str(), szFileDate);
 
 			/* File (modified) date. */
-			DisplayWindow_BufferText(m_displayWindow->GetHWND(), szDisplayDate);
+			m_view->BufferText(szDisplayDate);
 
 			if (IsImage(fullItemName.c_str()))
 			{
@@ -147,14 +191,14 @@ void Explorerplusplus::UpdateDisplayWindowForOneFile(const Tab &tab)
 						m_resourceLoader->LoadString(IDS_GENERAL_DISPLAYWINDOW_IMAGEWIDTH);
 					StringCchPrintf(szOutput, std::size(szOutput), imageWidthTemplate.c_str(),
 						uWidth);
-					DisplayWindow_BufferText(m_displayWindow->GetHWND(), szOutput);
+					m_view->BufferText(szOutput);
 
 					uHeight = pimg->GetHeight();
 					auto imageHeightTemplate =
 						m_resourceLoader->LoadString(IDS_GENERAL_DISPLAYWINDOW_IMAGEHEIGHT);
 					StringCchPrintf(szOutput, std::size(szOutput), imageHeightTemplate.c_str(),
 						uHeight);
-					DisplayWindow_BufferText(m_displayWindow->GetHWND(), szOutput);
+					m_view->BufferText(szOutput);
 
 					Gdiplus::PixelFormat format;
 					UINT uBitDepth;
@@ -220,7 +264,7 @@ void Explorerplusplus::UpdateDisplayWindowForOneFile(const Tab &tab)
 							uBitDepth);
 					}
 
-					DisplayWindow_BufferText(m_displayWindow->GetHWND(), szOutput);
+					m_view->BufferText(szOutput);
 
 					Gdiplus::REAL res;
 
@@ -229,14 +273,14 @@ void Explorerplusplus::UpdateDisplayWindowForOneFile(const Tab &tab)
 						IDS_GENERAL_DISPLAYWINDOW_HORIZONTALRESOLUTION);
 					StringCchPrintf(szOutput, std::size(szOutput),
 						horizontalResolutionTemplate.c_str(), res);
-					DisplayWindow_BufferText(m_displayWindow->GetHWND(), szOutput);
+					m_view->BufferText(szOutput);
 
 					res = pimg->GetVerticalResolution();
 					auto verticalResolutionTemplate =
 						m_resourceLoader->LoadString(IDS_GENERAL_DISPLAYWINDOW_VERTICALRESOLUTION);
 					StringCchPrintf(szOutput, std::size(szOutput),
 						verticalResolutionTemplate.c_str(), res);
-					DisplayWindow_BufferText(m_displayWindow->GetHWND(), szOutput);
+					m_view->BufferText(szOutput);
 				}
 
 				delete pimg;
@@ -247,12 +291,11 @@ void Explorerplusplus::UpdateDisplayWindowForOneFile(const Tab &tab)
 			if (((dwAttributes & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY)
 				&& m_config->showFilePreviews && m_config->showDisplayWindow.get())
 			{
-				DisplayWindow_SetThumbnailFile(m_displayWindow->GetHWND(), fullItemName.c_str(),
-					TRUE);
+				m_view->SetThumbnail(fullItemName);
 			}
 			else
 			{
-				DisplayWindow_SetThumbnailFile(m_displayWindow->GetHWND(), L"", FALSE);
+				m_view->ClearThumbnail();
 			}
 		}
 		else
@@ -272,14 +315,14 @@ void Explorerplusplus::UpdateDisplayWindowForOneFile(const Tab &tab)
 						m_resourceLoader->LoadString(IDS_GENERAL_DISPLAY_WINDOW_FREE_SPACE);
 					StringCchPrintf(szMsg, std::size(szMsg), freeSpaceTemplate.c_str(),
 						sizeText.c_str());
-					DisplayWindow_BufferText(m_displayWindow->GetHWND(), szMsg);
+					m_view->BufferText(szMsg);
 
 					sizeText = FormatSizeString(ulTotalNumberOfBytes.QuadPart);
 					auto totalSizeTemplate =
 						m_resourceLoader->LoadString(IDS_GENERAL_DISPLAY_WINDOW_TOTAL_SIZE);
 					StringCchPrintf(szMsg, std::size(szMsg), totalSizeTemplate.c_str(),
 						sizeText.c_str());
-					DisplayWindow_BufferText(m_displayWindow->GetHWND(), szMsg);
+					m_view->BufferText(szMsg);
 				}
 
 				TCHAR szFileSystem[MAX_PATH + 1];
@@ -292,32 +335,32 @@ void Explorerplusplus::UpdateDisplayWindowForOneFile(const Tab &tab)
 						m_resourceLoader->LoadString(IDS_GENERAL_DISPLAY_WINDOW_FILE_SYSTEM);
 					StringCchPrintf(szMsg, std::size(szMsg), fileSystemTemplate.c_str(),
 						szFileSystem);
-					DisplayWindow_BufferText(m_displayWindow->GetHWND(), szMsg);
+					m_view->BufferText(szMsg);
 				}
 			}
 		}
 	}
 }
 
-void Explorerplusplus::UpdateDisplayWindowForMultipleFiles(const Tab &tab)
+void DisplayWindow::UpdateViewForMultipleFiles(const ShellBrowserImpl *shellBrowser)
 {
 	TCHAR szNumSelected[64] = L"";
 	TCHAR szTotalSize[64] = L"";
 	int nSelected;
 
-	DisplayWindow_SetThumbnailFile(m_displayWindow->GetHWND(), L"", FALSE);
+	m_view->ClearThumbnail();
 
-	nSelected = tab.GetShellBrowserImpl()->GetNumSelected();
+	nSelected = shellBrowser->GetNumSelected();
 
 	auto multipleItemsText = m_resourceLoader->LoadString(IDS_GENERAL_SELECTED_MULTIPLE_ITEMS);
 	StringCchPrintf(szNumSelected, std::size(szNumSelected), _T("%d %s"), nSelected,
 		multipleItemsText.c_str());
 
-	DisplayWindow_BufferText(m_displayWindow->GetHWND(), szNumSelected);
+	m_view->BufferText(szNumSelected);
 
-	if (!tab.GetShellBrowserImpl()->InVirtualFolder())
+	if (!shellBrowser->InVirtualFolder())
 	{
-		uint64_t selectionSize = tab.GetShellBrowserImpl()->GetSelectionSize();
+		uint64_t selectionSize = shellBrowser->GetSelectionSize();
 		auto displayFormat = m_config->globalFolderSettings.forceSize
 			? m_config->globalFolderSettings.sizeDisplayFormat
 			: SizeDisplayFormat::None;
@@ -328,5 +371,31 @@ void Explorerplusplus::UpdateDisplayWindowForMultipleFiles(const Tab &tab)
 			selectionSizeText.c_str());
 	}
 
-	DisplayWindow_BufferText(m_displayWindow->GetHWND(), szTotalSize);
+	m_view->BufferText(szTotalSize);
+}
+
+void DisplayWindow::OnThumbnailImageClicked(const std::wstring &filePath)
+{
+	m_browser->OpenFileItem(filePath, L"");
+}
+
+void DisplayWindow::OnShowIconContextMenu(const POINT &ptScreen)
+{
+	ShellItemContextMenu::Flags flags = ShellItemContextMenu::Flags::None;
+
+	if (IsKeyDown(VK_SHIFT))
+	{
+		WI_SetFlag(flags, ShellItemContextMenu::Flags::ExtendedVerbs);
+	}
+
+	ShowShellContextMenuForItem(m_browser->GetActiveShellBrowser()->GetDirectory(),
+		m_view->GetHWND(), ptScreen, flags, m_browser, m_acceleratorManager, m_resourceLoader);
+}
+
+void DisplayWindow::OnShowBackgroundContextMenu(const POINT &ptScreen)
+{
+	PopupMenuView popupMenu(m_view->GetHWND(), m_browser);
+	DisplayWindowContextMenu contextMenu(&popupMenu, m_acceleratorManager, m_browser, m_config,
+		m_resourceLoader);
+	popupMenu.Show(ptScreen);
 }

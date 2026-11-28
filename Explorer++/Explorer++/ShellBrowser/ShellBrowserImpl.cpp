@@ -813,7 +813,7 @@ uint64_t ShellBrowserImpl::GetTotalDirectorySize()
 }
 
 // Returns the size of the currently selected items.
-uint64_t ShellBrowserImpl::GetSelectionSize()
+uint64_t ShellBrowserImpl::GetSelectionSize() const
 {
 	return m_directoryState.fileSelectionSize;
 }

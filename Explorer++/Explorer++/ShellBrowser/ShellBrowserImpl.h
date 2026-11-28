@@ -160,7 +160,7 @@ public:
 
 	void SelectItems(const std::vector<PidlAbsolute> &pidls);
 	uint64_t GetTotalDirectorySize();
-	uint64_t GetSelectionSize();
+	uint64_t GetSelectionSize() const;
 	bool InVirtualFolder() const;
 	HRESULT CopyItemsToClipboard(const std::vector<PidlAbsolute> &items, ClipboardAction action);
 	void StartRenamingItems(const std::vector<PidlAbsolute> &items);

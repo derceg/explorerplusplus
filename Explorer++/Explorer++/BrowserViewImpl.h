@@ -20,6 +20,7 @@ class AppServices;
 class BookmarksToolbarView;
 class BrowserPaneView;
 struct Config;
+class DisplayWindowView;
 class DrivesToolbarView;
 class FoldersPaneView;
 class MainRebarView;
@@ -56,6 +57,7 @@ public:
 
 	FoldersPaneView *GetFoldersPaneView() const;
 	BrowserPaneView *GetBrowserPaneView() const;
+	DisplayWindowView *GetDisplayWindowView() const;
 	StatusBarView *GetStatusBarView() const;
 
 	void Show(WindowShowState showState);
@@ -114,5 +116,6 @@ private:
 
 	std::unique_ptr<FoldersPaneView> m_foldersPaneView;
 	std::unique_ptr<BrowserPaneView> m_browserPaneView;
+	std::unique_ptr<DisplayWindowView> m_displayWindowView;
 	std::unique_ptr<StatusBarView> m_statusBarView;
 };

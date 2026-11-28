@@ -11,6 +11,8 @@
 #include "Bookmarks/UI/BookmarksToolbar.h"
 #include "BrowserList.h"
 #include "Config.h"
+#include "DisplayWindow.h"
+#include "DisplayWindowView.h"
 #include "DrivesToolbar.h"
 #include "EventScope.h"
 #include "FmtWrapper.h"
@@ -201,15 +203,15 @@ void Explorerplusplus::CreateApplicationToolbar()
 void Explorerplusplus::CreateDisplayWindow()
 {
 	m_displayWindow =
-		DisplayWindow::Create(m_hwnd, DisplayWindow::Mode::Normal, this, m_appServices, m_config);
-	m_displayWindow->SetResizeRequestedCallback(
+		std::make_unique<DisplayWindow>(m_view.GetDisplayWindowView(), this, m_appServices);
+	m_view.GetDisplayWindowView()->SetResizeRequestedCallback(
 		std::bind_front(&Explorerplusplus::OnDisplayWindowResizeRequested, this));
 }
 
-void Explorerplusplus::OnDisplayWindowResizeRequested(DisplayWindow::ResizeDimension dimension,
+void Explorerplusplus::OnDisplayWindowResizeRequested(DisplayWindowView::ResizeDimension dimension,
 	int updatedSize)
 {
-	if (dimension == DisplayWindow::ResizeDimension::Width)
+	if (dimension == DisplayWindowView::ResizeDimension::Width)
 	{
 		m_displayWindowWidth = updatedSize;
 	}

@@ -660,8 +660,8 @@ void BrowserCommandController::OnResetMainFontSize()
 
 void BrowserCommandController::OnChangeDisplayColors()
 {
-	auto *displayColoursDialog =
-		DisplayColoursDialog::Create(m_browser->GetView()->GetHWND(), m_browser, m_appServices);
+	auto *displayColoursDialog = DisplayColoursDialog::Create(m_appServices->GetResourceLoader(),
+		m_browser->GetView()->GetHWND(), m_config);
 	displayColoursDialog->ShowModalDialog();
 }
 

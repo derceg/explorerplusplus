@@ -9,7 +9,7 @@
 #include "BrowserPane.h"
 #include "BrowserViewImpl.h"
 #include "BrowserWindow.h"
-#include "DisplayWindow/DisplayWindow.h"
+#include "DisplayWindowView.h"
 #include "LayoutDefaults.h"
 #include "Literals.h"
 #include "ShellBrowser/ShellBrowserFactoryImpl.h"
@@ -30,6 +30,7 @@ class AppServices;
 class BookmarksToolbar;
 class BrowserList;
 struct Config;
+class DisplayWindow;
 class DrivesToolbar;
 class FeatureList;
 class FoldersPane;
@@ -131,7 +132,8 @@ private:
 	void Initialize(const WindowStorageData &storageData);
 	void InitializeMainMenu();
 	void CreateDisplayWindow();
-	void OnDisplayWindowResizeRequested(DisplayWindow::ResizeDimension dimension, int updatedSize);
+	void OnDisplayWindowResizeRequested(DisplayWindowView::ResizeDimension dimension,
+		int updatedSize);
 	void InitializeTabObservers();
 	void OnTabPreRemoval(const Tab &tab, int index);
 	void OnTabRemoved(const Tab &tab);
@@ -141,7 +143,6 @@ private:
 	static concurrencpp::null_result ScheduleUpdateLayout(WeakPtr<Explorerplusplus> self,
 		Runtime *runtime);
 	void UpdateLayout();
-	void OnDirectoryContentsChanged(const ShellBrowser *shellBrowser);
 
 	/* Main menu handlers. */
 	void OnNewTab();
@@ -157,9 +158,6 @@ private:
 	void HideTabBar();
 	void CreateInitialTabs(const WindowStorageData &storageData);
 	void CreateTabsFromStorageData(const WindowStorageData &storageData);
-	void OnTabListViewSelectionChanged(const ShellBrowser *shellBrowser);
-
-	void OnNavigationCommitted(const NavigationRequest *request);
 
 	// Main rebar
 	void CreateMainRebarAndChildren(const WindowStorageData &storageData);
@@ -170,19 +168,10 @@ private:
 	void CreateDrivesToolbar();
 	void CreateApplicationToolbar();
 
-	/* Window state update. */
-	void UpdateWindowStates(const Tab &tab);
-
 	void OpenShortcutItem(PCIDLIST_ABSOLUTE pidlItem, OpenFolderDisposition openFolderDisposition);
 	void OpenFolderItem(PCIDLIST_ABSOLUTE pidlItem,
 		OpenFolderDisposition openFolderDisposition = OpenFolderDisposition::CurrentTab);
 	void OpenDirectoryInNewWindow(PCIDLIST_ABSOLUTE pidlDirectory);
-
-	/* Display window. */
-	void UpdateDisplayWindow(const Tab &tab);
-	void UpdateDisplayWindowForZeroFiles(const Tab &tab);
-	void UpdateDisplayWindowForOneFile(const Tab &tab);
-	void UpdateDisplayWindowForMultipleFiles(const Tab &tab);
 
 	ShellBrowserImpl *GetActiveShellBrowserImpl() const;
 
@@ -233,7 +222,7 @@ private:
 
 	std::unique_ptr<BrowserPane> m_browserPane;
 
-	DisplayWindow *m_displayWindow = nullptr;
+	std::unique_ptr<DisplayWindow> m_displayWindow;
 	int m_displayWindowWidth = LayoutDefaults::DEFAULT_DISPLAY_WINDOW_WIDTH;
 	int m_displayWindowHeight = LayoutDefaults::DEFAULT_DISPLAY_WINDOW_HEIGHT;
 

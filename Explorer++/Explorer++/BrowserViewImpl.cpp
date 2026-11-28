@@ -12,6 +12,7 @@
 #include "Bookmarks/UI/Views/BookmarksToolbarView.h"
 #include "BrowserPaneView.h"
 #include "Config.h"
+#include "DisplayWindowView.h"
 #include "DrivesToolbarView.h"
 #include "FoldersPaneView.h"
 #include "MainRebarView.h"
@@ -82,6 +83,8 @@ BrowserViewImpl::BrowserViewImpl(BrowserWindow *browser, const RECT &bounds,
 
 	m_browserPaneView = std::make_unique<BrowserPaneView>(this, appServices->GetThemeManager(),
 		m_config, m_resourceLoader);
+
+	m_displayWindowView = std::make_unique<DisplayWindowView>(GetHWND(), m_config);
 
 	m_statusBarView = std::make_unique<StatusBarView>(this, m_config);
 }
@@ -195,6 +198,11 @@ FoldersPaneView *BrowserViewImpl::GetFoldersPaneView() const
 BrowserPaneView *BrowserViewImpl::GetBrowserPaneView() const
 {
 	return m_browserPaneView.get();
+}
+
+DisplayWindowView *BrowserViewImpl::GetDisplayWindowView() const
+{
+	return m_displayWindowView.get();
 }
 
 StatusBarView *BrowserViewImpl::GetStatusBarView() const

@@ -64,9 +64,6 @@
     <ClCompile Include="WinMain.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="DisplayWindow.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
     <ClCompile Include="ShellBrowser\BrowsingHandler.cpp">
       <Filter>ShellBrowser</Filter>
     </ClCompile>
@@ -802,12 +799,6 @@
     <ClCompile Include="BrowserCommands.cpp">
       <Filter>Browser\Command Handling</Filter>
     </ClCompile>
-    <ClCompile Include="DisplayWindow\DisplayWindow.cpp">
-      <Filter>DisplayWindow\UI</Filter>
-    </ClCompile>
-    <ClCompile Include="DisplayWindow\DisplayWindowContextMenu.cpp">
-      <Filter>DisplayWindow\UI</Filter>
-    </ClCompile>
     <ClCompile Include="MassRenameDialog.cpp">
       <Filter>Dialogs\Mass Rename</Filter>
     </ClCompile>
@@ -969,6 +960,15 @@
     </ClCompile>
     <ClCompile Include="CustomDropHelper.cpp">
       <Filter>Data Exchange</Filter>
+    </ClCompile>
+    <ClCompile Include="DisplayWindowView.cpp">
+      <Filter>DisplayWindow\UI\Views</Filter>
+    </ClCompile>
+    <ClCompile Include="DisplayWindow.cpp">
+      <Filter>DisplayWindow\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="DisplayWindowContextMenu.cpp">
+      <Filter>DisplayWindow\UI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1926,12 +1926,6 @@
     <ClInclude Include="BrowserCommands.h">
       <Filter>Browser\Command Handling</Filter>
     </ClInclude>
-    <ClInclude Include="DisplayWindow\DisplayWindow.h">
-      <Filter>DisplayWindow\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="DisplayWindow\DisplayWindowContextMenu.h">
-      <Filter>DisplayWindow\UI</Filter>
-    </ClInclude>
     <ClInclude Include="DisplayWindowDefaults.h">
       <Filter>DisplayWindow</Filter>
     </ClInclude>
@@ -2129,6 +2123,18 @@
     </ClInclude>
     <ClInclude Include="CustomDropHelper.h">
       <Filter>Data Exchange</Filter>
+    </ClInclude>
+    <ClInclude Include="DisplayWindowView.h">
+      <Filter>DisplayWindow\UI\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="DisplayWindowViewDelegate.h">
+      <Filter>DisplayWindow\UI\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="DisplayWindow.h">
+      <Filter>DisplayWindow\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="DisplayWindowContextMenu.h">
+      <Filter>DisplayWindow\UI</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -2417,6 +2423,9 @@
     </Filter>
     <Filter Include="Folders Pane\UI\Views">
       <UniqueIdentifier>{a8a1463f-2443-416d-b624-d1ebb329338c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DisplayWindow\UI\Views">
+      <UniqueIdentifier>{6c051f12-b027-4be2-ad08-29e4fe616e3d}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

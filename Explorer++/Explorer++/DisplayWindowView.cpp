@@ -19,18 +19,10 @@
  */
 
 #include "stdafx.h"
-#include "DisplayWindow.h"
-#include "AppServices.h"
-#include "BrowserWindow.h"
+#include "DisplayWindowView.h"
 #include "Config.h"
-#include "DisplayWindowContextMenu.h"
-#include "IconFetcher.h"
-#include "MainResource.h"
+#include "DisplayWindowViewDelegate.h"
 #include "PopupMenuView.h"
-#include "ShellBrowser/NavigationEvents.h"
-#include "ShellBrowser/ShellBrowser.h"
-#include "ShellBrowser/ShellBrowserEvents.h"
-#include "TabEvents.h"
 #include "../Helper/WindowHelper.h"
 #include "../Helper/WindowSubclass.h"
 
@@ -55,23 +47,9 @@ can float. */
 at the top and bottom of the thumbnail. */
 #define THUMB_HEIGHT_DELTA 20
 
-std::list<ThumbnailEntry_t> g_ThumbnailEntries;
-
-DisplayWindow *DisplayWindow::Create(HWND parent, Mode mode, BrowserWindow *browser,
-	AppServices *appServices, Config *config)
-{
-	return new DisplayWindow(parent, mode, browser, appServices, config);
-}
-
-DisplayWindow::DisplayWindow(HWND parent, Mode mode, BrowserWindow *browser,
-	AppServices *appServices, Config *config) :
-	m_hwnd(CreateDisplayWindow(parent)),
-	m_mode(mode),
-	m_browser(browser),
-	m_iconFetcher(appServices->GetIconFetcher()),
+DisplayWindowView::DisplayWindowView(HWND parent, const Config *config) :
+	ViewBase(CreateDisplayWindow(parent)),
 	m_config(config),
-	m_acceleratorManager(appServices->GetAcceleratorManager()),
-	m_resourceLoader(appServices->GetResourceLoader()),
 	m_font(CreateFontIndirect(&m_config->displayWindowFont.get()))
 {
 	m_LineSpacing = 20;
@@ -85,46 +63,32 @@ DisplayWindow::DisplayWindow(HWND parent, Mode mode, BrowserWindow *browser,
 
 	InitializeCriticalSection(&m_csDWThumbnails);
 
-	m_windowSubclasses.push_back(std::make_unique<WindowSubclass>(m_hwnd,
-		std::bind_front(&DisplayWindow::DisplayWindowProc, this)));
+	AddSubclass(std::make_unique<WindowSubclass>(GetHWND(),
+		std::bind_front(&DisplayWindowView::WndProc, this)));
 
 	m_connections.push_back(m_config->displayWindowCentreColor.addObserver(
-		std::bind(&DisplayWindow::InvalidateWindow, this)));
+		std::bind(&DisplayWindowView::InvalidateWindow, this)));
 	m_connections.push_back(m_config->displayWindowSurroundColor.addObserver(
-		std::bind(&DisplayWindow::InvalidateWindow, this)));
+		std::bind(&DisplayWindowView::InvalidateWindow, this)));
 	m_connections.push_back(m_config->displayWindowFont.addObserver(
-		std::bind(&DisplayWindow::OnFontConfigChanged, this)));
+		std::bind(&DisplayWindowView::OnFontConfigChanged, this)));
 	m_connections.push_back(m_config->displayWindowTextColor.addObserver(
-		std::bind(&DisplayWindow::InvalidateWindow, this)));
+		std::bind(&DisplayWindowView::InvalidateWindow, this)));
 	m_connections.push_back(m_config->displayWindowVertical.addObserver(
-		std::bind(&DisplayWindow::InvalidateWindow, this)));
+		std::bind(&DisplayWindowView::InvalidateWindow, this)));
+
+	FAIL_FAST_IF_FAILED(GetDefaultFolderIconIndex(m_defaultFolderIconIndex));
 
 	FAIL_FAST_IF_FAILED(SHGetImageList(SHIL_EXTRALARGE, IID_PPV_ARGS(&m_systemImageList)));
 	FAIL_FAST_IF_FAILED(m_systemImageList->GetIconSize(&m_folderIconWidth, &m_folderIconHeight));
-
-	if (m_mode == Mode::Normal)
-	{
-		m_connections.push_back(appServices->GetTabEvents()->AddSelectedObserver(
-			std::bind(&DisplayWindow::InvalidateWindow, this),
-			TabEventScope::ForBrowser(*m_browser)));
-
-		m_connections.push_back(
-			appServices->GetShellBrowserEvents()->AddDirectoryPropertiesChangedObserver(
-				std::bind(&DisplayWindow::InvalidateWindow, this),
-				ShellBrowserEventScope::ForActiveShellBrowser(*m_browser)));
-
-		m_connections.push_back(appServices->GetNavigationEvents()->AddCommittedObserver(
-			std::bind(&DisplayWindow::InvalidateWindow, this),
-			NavigationEventScope::ForActiveShellBrowser(*m_browser)));
-	}
 }
 
-DisplayWindow::~DisplayWindow()
+DisplayWindowView::~DisplayWindowView()
 {
 	DeleteCriticalSection(&m_csDWThumbnails);
 }
 
-HWND DisplayWindow::CreateDisplayWindow(HWND parent)
+HWND DisplayWindowView::CreateDisplayWindow(HWND parent)
 {
 	static bool classRegistered = false;
 
@@ -136,14 +100,14 @@ HWND DisplayWindow::CreateDisplayWindow(HWND parent)
 		classRegistered = true;
 	}
 
-	HWND displayWindow = CreateWindow(WINDOW_NAME, L"", WS_VISIBLE | WS_CHILD | WS_CLIPSIBLINGS, 0,
+	HWND displayWindow = CreateWindow(CLASS_NAME, L"", WS_VISIBLE | WS_CHILD | WS_CLIPSIBLINGS, 0,
 		0, 0, 0, parent, nullptr, GetModuleHandle(nullptr), nullptr);
 	CHECK(displayWindow);
 
 	return displayWindow;
 }
 
-ATOM DisplayWindow::RegisterDisplayWindowClass()
+ATOM DisplayWindowView::RegisterDisplayWindowClass()
 {
 	WNDCLASS windowClass = {};
 	windowClass.style = CS_HREDRAW | CS_VREDRAW;
@@ -159,7 +123,60 @@ ATOM DisplayWindow::RegisterDisplayWindowClass()
 	return RegisterClass(&windowClass);
 }
 
-LRESULT DisplayWindow::DisplayWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+void DisplayWindowView::SetDelegate(DisplayWindowViewDelegate *delegate)
+{
+	m_delegate = delegate;
+}
+
+void DisplayWindowView::SetFolderIconIndex(int iconIndex)
+{
+	m_folderIconIndex = iconIndex;
+
+	InvalidateWindow();
+}
+
+void DisplayWindowView::BufferText(const std::wstring &text)
+{
+	m_lines.push_back(text);
+
+	InvalidateWindow();
+}
+
+void DisplayWindowView::ClearBuffer()
+{
+	m_lines.clear();
+
+	InvalidateWindow();
+}
+
+void DisplayWindowView::SetThumbnail(const std::wstring &filePath)
+{
+	m_bShowThumbnail = true;
+
+	CancelThumbnailExtraction();
+
+	if (m_hbmThumbnail)
+	{
+		DeleteObject(m_hbmThumbnail);
+	}
+
+	m_iImageWidth = 0;
+	m_iImageHeight = 0;
+	m_bThumbnailExtracted = FALSE;
+	m_bThumbnailExtractionFailed = FALSE;
+	m_thumbnailImageFile = filePath;
+
+	InvalidateWindow();
+}
+
+void DisplayWindowView::ClearThumbnail()
+{
+	m_bShowThumbnail = false;
+
+	InvalidateWindow();
+}
+
+LRESULT DisplayWindowView::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	switch (msg)
 	{
@@ -199,91 +216,23 @@ LRESULT DisplayWindow::DisplayWindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
 		EndPaint(hwnd, &ps);
 	}
 	break;
-
-	case DWM_BUFFERTEXT:
-	{
-		LineData_t ld;
-		TCHAR *pszText = nullptr;
-
-		pszText = (TCHAR *) lParam;
-
-		if (pszText != nullptr)
-		{
-			StringCchCopy(ld.szText, std::size(ld.szText), pszText);
-
-			m_LineList.push_back(ld);
-		}
-
-		/* TODO: Optimize? */
-		InvalidateWindow();
-	}
-	break;
-
-	case DWM_CLEARTEXTBUFFER:
-	{
-		m_LineList.clear();
-	}
-	break;
-
-	case DWM_SETLINE:
-	{
-		TCHAR *pszText = nullptr;
-		std::vector<LineData_t>::iterator itr;
-		unsigned int iLine;
-		unsigned int i = 0;
-
-		iLine = (int) wParam;
-		pszText = (TCHAR *) lParam;
-
-		if (pszText != nullptr && iLine < m_LineList.size())
-		{
-			for (itr = m_LineList.begin(); itr != m_LineList.end(); itr++)
-			{
-				if (i == iLine)
-				{
-					StringCchCopy(itr->szText, std::size(itr->szText), pszText);
-					break;
-				}
-
-				i++;
-			}
-		}
-
-		/* TODO: Optimize? */
-		InvalidateWindow();
-	}
-	break;
-
-	case DWM_SETTHUMBNAILFILE:
-		OnSetThumbnailFile(wParam, lParam);
-		InvalidateWindow();
-		break;
-
-	case WM_NCDESTROY:
-		delete this;
-		break;
 	}
 
 	return DefSubclassProc(hwnd, msg, wParam, lParam);
 }
 
-HWND DisplayWindow::GetHWND() const
+void DisplayWindowView::InvalidateWindow()
 {
-	return m_hwnd;
+	RedrawWindow(GetHWND(), nullptr, nullptr, RDW_INVALIDATE);
 }
 
-void DisplayWindow::InvalidateWindow()
-{
-	RedrawWindow(m_hwnd, nullptr, nullptr, RDW_INVALIDATE);
-}
-
-void DisplayWindow::OnFontConfigChanged()
+void DisplayWindowView::OnFontConfigChanged()
 {
 	m_font.reset(CreateFontIndirect(&m_config->displayWindowFont.get()));
 	InvalidateWindow();
 }
 
-void DisplayWindow::Draw(HDC hdc, RECT *rc, RECT *updateRect)
+void DisplayWindowView::Draw(HDC hdc, RECT *rc, RECT *updateRect)
 {
 	HDC hdcMem = CreateCompatibleDC(hdc);
 	HBITMAP hBitmap = CreateCompatibleBitmap(hdc, rc->right - rc->left, rc->bottom - rc->top);
@@ -293,19 +242,7 @@ void DisplayWindow::Draw(HDC hdc, RECT *rc, RECT *updateRect)
 
 	PaintText(hdcMem, m_LeftIndent);
 
-	int folderIconIndex;
-
-	if (m_mode == Mode::Normal)
-	{
-		auto *shellBrowser = m_browser->GetActiveShellBrowser();
-		folderIconIndex =
-			m_iconFetcher->GetCachedIconIndexOrDefault(shellBrowser->GetDirectory().Raw());
-	}
-	else
-	{
-		folderIconIndex = m_iconFetcher->GetDefaultIconIndex(DefaultIconType::Folder);
-	}
-
+	int folderIconIndex = m_folderIconIndex ? *m_folderIconIndex : m_defaultFolderIconIndex;
 	auto res = ImageList_Draw(reinterpret_cast<HIMAGELIST>(m_systemImageList.get()),
 		folderIconIndex, hdcMem, MAIN_ICON_LEFT, MAIN_ICON_TOP, ILD_TRANSPARENT);
 	DCHECK(res);
@@ -323,7 +260,7 @@ void DisplayWindow::Draw(HDC hdc, RECT *rc, RECT *updateRect)
 	DeleteDC(hdcMem);
 }
 
-void DisplayWindow::DrawBackground(HDC hdcMem, RECT *rc)
+void DisplayWindowView::DrawBackground(HDC hdcMem, RECT *rc)
 {
 	Gdiplus::Graphics graphics(hdcMem);
 
@@ -358,7 +295,7 @@ void DisplayWindow::DrawBackground(HDC hdcMem, RECT *rc)
 	}
 }
 
-void DisplayWindow::DrawThumbnail(HDC hdcMem)
+void DisplayWindowView::DrawThumbnail(HDC hdcMem)
 {
 	if (!m_bThumbnailExtracted)
 	{
@@ -369,7 +306,7 @@ void DisplayWindow::DrawThumbnail(HDC hdcMem)
 		if (!m_bThumbnailExtractionFailed)
 		{
 			RECT rc;
-			GetClientRect(m_hwnd, &rc);
+			GetClientRect(GetHWND(), &rc);
 
 			HDC hdcSrc = CreateCompatibleDC(hdcMem);
 			auto hBitmapOld = (HBITMAP) SelectObject(hdcSrc, m_hbmThumbnail);
@@ -383,17 +320,30 @@ void DisplayWindow::DrawThumbnail(HDC hdcMem)
 	}
 }
 
-DWORD WINAPI Thread_ExtractThumbnailImage(LPVOID lpParameter)
+void DisplayWindowView::ExtractThumbnailImage()
 {
-	DisplayWindow *pdw = nullptr;
+	ThumbnailEntry te;
 
-	pdw = (DisplayWindow *) ((ThumbnailEntry_t *) lpParameter)->pdw;
+	te.pdw = (void *) this;
+	te.bCancelled = FALSE;
+	m_thumbnailEntries.push_back(te);
+
+	HANDLE hThread = CreateThread(nullptr, 0, ThreadExtractThumbnailImage,
+		(LPVOID) &m_thumbnailEntries.back(), 0, nullptr);
+	CloseHandle(hThread);
+}
+
+DWORD WINAPI DisplayWindowView::ThreadExtractThumbnailImage(LPVOID lpParameter)
+{
+	DisplayWindowView *pdw = nullptr;
+
+	pdw = (DisplayWindowView *) ((ThumbnailEntry *) lpParameter)->pdw;
 
 	CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
 	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
 
-	pdw->ExtractThumbnailImageInternal((ThumbnailEntry_t *) lpParameter);
+	pdw->ExtractThumbnailImageInternal((ThumbnailEntry *) lpParameter);
 
 	/* TODO: Erase the item. */
 	// g_ThumbnailEntries.erase();
@@ -403,20 +353,7 @@ DWORD WINAPI Thread_ExtractThumbnailImage(LPVOID lpParameter)
 	return 0;
 }
 
-void DisplayWindow::ExtractThumbnailImage()
-{
-	ThumbnailEntry_t te;
-
-	te.pdw = (void *) this;
-	te.bCancelled = FALSE;
-	g_ThumbnailEntries.push_back(te);
-
-	HANDLE hThread = CreateThread(nullptr, 0, Thread_ExtractThumbnailImage,
-		(LPVOID) &g_ThumbnailEntries.back(), 0, nullptr);
-	CloseHandle(hThread);
-}
-
-void DisplayWindow::ExtractThumbnailImageInternal(ThumbnailEntry_t *pte)
+void DisplayWindowView::ExtractThumbnailImageInternal(ThumbnailEntry *pte)
 {
 	IExtractImage *pExtractImage = nullptr;
 	IShellFolder *pShellFolder = nullptr;
@@ -435,7 +372,7 @@ void DisplayWindow::ExtractThumbnailImageInternal(ThumbnailEntry_t *pte)
 	m_bThumbnailExtracted = TRUE;
 	m_bThumbnailExtractionFailed = TRUE;
 
-	hr = SHParseDisplayName(m_ImageFile, nullptr, &pidlFull, 0, nullptr);
+	hr = SHParseDisplayName(m_thumbnailImageFile.c_str(), nullptr, &pidlFull, 0, nullptr);
 
 	if (SUCCEEDED(hr))
 	{
@@ -452,7 +389,7 @@ void DisplayWindow::ExtractThumbnailImageInternal(ThumbnailEntry_t *pte)
 
 			if (SUCCEEDED(hr))
 			{
-				GetClientRect(m_hwnd, &rc);
+				GetClientRect(GetHWND(), &rc);
 
 				/* First, query the thumbnail so that its actual aspect
 				ratio can be calculated. */
@@ -499,7 +436,7 @@ void DisplayWindow::ExtractThumbnailImageInternal(ThumbnailEntry_t *pte)
 							if (!pte->bCancelled)
 							{
 								m_bThumbnailExtractionFailed = FALSE;
-								InvalidateRect(m_hwnd, nullptr, FALSE);
+								InvalidateRect(GetHWND(), nullptr, FALSE);
 							}
 
 							LeaveCriticalSection(&m_csDWThumbnails);
@@ -524,7 +461,7 @@ void DisplayWindow::ExtractThumbnailImageInternal(ThumbnailEntry_t *pte)
 	}
 }
 
-void DisplayWindow::PaintText(HDC hdc, unsigned int x)
+void DisplayWindowView::PaintText(HDC hdc, unsigned int x)
 {
 	RECT rcClient;
 	RECT rcText;
@@ -540,15 +477,15 @@ void DisplayWindow::PaintText(HDC hdc, unsigned int x)
 	SetBkMode(hdc, TRANSPARENT);
 	SetTextColor(hdc, m_config->displayWindowTextColor.get());
 
-	GetClientRect(m_hwnd, &rcClient);
+	GetClientRect(GetHWND(), &rcClient);
 	xCurrent = x;
 
 	/* TODO: Fix. */
-	for (i = 0; i < m_LineList.size(); i++)
+	for (i = 0; i < m_lines.size(); i++)
 	{
 		SIZE stringSize;
 
-		GetTextExtentPoint32(hdc, m_LineList.at(i).szText, lstrlen(m_LineList.at(i).szText),
+		GetTextExtentPoint32(hdc, m_lines.at(i).c_str(), static_cast<int>(std::size(m_lines.at(i))),
 			&stringSize);
 
 		iTextBottom = (iLine * stringSize.cy) + m_LineSpacing + stringSize.cy;
@@ -566,7 +503,7 @@ void DisplayWindow::PaintText(HDC hdc, unsigned int x)
 		rcText.top = (iLine * stringSize.cy) + m_LineSpacing;
 		rcText.right = rcText.left + stringSize.cx;
 		rcText.bottom = rcText.top + stringSize.cy;
-		TransparentTextOut(hdc, m_LineList.at(i).szText, &rcText);
+		TransparentTextOut(hdc, m_lines.at(i).c_str(), &rcText);
 
 		iLine++;
 	}
@@ -578,12 +515,12 @@ void DisplayWindow::PaintText(HDC hdc, unsigned int x)
 	SelectObject(hdc, hOriginalObject);
 }
 
-void DisplayWindow::TransparentTextOut(HDC hdc, TCHAR *text, RECT *prcText)
+void DisplayWindowView::TransparentTextOut(HDC hdc, const TCHAR *text, RECT *prcText)
 {
 	DrawText(hdc, text, lstrlen(text), prcText, DT_LEFT | DT_NOPREFIX);
 }
 
-LONG DisplayWindow::OnMouseMove(LPARAM lParam)
+LONG DisplayWindowView::OnMouseMove(LPARAM lParam)
 {
 	POINT cursorPos;
 	static POINT prevCursorPos;
@@ -593,9 +530,9 @@ LONG DisplayWindow::OnMouseMove(LPARAM lParam)
 	cursorPos.x = GET_X_LPARAM(lParam);
 	cursorPos.y = GET_Y_LPARAM(lParam);
 
-	GetClientRect(m_hwnd, &rc);
+	GetClientRect(GetHWND(), &rc);
 
-	GetClientRect(GetParent(m_hwnd), &rc2);
+	GetClientRect(GetParent(GetHWND()), &rc2);
 
 	if (m_bSizing)
 	{
@@ -654,7 +591,7 @@ LONG DisplayWindow::OnMouseMove(LPARAM lParam)
 	return 1;
 }
 
-void DisplayWindow::OnLButtonDown(LPARAM lParam)
+void DisplayWindowView::OnLButtonDown(LPARAM lParam)
 {
 	POINT cursorPos;
 	RECT rc;
@@ -662,7 +599,7 @@ void DisplayWindow::OnLButtonDown(LPARAM lParam)
 	cursorPos.x = GET_X_LPARAM(lParam);
 	cursorPos.y = GET_Y_LPARAM(lParam);
 
-	GetClientRect(m_hwnd, &rc);
+	GetClientRect(GetHWND(), &rc);
 
 	if ((m_config->displayWindowVertical.get() && cursorPos.x <= (rc.left + 5))
 		|| (!m_config->displayWindowVertical.get() && cursorPos.y <= (rc.top + 5)))
@@ -670,14 +607,14 @@ void DisplayWindow::OnLButtonDown(LPARAM lParam)
 		SetCursor(
 			LoadCursor(NULL, m_config->displayWindowVertical.get() ? IDC_SIZEWE : IDC_SIZENS));
 		m_bSizing = TRUE;
-		SetFocus(m_hwnd);
-		SetCapture(m_hwnd);
+		SetFocus(GetHWND());
+		SetCapture(GetHWND());
 	}
 
 	/* If an image thumbnail was clicked, open
 	the image and set the mouse pointer back to
 	the regular pointer. */
-	if (m_bShowThumbnail)
+	if (m_bShowThumbnail && m_delegate)
 	{
 		RECT rcThumbnail;
 
@@ -686,24 +623,21 @@ void DisplayWindow::OnLButtonDown(LPARAM lParam)
 
 		if (PtInRect(&rcThumbnail, cursorPos))
 		{
-			/* TODO: Parent should be notified. */
 			SetCursor(LoadCursor(nullptr, IDC_HAND));
-			ShellExecute(m_hwnd, _T("open"), m_ImageFile, nullptr, nullptr, SW_SHOWNORMAL);
+			m_delegate->OnThumbnailImageClicked(m_thumbnailImageFile);
 		}
 	}
 }
 
-void DisplayWindow::OnShowContextMenu(const POINT &ptScreen)
+void DisplayWindowView::OnShowContextMenu(const POINT &ptScreen)
 {
-	if (m_mode == Mode::Preview)
+	if (!m_delegate)
 	{
-		// If the display window is being previewed (e.g. to show what a color change would look
-		// like), no context menus will be shown.
 		return;
 	}
 
 	POINT ptClient = ptScreen;
-	auto res = ScreenToClient(m_hwnd, &ptClient);
+	auto res = ScreenToClient(GetHWND(), &ptClient);
 	CHECK(res);
 
 	RECT rc = { MAIN_ICON_LEFT, MAIN_ICON_TOP, MAIN_ICON_LEFT + m_folderIconWidth,
@@ -711,24 +645,19 @@ void DisplayWindow::OnShowContextMenu(const POINT &ptScreen)
 
 	if (PtInRect(&rc, ptClient))
 	{
-		// TODO: Show file context menu.
+		m_delegate->OnShowIconContextMenu(ptScreen);
 	}
 	else
 	{
-		PopupMenuView popupMenu(m_hwnd, m_browser);
-		DisplayWindowContextMenu contextMenu(&popupMenu, m_acceleratorManager, m_browser, m_config,
-			m_resourceLoader);
-		popupMenu.Show(ptScreen);
+		m_delegate->OnShowBackgroundContextMenu(ptScreen);
 	}
 }
 
-void DisplayWindow::CancelThumbnailExtraction()
+void DisplayWindowView::CancelThumbnailExtraction()
 {
-	std::list<ThumbnailEntry_t>::iterator itr;
-
 	EnterCriticalSection(&m_csDWThumbnails);
 
-	for (itr = g_ThumbnailEntries.begin(); itr != g_ThumbnailEntries.end(); itr++)
+	for (auto itr = m_thumbnailEntries.begin(); itr != m_thumbnailEntries.end(); itr++)
 	{
 		itr->bCancelled = TRUE;
 	}
@@ -736,28 +665,7 @@ void DisplayWindow::CancelThumbnailExtraction()
 	LeaveCriticalSection(&m_csDWThumbnails);
 }
 
-void DisplayWindow::OnSetThumbnailFile(WPARAM wParam, LPARAM lParam)
-{
-	m_bShowThumbnail = (BOOL) lParam;
-
-	if (m_bShowThumbnail)
-	{
-		CancelThumbnailExtraction();
-
-		if (m_hbmThumbnail)
-		{
-			DeleteObject(m_hbmThumbnail);
-		}
-
-		m_iImageWidth = 0;
-		m_iImageHeight = 0;
-		m_bThumbnailExtracted = FALSE;
-		m_bThumbnailExtractionFailed = FALSE;
-		StringCchCopy(m_ImageFile, std::size(m_ImageFile), (TCHAR *) wParam);
-	}
-}
-
-void DisplayWindow::SetResizeRequestedCallback(ResizeRequestedCallback callback)
+void DisplayWindowView::SetResizeRequestedCallback(ResizeRequestedCallback callback)
 {
 	m_resizeRequestedCallback = callback;
 }
