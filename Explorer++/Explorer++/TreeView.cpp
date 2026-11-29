@@ -19,6 +19,8 @@ TreeView::TreeView(HWND hwnd, const KeyboardState *keyboardState,
 	m_keyboardState(keyboardState),
 	m_labelEditHandlerFactory(labelEditHandlerFactory)
 {
+	AddExtendedStyles(TVS_EX_DOUBLEBUFFER);
+
 	AddSubclass(
 		std::make_unique<WindowSubclass>(GetHWND(), std::bind_front(&TreeView::WndProc, this)));
 	AddSubclass(std::make_unique<WindowSubclass>(GetParent(GetHWND()),
