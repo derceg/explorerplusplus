@@ -72,7 +72,7 @@ void SearchTabsDialog::SetupListView()
 	m_listView = std::make_unique<ListView>(GetDlgItem(m_hDlg, IDC_SEARCH_TABS_TAB_LIST),
 		m_keyboardState, LabelEditHandler::CreateForDialog, NoOpMenuHelpTextHost::GetInstance(),
 		m_acceleratorManager, m_resourceLoader);
-	m_listView->AddExtendedStyles(LVS_EX_DOUBLEBUFFER | LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP);
+	m_listView->AddExtendedStyles(LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP);
 	m_listView->SetupSmallShellImageList();
 
 	m_listViewModel =

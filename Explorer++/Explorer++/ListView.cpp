@@ -29,6 +29,8 @@ ListView::ListView(HWND hwnd, const KeyboardState *keyboardState,
 	m_acceleratorManager(acceleratorManager),
 	m_resourceLoader(resourceLoader)
 {
+	AddExtendedStyles(LVS_EX_DOUBLEBUFFER);
+
 	AddSubclass(
 		std::make_unique<WindowSubclass>(GetHWND(), std::bind_front(&ListView::WndProc, this)));
 	AddSubclass(std::make_unique<WindowSubclass>(GetParent(GetHWND()),

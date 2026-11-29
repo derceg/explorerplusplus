@@ -38,7 +38,7 @@ BookmarkListPresenter::BookmarkListPresenter(std::unique_ptr<ListView> view,
 	m_resourceLoader(appServices->GetResourceLoader()),
 	m_platformContext(appServices->GetPlatformContext())
 {
-	m_view->AddExtendedStyles(LVS_EX_DOUBLEBUFFER | LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP);
+	m_view->AddExtendedStyles(LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP);
 
 	auto &dpiCompat = DpiCompatibility::GetInstance();
 	UINT dpi = dpiCompat.GetDpiForWindow(m_view->GetHWND());
