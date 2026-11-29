@@ -16,6 +16,11 @@ class TreeViewDelegate
 public:
 	virtual ~TreeViewDelegate() = default;
 
+	virtual void OnFocusChanged(bool hasFocus)
+	{
+		UNREFERENCED_PARAMETER(hasFocus);
+	}
+
 	virtual void OnNodeMiddleClicked(TreeViewNode *targetNode, const MouseEvent &event)
 	{
 		UNREFERENCED_PARAMETER(targetNode);

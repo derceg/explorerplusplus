@@ -220,6 +220,14 @@ LRESULT TreeView::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	switch (msg)
 	{
+	case WM_SETFOCUS:
+		m_delegate->OnFocusChanged(true);
+		break;
+
+	case WM_KILLFOCUS:
+		m_delegate->OnFocusChanged(false);
+		break;
+
 	case WM_CAPTURECHANGED:
 		OnCaptureChanged(reinterpret_cast<HWND>(lParam));
 		break;
