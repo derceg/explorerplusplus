@@ -12,7 +12,6 @@
 #include <boost/bimap.hpp>
 #include <boost/bimap/unordered_set_of.hpp>
 #include <boost/signals2.hpp>
-#include <wil/resource.h>
 #include <functional>
 #include <optional>
 #include <vector>
@@ -54,7 +53,8 @@ public:
 	void SetDelegate(TreeViewDelegate *delegate);
 
 	void AddExtendedStyles(DWORD styles);
-	void SetImageList(wil::unique_himagelist imageList);
+	void SetupSmallShellImageList();
+	void SetImageList(HIMAGELIST imageList);
 	TreeViewNode *GetSelectedNode();
 	const TreeViewNode *GetSelectedNode() const;
 	void SelectNode(const TreeViewNode *node);
@@ -132,7 +132,6 @@ private:
 	TreeViewDelegate *m_delegate = &m_noOpDelegate;
 	const KeyboardState *const m_keyboardState;
 	LabelEditHandlerFactory m_labelEditHandlerFactory;
-	wil::unique_himagelist m_imageList;
 	boost::bimap<boost::bimaps::unordered_set_of<HTREEITEM>,
 		boost::bimaps::unordered_set_of<TreeViewNode *, PtrHash, std::equal_to<void>>>
 		m_handleToNodeMap;

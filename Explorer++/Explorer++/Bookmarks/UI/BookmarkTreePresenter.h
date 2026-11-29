@@ -11,6 +11,7 @@
 #include "ResourceHelper.h"
 #include "TreeViewDelegate.h"
 #include "../Helper/SignalWrapper.h"
+#include <wil/resource.h>
 #include <memory>
 #include <optional>
 #include <string>
@@ -109,6 +110,7 @@ private:
 	const AcceleratorManager *const m_acceleratorManager;
 	const ResourceLoader *const m_resourceLoader;
 	const MiddleClickOpenPolicy m_middleClickOpenPolicy;
+	wil::unique_himagelist m_imageList;
 	IconImageListMapping m_imageListMappings;
 	std::unique_ptr<BookmarkTreeViewAdapter> m_adapter;
 

@@ -51,10 +51,9 @@ BookmarkTreePresenter::BookmarkTreePresenter(std::unique_ptr<TreeView> view,
 	UINT dpi = dpiCompat.GetDpiForWindow(m_view->GetHWND());
 	int iconWidth = dpiCompat.GetSystemMetricsForDpi(SM_CXSMICON, dpi);
 	int iconHeight = dpiCompat.GetSystemMetricsForDpi(SM_CYSMICON, dpi);
-	wil::unique_himagelist imageList;
-	std::tie(imageList, m_imageListMappings) = ResourceHelper::CreateIconImageList(m_resourceLoader,
-		iconWidth, iconHeight, { Icon::Folder });
-	m_view->SetImageList(std::move(imageList));
+	std::tie(m_imageList, m_imageListMappings) = ResourceHelper::CreateIconImageList(
+		m_resourceLoader, iconWidth, iconHeight, { Icon::Folder });
+	m_view->SetImageList(m_imageList.get());
 
 	m_adapter = std::make_unique<BookmarkTreeViewAdapter>(m_bookmarkTree,
 		m_imageListMappings[Icon::Folder]);
