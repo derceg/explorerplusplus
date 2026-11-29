@@ -129,17 +129,13 @@ TEST_F(MainToolbarTest, TextButtonsSizedCorrectlyAfterInsertion)
 	// Text buttons should be sized correctly as soon as they're inserted (previously, the width
 	// only tightened after the button was updated).
 	RECT foldersRectBefore = mainToolbarView.GetButtonRect(foldersButton);
-	RECT backRect = mainToolbarView.GetButtonRect(backButton);
 
 	mainToolbarView.UpdateButton(foldersButton);
 	RECT foldersRectAfter = mainToolbarView.GetButtonRect(foldersButton);
 
 	int foldersWidthBefore = foldersRectBefore.right - foldersRectBefore.left;
 	int foldersWidthAfter = foldersRectAfter.right - foldersRectAfter.left;
-	int backWidth = backRect.right - backRect.left;
 
-	// The Back button is icon-only, so it provides a baseline for the fixed part of a button's
-	// width (icon + padding).
 	EXPECT_EQ(foldersWidthBefore, foldersWidthAfter);
 
 	// The text should fit snugly: the width before the update shouldn't be any larger than the

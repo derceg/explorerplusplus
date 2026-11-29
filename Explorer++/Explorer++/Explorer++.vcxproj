@@ -1753,7 +1753,6 @@
     <ClInclude Include="RebarView.h" />
     <ClInclude Include="RecentItems\CompositeRecentItemsDataSource.h" />
     <ClInclude Include="RecentItems\DebugRecentItemsDataSource.h" />
-    <ClInclude Include="RecentItems\FeatureVersion.h" />
     <ClInclude Include="RecentItems\FileFrequentLocationsDataSource.h" />
     <ClInclude Include="RecentItems\FileHistoryDataSource.h" />
     <ClInclude Include="RecentItems\FileSystemPathStatusChecker.h" />

@@ -1635,9 +1635,6 @@
     <ClInclude Include="RecentItems\FolderHistoryDataSource.h">
       <Filter>Recent Items</Filter>
     </ClInclude>
-    <ClInclude Include="RecentItems\FeatureVersion.h">
-      <Filter>Recent Items</Filter>
-    </ClInclude>
     <ClInclude Include="RecentItems\PathStatusChecker.h">
       <Filter>Recent Items</Filter>
     </ClInclude>

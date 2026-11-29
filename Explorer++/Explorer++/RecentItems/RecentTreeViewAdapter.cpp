@@ -109,7 +109,6 @@ void RecentTreeViewAdapter::UpdateNode(const RecentTreeNode *recentTreeNode,
 		viewNode = currentItr->second;
 		viewNode->SetRank(recentTreeNode->GetRank());
 
-		auto *currentParent = viewNode->GetParent();
 		auto *desiredParent = desiredParentViewNode ? desiredParentViewNode : GetRoot();
 
 		// The node is repositioned below (within its parent, or under its new parent), once all
