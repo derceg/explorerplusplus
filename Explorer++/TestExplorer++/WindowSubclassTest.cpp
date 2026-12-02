@@ -4,6 +4,7 @@
 
 #include "pch.h"
 #include "../Helper/WindowSubclass.h"
+#include <boost/signals2.hpp>
 #include <gtest/gtest.h>
 #include <CommCtrl.h>
 
@@ -31,6 +32,10 @@ protected:
 		case WM_APP_PRIVATE:
 			m_privateMethod.Call();
 			break;
+
+		case WM_NCDESTROY:
+			m_ncDestroySignal();
+			break;
 		}
 
 		return DefSubclassProc(hwnd, msg, wParam, lParam);
@@ -39,6 +44,7 @@ protected:
 	wil::unique_hwnd m_window;
 	std::unique_ptr<WindowSubclass> m_subclass;
 	MockFunction<void()> m_privateMethod;
+	boost::signals2::signal<void()> m_ncDestroySignal;
 };
 
 TEST_F(WindowSubclassTest, SubclassAddedAndRemoved)
@@ -68,4 +74,21 @@ TEST_F(WindowSubclassTest, InstanceDestroyedAfterWindowDestroyed)
 	// window has been destroyed.
 	m_window.reset();
 	m_subclass.reset();
+}
+
+TEST_F(WindowSubclassTest, ResetSubclassInNcDestroy)
+{
+	HWND hwnd = m_window.get();
+
+	m_ncDestroySignal.connect(
+		[this, hwnd]
+		{
+			// The subclass should be removed once the instance is destroyed, so the message sent
+			// below shouldn't reach the handler that was installed.
+			m_subclass.reset();
+			SendMessage(hwnd, WM_APP_PRIVATE, 0, 0);
+		});
+
+	EXPECT_CALL(m_privateMethod, Call()).Times(0);
+	m_window.reset();
 }

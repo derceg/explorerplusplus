@@ -19,9 +19,11 @@ private:
 	static LRESULT CALLBACK SubclassProcStub(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam,
 		UINT_PTR subclassId, DWORD_PTR data);
 
+	void RemoveSubclass();
+
 	const HWND m_hwnd;
 	const Subclass m_subclass;
-	BOOL m_subclassInstalled;
+	bool m_subclassInstalled;
 
 	// Subclass IDs are managed by this class. When a subclass is installed, it's identified by its
 	// subclass procedure and ID. If the same subclass procedure/ID combination is specified, the

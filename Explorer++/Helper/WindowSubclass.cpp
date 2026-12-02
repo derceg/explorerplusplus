@@ -20,11 +20,7 @@ WindowSubclass::WindowSubclass(HWND hwnd, Subclass subclass) :
 
 WindowSubclass::~WindowSubclass()
 {
-	if (m_subclassInstalled)
-	{
-		BOOL res = RemoveWindowSubclass(m_hwnd, SubclassProcStub, m_subclassId);
-		DCHECK(res);
-	}
+	RemoveSubclass();
 }
 
 LRESULT CALLBACK WindowSubclass::SubclassProcStub(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam,
@@ -36,9 +32,21 @@ LRESULT CALLBACK WindowSubclass::SubclassProcStub(HWND hwnd, UINT msg, WPARAM wP
 
 	if (msg == WM_NCDESTROY)
 	{
-		// There's no need to remove the subclass if the window is about to be destroyed.
-		subclassWrapper->m_subclassInstalled = false;
+		subclassWrapper->RemoveSubclass();
 	}
 
 	return subclassWrapper->m_subclass(hwnd, msg, wParam, lParam);
+}
+
+void WindowSubclass::RemoveSubclass()
+{
+	if (!m_subclassInstalled)
+	{
+		return;
+	}
+
+	auto res = RemoveWindowSubclass(m_hwnd, SubclassProcStub, m_subclassId);
+	CHECK(res);
+
+	m_subclassInstalled = false;
 }
