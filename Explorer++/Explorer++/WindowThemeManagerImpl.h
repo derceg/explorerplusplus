@@ -42,8 +42,7 @@ private:
 	void OnDarkModeStatusChanged();
 
 	void ApplyThemeToWindow(HWND hwnd);
-	BOOL ProcessChildWindow(HWND hwnd);
-	BOOL ProcessThreadWindow(HWND hwnd);
+	void ProcessThreadWindow(HWND hwnd);
 	void ApplyThemeToMainWindow(HWND hwnd, bool enableDarkMode);
 	void ApplyThemeToDialog(HWND hwnd, bool enableDarkMode);
 	void ApplyThemeToTabControl(HWND hwnd, bool enableDarkMode);

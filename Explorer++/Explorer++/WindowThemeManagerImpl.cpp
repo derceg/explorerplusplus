@@ -15,6 +15,7 @@
 #include "../Helper/WindowSubclass.h"
 #include <glog/logging.h>
 #include <wil/resource.h>
+#include <wil/windowing.h>
 #include <dwmapi.h>
 #include <richedit.h>
 #include <vssym32.h>
@@ -56,14 +57,8 @@ void WindowThemeManagerImpl::UntrackTopLevelWindow(HWND hwnd)
 void WindowThemeManagerImpl::ApplyThemeToWindowAndChildren(HWND hwnd)
 {
 	ApplyThemeToWindow(hwnd);
-	EnumChildWindows(
-		hwnd,
-		[](HWND childWindow, LPARAM lParam)
-		{
-			auto windowThemeManager = reinterpret_cast<WindowThemeManagerImpl *>(lParam);
-			return windowThemeManager->ProcessChildWindow(childWindow);
-		},
-		reinterpret_cast<LPARAM>(this));
+	wil::for_each_child_window_nothrow(hwnd,
+		[this](HWND childWindow) { ApplyThemeToWindow(childWindow); });
 
 	// Tooltip windows won't be enumerated by EnumChildWindows(). They will, however, be enumerated
 	// by EnumThreadWindows(), which is why that's called here.
@@ -72,25 +67,13 @@ void WindowThemeManagerImpl::ApplyThemeToWindowAndChildren(HWND hwnd)
 	// be initialized during the call to EnumChildWindows() (since they won't necessarily exist
 	// initially). Those tooltip windows will then be processed as part of the call to
 	// EnumThreadWindows().
-	EnumThreadWindows(
-		GetCurrentThreadId(),
-		[](HWND threadWindow, LPARAM lParam)
-		{
-			auto windowThemeManager = reinterpret_cast<WindowThemeManagerImpl *>(lParam);
-			return windowThemeManager->ProcessThreadWindow(threadWindow);
-		},
-		reinterpret_cast<LPARAM>(this));
+	wil::for_each_thread_window_nothrow(GetCurrentThreadId(),
+		[this](HWND threadWindow) { ProcessThreadWindow(threadWindow); });
 
 	RedrawWindow(hwnd, nullptr, nullptr, RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_ERASE | RDW_FRAME);
 }
 
-BOOL WindowThemeManagerImpl::ProcessChildWindow(HWND hwnd)
-{
-	ApplyThemeToWindow(hwnd);
-	return TRUE;
-}
-
-BOOL WindowThemeManagerImpl::ProcessThreadWindow(HWND hwnd)
+void WindowThemeManagerImpl::ProcessThreadWindow(HWND hwnd)
 {
 	WCHAR className[256];
 	auto res = GetClassName(hwnd, className, std::size(className));
@@ -98,17 +81,15 @@ BOOL WindowThemeManagerImpl::ProcessThreadWindow(HWND hwnd)
 	if (res == 0)
 	{
 		DCHECK(false);
-		return TRUE;
+		return;
 	}
 
 	if (lstrcmp(className, TOOLTIPS_CLASS) != 0)
 	{
-		return TRUE;
+		return;
 	}
 
 	ApplyThemeToWindow(hwnd);
-
-	return TRUE;
 }
 
 void WindowThemeManagerImpl::ApplyThemeToWindow(HWND hwnd)

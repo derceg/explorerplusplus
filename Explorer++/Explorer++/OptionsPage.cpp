@@ -9,6 +9,7 @@
 #include "../Helper/ListViewHelper.h"
 #include "../Helper/ResizableDialogHelper.h"
 #include "../Helper/WindowHelper.h"
+#include <wil/windowing.h>
 #include <memory>
 
 OptionsPage::OptionsPage(UINT dialogResourceId, UINT titleResourceId, HWND parent,
@@ -105,14 +106,20 @@ INT_PTR OptionsPage::OnNotify(WPARAM wParam, LPARAM lParam)
 }
 
 bool OptionsPage::DoesPageContainText(const std::wstring &text,
-	StringComparatorFunc stringComparator)
+	const StringComparatorFunc &stringComparator)
 {
-	TextSearchData searchData(text, stringComparator);
-	EnumChildWindows(m_dialog, CheckChildWindowForTextMatch, reinterpret_cast<LPARAM>(&searchData));
-	return searchData.textFound;
+	bool matchFound = false;
+	wil::for_each_child_window_nothrow(m_dialog,
+		[&text, &stringComparator, &matchFound](HWND childWindow)
+		{
+			matchFound = ChildWindowContainsText(childWindow, text, stringComparator);
+			return !matchFound;
+		});
+	return matchFound;
 }
 
-BOOL CALLBACK OptionsPage::CheckChildWindowForTextMatch(HWND hwnd, LPARAM lParam)
+bool OptionsPage::ChildWindowContainsText(HWND hwnd, const std::wstring &text,
+	const StringComparatorFunc &stringComparator)
 {
 	WCHAR className[256];
 	auto res = GetClassName(hwnd, className, static_cast<int>(std::size(className)));
@@ -120,34 +127,24 @@ BOOL CALLBACK OptionsPage::CheckChildWindowForTextMatch(HWND hwnd, LPARAM lParam
 	if (res == 0)
 	{
 		DCHECK(false);
-		return TRUE;
+		return false;
 	}
 
-	auto *searchData = reinterpret_cast<TextSearchData *>(lParam);
 	bool matchFound = false;
 
 	if (lstrcmp(className, WC_BUTTON) == 0 || lstrcmp(className, WC_STATIC) == 0)
 	{
 		auto windowText = GetWindowString(hwnd);
-		matchFound = searchData->stringComparator(windowText, searchData->text);
+		matchFound = stringComparator(windowText, text);
 	}
 	else if (lstrcmp(className, WC_COMBOBOX) == 0)
 	{
-		matchFound = DoesComboBoxContainText(hwnd, searchData->text, searchData->stringComparator);
+		matchFound = DoesComboBoxContainText(hwnd, text, stringComparator);
 	}
 	else if (lstrcmp(className, WC_LISTVIEW) == 0)
 	{
-		matchFound = ListViewHelper::DoesListViewContainText(hwnd, searchData->text,
-			searchData->stringComparator);
+		matchFound = ListViewHelper::DoesListViewContainText(hwnd, text, stringComparator);
 	}
 
-	if (matchFound)
-	{
-		searchData->textFound = true;
-
-		// The text has been found, so there's no need to keep searching.
-		return FALSE;
-	}
-
-	return TRUE;
+	return matchFound;
 }

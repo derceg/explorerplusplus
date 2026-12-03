@@ -25,7 +25,8 @@ public:
 	void InitializeDialog();
 	HWND GetDialog() const;
 	std::wstring GetTitle() const;
-	bool DoesPageContainText(const std::wstring &text, StringComparatorFunc stringComparator);
+	bool DoesPageContainText(const std::wstring &text,
+		const StringComparatorFunc &stringComparator);
 
 	virtual void SaveSettings() = 0;
 
@@ -37,19 +38,6 @@ protected:
 	const SettingChangedCallback m_settingChangedCallback;
 
 private:
-	struct TextSearchData
-	{
-		const std::wstring text;
-		const StringComparatorFunc stringComparator;
-		bool textFound = false;
-
-		TextSearchData(const std::wstring &text, StringComparatorFunc stringComparator) :
-			text(text),
-			stringComparator(stringComparator)
-		{
-		}
-	};
-
 	INT_PTR DialogProc(HWND dlg, UINT msg, WPARAM wParam, LPARAM lParam);
 
 	virtual std::unique_ptr<ResizableDialogHelper> InitializeResizeDialogHelper() = 0;
@@ -58,7 +46,8 @@ private:
 	virtual void OnCommand(WPARAM wParam, LPARAM lParam);
 	virtual INT_PTR OnNotify(WPARAM wParam, LPARAM lParam);
 
-	static BOOL CALLBACK CheckChildWindowForTextMatch(HWND hwnd, LPARAM lParam);
+	static bool ChildWindowContainsText(HWND hwnd, const std::wstring &text,
+		const StringComparatorFunc &stringComparator);
 
 	virtual INT_PTR DialogProcExtra(HWND dlg, UINT msg, WPARAM wParam, LPARAM lParam);
 
