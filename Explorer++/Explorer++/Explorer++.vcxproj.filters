@@ -970,6 +970,9 @@
     <ClCompile Include="DisplayWindowContextMenu.cpp">
       <Filter>DisplayWindow\UI</Filter>
     </ClCompile>
+    <ClCompile Include="ShellTreeViewV2.cpp">
+      <Filter>ShellTreeViewV2</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bookmarks\BookmarkHelper.h">
@@ -2136,6 +2139,9 @@
     <ClInclude Include="DisplayWindowContextMenu.h">
       <Filter>DisplayWindow\UI</Filter>
     </ClInclude>
+    <ClInclude Include="ShellTreeViewV2.h">
+      <Filter>ShellTreeViewV2</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Explorer++.rc">
@@ -2426,6 +2432,9 @@
     </Filter>
     <Filter Include="DisplayWindow\UI\Views">
       <UniqueIdentifier>{6c051f12-b027-4be2-ad08-29e4fe616e3d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ShellTreeViewV2">
+      <UniqueIdentifier>{2e220a67-81a1-4a4a-91d9-3bdb71deb610}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

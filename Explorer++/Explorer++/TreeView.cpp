@@ -17,7 +17,7 @@ TreeView::TreeView(HWND hwnd, const KeyboardState *keyboardState,
 	LabelEditHandlerFactory labelEditHandlerFactory) :
 	ViewBase(hwnd),
 	m_keyboardState(keyboardState),
-	m_labelEditHandlerFactory(labelEditHandlerFactory)
+	m_labelEditHandlerFactory(std::move(labelEditHandlerFactory))
 {
 	AddExtendedStyles(TVS_EX_DOUBLEBUFFER);
 

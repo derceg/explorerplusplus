@@ -1234,6 +1234,7 @@
     <ClCompile Include="MainMenu.cpp" />
     <ClCompile Include="MainRebar.cpp" />
     <ClCompile Include="ShellItemContextMenuHelper.cpp" />
+    <ClCompile Include="ShellTreeViewV2.cpp" />
     <ClCompile Include="TabBarView.cpp" />
     <ClCompile Include="TabBarViewImageListManager.cpp" />
     <ClCompile Include="MainToolbarLayout.cpp" />
@@ -1617,6 +1618,7 @@
     <ClInclude Include="MainMenu.h" />
     <ClInclude Include="MainRebar.h" />
     <ClInclude Include="ShellItemContextMenuHelper.h" />
+    <ClInclude Include="ShellTreeViewV2.h" />
     <ClInclude Include="TabBarView.h" />
     <ClInclude Include="TabBarViewImageListManager.h" />
     <ClInclude Include="MainToolbarLayout.h" />
