@@ -53,23 +53,23 @@ int ShellBrowserImpl::GetDropTargetItem(const POINT &pt)
 	return index;
 }
 
-unique_pidl_absolute ShellBrowserImpl::GetPidlForTargetItem(int targetItem)
+PidlAbsolute ShellBrowserImpl::GetPidlForTargetItem(int targetItem)
 {
 	if (targetItem != -1)
 	{
 		auto &item = GetItemByIndex(targetItem);
-		return unique_pidl_absolute(ILCloneFull(item.pidlComplete.Raw()));
+		return item.pidlComplete;
 	}
 
-	return unique_pidl_absolute(ILCloneFull(m_directoryState.pidlDirectory.Raw()));
+	return m_directoryState.pidlDirectory;
 }
 
-IUnknown *ShellBrowserImpl::GetSiteForTargetItem(PCIDLIST_ABSOLUTE targetItemPidl)
+IUnknown *ShellBrowserImpl::GetSiteForTargetItem(const PidlAbsolute &targetItemPidl)
 {
 	// It's important to restrict this to the current folder. Otherwise, there can be situations
 	// where an item is dropped in a subfolder, and an item with the same name is selected in the
 	// parent folder (which is a bug that affects Windows Explorer).
-	if (!ArePidlsEquivalent(targetItemPidl, m_directoryState.pidlDirectory.Raw()))
+	if (targetItemPidl != m_directoryState.pidlDirectory)
 	{
 		return nullptr;
 	}

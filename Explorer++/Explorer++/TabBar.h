@@ -131,8 +131,8 @@ private:
 
 	// ShellDropTargetDelegate
 	int GetDropTargetItem(const POINT &pt) override;
-	unique_pidl_absolute GetPidlForTargetItem(int targetItem) override;
-	IUnknown *GetSiteForTargetItem(PCIDLIST_ABSOLUTE targetItemPidl) override;
+	PidlAbsolute GetPidlForTargetItem(int targetItem) override;
+	IUnknown *GetSiteForTargetItem(const PidlAbsolute &targetItemPidl) override;
 	bool IsTargetSourceOfDrop(int targetItem) override;
 	void UpdateUiForDrop(int targetItem, const POINT &pt) override;
 	void ResetDropUiState() override;

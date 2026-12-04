@@ -14,6 +14,7 @@
 #include "../Helper/ShellDropTargetDelegate.h"
 #include "../Helper/SignalWrapper.h"
 #include "../Helper/WeakPtrFactory.h"
+#include "../Helper/WilExtraTypes.h"
 #include "../Helper/WindowSubclass.h"
 #include "../ThirdParty/CTPL/cpl_stl.h"
 #include <boost/signals2.hpp>
@@ -189,8 +190,8 @@ private:
 
 	// ShellDropTargetDelegate
 	HTREEITEM GetDropTargetItem(const POINT &pt) override;
-	unique_pidl_absolute GetPidlForTargetItem(HTREEITEM targetItem) override;
-	IUnknown *GetSiteForTargetItem(PCIDLIST_ABSOLUTE targetItemPidl) override;
+	PidlAbsolute GetPidlForTargetItem(HTREEITEM targetItem) override;
+	IUnknown *GetSiteForTargetItem(const PidlAbsolute &targetItemPidl) override;
 	bool IsTargetSourceOfDrop(HTREEITEM targetItem) override;
 	void UpdateUiForDrop(HTREEITEM targetItem, const POINT &pt) override;
 	void ResetDropUiState() override;

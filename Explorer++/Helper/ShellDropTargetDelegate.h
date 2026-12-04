@@ -5,10 +5,10 @@
 #pragma once
 
 #include "DropTargetDelegate.h"
-#include "WilExtraTypes.h"
 #include <wil/com.h>
-#include <shtypes.h>
 #include <optional>
+
+class PidlAbsolute;
 
 template <typename DropTargetItemIdentifierType>
 class ShellDropTargetDelegate : public DropTargetDelegate
@@ -24,7 +24,7 @@ protected:
 	ShellDropTargetDelegate();
 	~ShellDropTargetDelegate() = default;
 
-	wil::com_ptr_nothrow<IDropTarget> GetDropTargetForPidl(PCIDLIST_ABSOLUTE pidl);
+	wil::com_ptr_nothrow<IDropTarget> GetDropTargetForPidl(const PidlAbsolute &pidl);
 
 private:
 	enum class DropType
@@ -41,8 +41,8 @@ private:
 	};
 
 	virtual DropTargetItemIdentifierType GetDropTargetItem(const POINT &pt) = 0;
-	virtual unique_pidl_absolute GetPidlForTargetItem(DropTargetItemIdentifierType targetItem) = 0;
-	virtual IUnknown *GetSiteForTargetItem(PCIDLIST_ABSOLUTE targetItemPidl) = 0;
+	virtual PidlAbsolute GetPidlForTargetItem(DropTargetItemIdentifierType targetItem) = 0;
+	virtual IUnknown *GetSiteForTargetItem(const PidlAbsolute &targetItemPidl) = 0;
 
 	// This will be used to detect whether the target directory is the source directory (to ensure
 	// that an item dragged and dropped within a single directory doesn't get moved or copied).

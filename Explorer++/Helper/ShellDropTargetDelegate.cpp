@@ -141,21 +141,21 @@ typename ShellDropTargetDelegate<DropTargetItemIdentifierType>::DropTargetInfo
 
 	auto pidl = GetPidlForTargetItem(targetItem);
 
-	if (!pidl)
+	if (!pidl.HasValue())
 	{
 		return { targetItem, nullptr, false };
 	}
 
-	auto dropTarget = GetDropTargetForPidl(pidl.get());
+	auto dropTarget = GetDropTargetForPidl(pidl);
 	return { targetItem, dropTarget, false };
 }
 
 template <typename DropTargetItemIdentifierType>
 wil::com_ptr_nothrow<IDropTarget> ShellDropTargetDelegate<
-	DropTargetItemIdentifierType>::GetDropTargetForPidl(PCIDLIST_ABSOLUTE pidl)
+	DropTargetItemIdentifierType>::GetDropTargetForPidl(const PidlAbsolute &pidl)
 {
 	wil::com_ptr_nothrow<IDropTarget> dropTarget;
-	HRESULT hr = GetDropTargetWithSite(pidl, GetSiteForTargetItem(pidl), dropTarget);
+	HRESULT hr = GetDropTargetWithSite(pidl.Raw(), GetSiteForTargetItem(pidl), dropTarget);
 
 	if (FAILED(hr))
 	{

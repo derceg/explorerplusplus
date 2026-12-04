@@ -24,7 +24,7 @@ HTREEITEM ShellTreeView::GetDropTargetItem(const POINT &pt)
 	return TreeView_HitTest(m_hTreeView, &hitTestInfo);
 }
 
-unique_pidl_absolute ShellTreeView::GetPidlForTargetItem(HTREEITEM targetItem)
+PidlAbsolute ShellTreeView::GetPidlForTargetItem(HTREEITEM targetItem)
 {
 	if (!targetItem)
 	{
@@ -32,10 +32,10 @@ unique_pidl_absolute ShellTreeView::GetPidlForTargetItem(HTREEITEM targetItem)
 	}
 
 	auto *node = GetNodeFromTreeViewItem(targetItem);
-	return node->GetFullPidl();
+	return node->GetFullPidl().get();
 }
 
-IUnknown *ShellTreeView::GetSiteForTargetItem(PCIDLIST_ABSOLUTE targetItemPidl)
+IUnknown *ShellTreeView::GetSiteForTargetItem(const PidlAbsolute &targetItemPidl)
 {
 	UNREFERENCED_PARAMETER(targetItemPidl);
 

@@ -651,7 +651,7 @@ int TabBar::GetDropTargetItem(const POINT &pt)
 	return m_view->MaybeGetIndexOfTabAtPoint(ptClient).value_or(-1);
 }
 
-unique_pidl_absolute TabBar::GetPidlForTargetItem(int targetItem)
+PidlAbsolute TabBar::GetPidlForTargetItem(int targetItem)
 {
 	if (targetItem == -1)
 	{
@@ -659,10 +659,10 @@ unique_pidl_absolute TabBar::GetPidlForTargetItem(int targetItem)
 	}
 
 	const auto &tab = GetTabByIndex(targetItem);
-	return unique_pidl_absolute(ILCloneFull(tab.GetShellBrowser()->GetDirectory().Raw()));
+	return tab.GetShellBrowser()->GetDirectory();
 }
 
-IUnknown *TabBar::GetSiteForTargetItem(PCIDLIST_ABSOLUTE targetItemPidl)
+IUnknown *TabBar::GetSiteForTargetItem(const PidlAbsolute &targetItemPidl)
 {
 	UNREFERENCED_PARAMETER(targetItemPidl);
 
