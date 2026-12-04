@@ -5,7 +5,6 @@
 #include "stdafx.h"
 #include "TreeView.h"
 #include "MouseEvent.h"
-#include "TestHelper.h"
 #include "TreeViewAdapter.h"
 #include "../Helper/AutoReset.h"
 #include "../Helper/KeyboardState.h"
@@ -789,71 +788,4 @@ const TreeViewNode *TreeView::GetNodeForHandle(HTREEITEM handle) const
 	auto itr = m_handleToNodeMap.left.find(handle);
 	CHECK(itr != m_handleToNodeMap.left.end());
 	return itr->second;
-}
-
-ConstRawTreeViewNodes TreeView::GetAllNodesDepthFirstForTesting() const
-{
-	CHECK(IsInTest());
-
-	ConstRawTreeViewNodes nodes;
-	GetAllNodesDepthFirstForTesting(TreeView_GetRoot(GetHWND()), nodes);
-	return nodes;
-}
-
-void TreeView::GetAllNodesDepthFirstForTesting(HTREEITEM firstSiblingHandle,
-	ConstRawTreeViewNodes &nodes) const
-{
-	for (auto siblingHandle = firstSiblingHandle; siblingHandle != nullptr;
-		siblingHandle = TreeView_GetNextSibling(GetHWND(), siblingHandle))
-	{
-		nodes.push_back(GetNodeForHandle(siblingHandle));
-
-		if (auto childHandle = TreeView_GetChild(GetHWND(), siblingHandle))
-		{
-			GetAllNodesDepthFirstForTesting(childHandle, nodes);
-		}
-	}
-}
-
-std::wstring TreeView::GetNodeTextForTesting(const TreeViewNode *node) const
-{
-	CHECK(IsInTest());
-
-	wchar_t text[260];
-
-	TVITEM tvItem = {};
-	tvItem.mask = TVIF_HANDLE | TVIF_TEXT;
-	tvItem.hItem = GetHandleForNode(node);
-	tvItem.pszText = text;
-	tvItem.cchTextMax = std::size(text);
-	auto res = TreeView_GetItem(GetHWND(), &tvItem);
-	CHECK(res);
-
-	return text;
-}
-
-HWND TreeView::GetEditControlForTesting() const
-{
-	CHECK(IsInTest());
-	return GetEditControl();
-}
-
-bool TreeView::IsNodeGhostedForTesting(const TreeViewNode *node) const
-{
-	CHECK(IsInTest());
-
-	UINT state = TreeView_GetItemState(GetHWND(), GetHandleForNode(node), TVIS_CUT);
-	return WI_IsFlagSet(state, TVIS_CUT);
-}
-
-bool TreeView::IsExpanderShownForTesting(const TreeViewNode *node) const
-{
-	CHECK(IsInTest());
-
-	TVITEM tvItem = {};
-	tvItem.mask = TVIF_HANDLE | TVIF_CHILDREN;
-	tvItem.hItem = GetHandleForNode(node);
-	auto res = TreeView_GetItem(GetHWND(), &tvItem);
-	CHECK(res);
-	return tvItem.cChildren != 0;
 }

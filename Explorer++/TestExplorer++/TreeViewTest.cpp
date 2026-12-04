@@ -9,6 +9,7 @@
 #include "MouseEvent.h"
 #include "TreeViewAdapter.h"
 #include "TreeViewNodeFake.h"
+#include "TreeViewTestApi.h"
 #include "../Helper/Helper.h"
 #include "../Helper/WindowHelper.h"
 #include <boost/range/adaptor/transformed.hpp>
@@ -89,6 +90,7 @@ protected:
 	HWND m_treeViewWindow = nullptr;
 	TreeViewDelegateMock m_delegate;
 	std::unique_ptr<TreeView> m_treeView;
+	std::unique_ptr<TreeViewTestApi> m_testApi;
 };
 
 class TreeViewTest : public TreeViewTestBase
@@ -102,6 +104,8 @@ protected:
 			LabelEditHandler::CreateForTest);
 		m_treeView->SetAdapter(&m_adapter);
 		m_treeView->SetDelegate(&m_delegate);
+
+		m_testApi = std::make_unique<TreeViewTestApi>(m_treeView.get());
 	}
 
 	TreeViewAdapterMock m_adapter;
@@ -194,10 +198,10 @@ TEST_F(TreeViewTest, GhostedNode)
 
 	rawNode->SetIsGhosted(true);
 	m_adapter.AddNode(m_adapter.GetRoot(), std::move(node));
-	EXPECT_TRUE(m_treeView->IsNodeGhostedForTesting(rawNode));
+	EXPECT_TRUE(m_testApi->IsNodeGhosted(rawNode));
 
 	rawNode->SetIsGhosted(false);
-	EXPECT_FALSE(m_treeView->IsNodeGhostedForTesting(rawNode));
+	EXPECT_FALSE(m_testApi->IsNodeGhosted(rawNode));
 }
 
 TEST_F(TreeViewTest, HighlightedNode)
@@ -267,13 +271,13 @@ TEST_F(TreeViewTest, EditingText)
 	std::wstring editingText = L"Editing text";
 	rawNode->SetEditingText(editingText);
 	m_treeView->StartRenamingNode(rawNode);
-	EXPECT_EQ(GetWindowString(m_treeView->GetEditControlForTesting()), editingText);
+	EXPECT_EQ(GetWindowString(m_testApi->GetEditControl()), editingText);
 
 	m_treeView->CancelRenaming();
 
 	rawNode->ClearEditingText();
 	m_treeView->StartRenamingNode(rawNode);
-	EXPECT_EQ(GetWindowString(m_treeView->GetEditControlForTesting()), text);
+	EXPECT_EQ(GetWindowString(m_testApi->GetEditControl()), text);
 }
 
 class TreeViewKeyPressTest : public TreeViewTest
@@ -448,11 +452,13 @@ protected:
 			LabelEditHandler::CreateForTest);
 		m_treeView->SetAdapter(&m_adapter);
 		m_treeView->SetDelegate(&m_delegate);
+
+		m_testApi = std::make_unique<TreeViewTestApi>(m_treeView.get());
 	}
 
 	void VerifyItems()
 	{
-		auto viewNodes = m_treeView->GetAllNodesDepthFirstForTesting();
+		auto viewNodes = m_testApi->GetAllNodesDepthFirst();
 
 		ConstRawTreeViewNodes adapterNodes;
 
@@ -479,11 +485,11 @@ TEST_F(TreeViewLazyLoadingTest, ExpandNodeWithNoChildren)
 
 	// The node doesn't have any children, but it indicates it can lazy load children, so the
 	// expander should still be shown.
-	EXPECT_TRUE(m_treeView->IsExpanderShownForTesting(node));
+	EXPECT_TRUE(m_testApi->IsExpanderShown(node));
 
 	m_treeView->ExpandNode(node);
 	EXPECT_FALSE(m_treeView->IsNodeExpanded(node));
-	EXPECT_FALSE(m_treeView->IsExpanderShownForTesting(node));
+	EXPECT_FALSE(m_testApi->IsExpanderShown(node));
 }
 
 TEST_F(TreeViewLazyLoadingTest, ExpandNodeWithChildren)
@@ -504,7 +510,7 @@ TEST_F(TreeViewLazyLoadingTest, CollapseNodeAndRemoveChildren)
 
 	m_treeView->CollapseNode(node);
 	EXPECT_TRUE(node->GetChildren().empty());
-	EXPECT_TRUE(m_treeView->IsExpanderShownForTesting(node));
+	EXPECT_TRUE(m_testApi->IsExpanderShown(node));
 	VerifyItems();
 }
 
@@ -515,8 +521,8 @@ TEST_F(TreeViewLazyLoadingTest, MayLazyLoadChildrenUpdate)
 	m_adapter.AddNode(m_adapter.GetRoot(), std::move(node));
 
 	rawNode->SetChildrenMightExist(false);
-	EXPECT_FALSE(m_treeView->IsExpanderShownForTesting(rawNode));
+	EXPECT_FALSE(m_testApi->IsExpanderShown(rawNode));
 
 	rawNode->SetChildrenMightExist(true);
-	EXPECT_TRUE(m_treeView->IsExpanderShownForTesting(rawNode));
+	EXPECT_TRUE(m_testApi->IsExpanderShown(rawNode));
 }

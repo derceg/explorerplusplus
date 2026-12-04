@@ -16,6 +16,7 @@
 #include "ShellBrowser/ShellBrowser.h"
 #include "TabBar.h"
 #include "TreeView.h"
+#include "TreeViewTestApi.h"
 #include <boost/range/adaptor/transformed.hpp>
 #include <boost/range/combine.hpp>
 #include <boost/range/iterator_range.hpp>
@@ -59,7 +60,9 @@ protected:
 	void VerifyViewItems(const BookmarkTreePresenter *presenter)
 	{
 		const auto *view = presenter->GetView();
-		const auto treeViewItems = view->GetAllNodesDepthFirstForTesting();
+
+		TreeViewTestApi testApi(view);
+		const auto treeViewItems = testApi.GetAllNodesDepthFirst();
 		const auto bookmarkItems = GetBookmarkFoldersDepthFirst();
 		ASSERT_EQ(treeViewItems.size(), bookmarkItems.size());
 
@@ -69,7 +72,7 @@ protected:
 			boost::combine(treeViewItems, bookmarkItems))
 		{
 			EXPECT_EQ(adaptor->GetBookmarkForNode(treeViewItem), bookmarkItem);
-			EXPECT_EQ(view->GetNodeTextForTesting(treeViewItem), bookmarkItem->GetName());
+			EXPECT_EQ(testApi.GetDisplayedNodeText(treeViewItem), bookmarkItem->GetName());
 		}
 	}
 

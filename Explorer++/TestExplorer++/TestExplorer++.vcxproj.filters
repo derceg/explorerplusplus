@@ -677,6 +677,9 @@
     <ClCompile Include="BrowserWindowMock.cpp">
       <Filter>Browser</Filter>
     </ClCompile>
+    <ClCompile Include="TreeViewTestApi.cpp">
+      <Filter>UI\Views\TreeView</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Bookmarks">
@@ -1126,6 +1129,9 @@
     </ClInclude>
     <ClInclude Include="FileActionHandlerFake.h">
       <Filter>Helper\Miscellaneous</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeViewTestApi.h">
+      <Filter>UI\Views\TreeView</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -399,6 +399,7 @@
     <ClCompile Include="TreeViewAdapterTest.cpp" />
     <ClCompile Include="TreeViewNodeFake.cpp" />
     <ClCompile Include="TreeViewTest.cpp" />
+    <ClCompile Include="TreeViewTestApi.cpp" />
     <ClCompile Include="UIThreadExecutorTest.cpp" />
     <ClCompile Include="MenuHelperTest.cpp" />
     <ClCompile Include="PasteSymLinksServerClientTest.cpp" />
@@ -565,6 +566,7 @@
     <ClInclude Include="TabStorageTestHelper.h" />
     <ClInclude Include="TestToolbarButton.h" />
     <ClInclude Include="TreeViewNodeFake.h" />
+    <ClInclude Include="TreeViewTestApi.h" />
     <ClInclude Include="WindowStorageTestHelper.h" />
     <ClInclude Include="XmlStorageTestHelper.h" />
   </ItemGroup>

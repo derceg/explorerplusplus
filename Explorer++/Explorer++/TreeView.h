@@ -73,13 +73,9 @@ public:
 
 	RawTreeViewNodes GetExpandedNodes();
 
-	ConstRawTreeViewNodes GetAllNodesDepthFirstForTesting() const;
-	std::wstring GetNodeTextForTesting(const TreeViewNode *node) const;
-	HWND GetEditControlForTesting() const;
-	bool IsNodeGhostedForTesting(const TreeViewNode *node) const;
-	bool IsExpanderShownForTesting(const TreeViewNode *node) const;
-
 private:
+	friend class TreeViewTestApi;
+
 	struct PtrHash
 	{
 		using is_transparent = void;
@@ -117,9 +113,6 @@ private:
 
 	bool IsNodeExpandable(const TreeViewNode *node) const;
 	void UpdateNodeState(const TreeViewNode *node, UINT state, ItemStateOp stateOp);
-
-	void GetAllNodesDepthFirstForTesting(HTREEITEM firstSiblingHandle,
-		ConstRawTreeViewNodes &nodes) const;
 
 	HWND GetEditControl() const;
 
