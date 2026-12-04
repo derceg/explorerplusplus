@@ -7,15 +7,8 @@
 #include "Accelerator.h"
 #include <nlohmann/json.hpp>
 #include <sol/sol.hpp>
+#include <filesystem>
 #include <optional>
-
-namespace std
-{
-namespace filesystem
-{
-class path;
-}
-}
 
 namespace Plugins
 {

@@ -7,7 +7,6 @@
 #include "AcceleratorMappings.h"
 #include "Plugins/AcceleratorParser.h"
 #include "../Helper/StringHelper.h"
-#include <filesystem>
 #include <fstream>
 
 void Plugins::from_json(const nlohmann::json &json, Manifest &manifest)
