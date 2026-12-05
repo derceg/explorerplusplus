@@ -6,44 +6,15 @@
 
 #include "UniqueThreadId.h"
 
-template <class T>
 class WeakState
 {
 public:
-	WeakState(T *ptr = nullptr) :
-		m_ptr(ptr),
-		m_originalThreadId(UniqueThreadId::GetForCurrentThread())
-	{
-	}
+	WeakState();
 
-	void Invalidate()
-	{
-		DCHECK(m_ptr);
-		CHECK(UniqueThreadId::GetForCurrentThread() == m_originalThreadId);
-
-		m_ptr = nullptr;
-	}
-
-	bool IsValid() const
-	{
-		CHECK(UniqueThreadId::GetForCurrentThread() == m_originalThreadId);
-		return m_ptr != nullptr;
-	}
-
-	T *Get() const
-	{
-		CHECK(UniqueThreadId::GetForCurrentThread() == m_originalThreadId);
-		return m_ptr;
-	}
-
-	T *CheckedGet() const
-	{
-		T *ptr = Get();
-		CHECK(ptr);
-		return ptr;
-	}
+	void Invalidate();
+	bool IsValid() const;
 
 private:
-	T *m_ptr = nullptr;
+	bool m_isValid = true;
 	const UniqueThreadId m_originalThreadId;
 };

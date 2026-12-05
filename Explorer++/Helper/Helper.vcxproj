@@ -817,6 +817,7 @@
     <ClCompile Include="Helper.cpp" />
     <ClCompile Include="DataObjectImpl.cpp" />
     <ClCompile Include="DropSourceImpl.cpp" />
+    <ClCompile Include="WeakState.cpp" />
     <ClCompile Include="WindowDropTarget.cpp" />
     <ClCompile Include="EnumFormatEtcImpl.cpp" />
     <ClCompile Include="ImageHelper.cpp" />

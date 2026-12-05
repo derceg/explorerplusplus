@@ -7,52 +7,56 @@
 #include "WeakState.h"
 #include <memory>
 
-template <class T>
-class WeakPtrFactory;
-
 // This class is designed to be used from a single thread only, since it has no way of guaranteeing
 // that the wrapped object will stay alive. In the intended use case, where an object is created and
 // deleted on a single thread, checking whether the object is live on that thread is safe.
-template <class Data, class View = Data>
-	requires(std::same_as<View, Data> || std::same_as<std::remove_const_t<View>, Data>)
+template <class T>
 class WeakPtr
 {
 public:
-	WeakPtr() : m_state(std::make_shared<WeakState<Data>>())
+	WeakPtr() = default;
+
+	T *Get() const
 	{
+		return m_state && m_state->IsValid() ? m_ptr : nullptr;
 	}
 
-	View *Get() const
+	T *operator->() const
 	{
-		return m_state->Get();
+		return CheckedGet();
 	}
 
-	View *operator->() const
+	T &operator*() const
 	{
-		return m_state->CheckedGet();
-	}
-
-	View &operator*() const
-	{
-		return *m_state->CheckedGet();
+		return *CheckedGet();
 	}
 
 	explicit operator bool() const
 	{
-		return m_state->IsValid();
+		return Get() != nullptr;
 	}
 
 	void Reset()
 	{
-		m_state = std::make_shared<WeakState<Data>>();
+		m_ptr = nullptr;
+		m_state.reset();
 	}
 
 private:
-	friend class WeakPtrFactory<Data>;
+	template <class>
+	friend class WeakPtrFactory;
 
-	WeakPtr(std::shared_ptr<const WeakState<Data>> state) : m_state(state)
+	WeakPtr(T *ptr, std::shared_ptr<const WeakState> state) : m_ptr(ptr), m_state(std::move(state))
 	{
 	}
 
-	std::shared_ptr<const WeakState<Data>> m_state;
+	T *CheckedGet() const
+	{
+		auto *ptr = Get();
+		CHECK(ptr);
+		return ptr;
+	}
+
+	T *m_ptr = nullptr;
+	std::shared_ptr<const WeakState> m_state;
 };

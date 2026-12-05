@@ -208,6 +208,9 @@
     <ClCompile Include="OleWindow.cpp">
       <Filter>COM</Filter>
     </ClCompile>
+    <ClCompile Include="WeakState.cpp">
+      <Filter>Memory</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="MessageForwarder.h">

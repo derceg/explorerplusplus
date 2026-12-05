@@ -29,7 +29,7 @@ class BookmarkIconModel : public IconModel
 {
 public:
 	BookmarkIconModel(BookmarkIconManager *bookmarkIconManager,
-		WeakPtr<BookmarkItem, const BookmarkItem> bookmarkItem);
+		WeakPtr<const BookmarkItem> bookmarkItem);
 
 	// IconModel
 	wil::com_ptr_nothrow<IWICBitmapSource> GetBitmap(UINT dpi,
@@ -39,7 +39,7 @@ private:
 	wil::com_ptr_nothrow<IWICBitmapSource> MaybeGetBitmapForIconIndex(int iconIndex) const;
 
 	BookmarkIconManager *const m_bookmarkIconManager;
-	const WeakPtr<BookmarkItem, const BookmarkItem> m_bookmarkItem;
+	const WeakPtr<const BookmarkItem> m_bookmarkItem;
 	ScopedStopSource m_scopedStopSource;
 
 	WeakPtrFactory<BookmarkIconModel> m_weakPtrFactory{ this };
@@ -236,7 +236,7 @@ namespace
 {
 
 BookmarkIconModel::BookmarkIconModel(BookmarkIconManager *bookmarkIconManager,
-	WeakPtr<BookmarkItem, const BookmarkItem> bookmarkItem) :
+	WeakPtr<const BookmarkItem> bookmarkItem) :
 	m_bookmarkIconManager(bookmarkIconManager),
 	m_bookmarkItem(bookmarkItem)
 {
