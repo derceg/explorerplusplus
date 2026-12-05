@@ -131,12 +131,19 @@ void TreeView::AddNode(TreeViewNode *node)
 
 void TreeView::RefreshNode(TreeViewNode *node)
 {
+	int finalOverlayIndex = 0;
+
+	if (auto overlayIndex = node->GetOverlayIconIndex())
+	{
+		finalOverlayIndex = *overlayIndex;
+	}
+
 	TVITEMEX tvItem = {};
 	tvItem.hItem = GetHandleForNode(node);
 	tvItem.mask = TVIF_TEXT | TVIF_STATE | TVIF_IMAGE | TVIF_SELECTEDIMAGE;
 	tvItem.pszText = LPSTR_TEXTCALLBACK;
-	tvItem.stateMask = TVIS_CUT;
-	tvItem.state = node->IsGhosted() ? TVIS_CUT : 0;
+	tvItem.stateMask = TVIS_OVERLAYMASK | TVIS_CUT;
+	tvItem.state = INDEXTOOVERLAYMASK(finalOverlayIndex) | (node->IsGhosted() ? TVIS_CUT : 0);
 	tvItem.iImage = I_IMAGECALLBACK;
 	tvItem.iSelectedImage = I_IMAGECALLBACK;
 

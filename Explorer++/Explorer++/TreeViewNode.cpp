@@ -15,6 +15,11 @@ int TreeViewNode::GetId() const
 	return m_id;
 }
 
+std::optional<int> TreeViewNode::GetOverlayIconIndex() const
+{
+	return std::nullopt;
+}
+
 bool TreeViewNode::GetMayLazyLoadChildren() const
 {
 	// By default, it's assumed that nodes are loaded eagerly.

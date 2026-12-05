@@ -35,6 +35,7 @@ public:
 	virtual std::optional<std::wstring> MaybeGetEditingText() const = 0;
 
 	virtual std::optional<int> GetIconIndex() const = 0;
+	virtual std::optional<int> GetOverlayIconIndex() const;
 	virtual bool CanRename() const = 0;
 	virtual bool CanRemove() const = 0;
 	virtual bool IsGhosted() const = 0;
