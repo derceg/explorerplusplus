@@ -2343,9 +2343,6 @@
     <Filter Include="Shell">
       <UniqueIdentifier>{21f63c44-0578-42d5-9b67-5f49a3f011ce}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ShellTreeView\Shell Integration">
-      <UniqueIdentifier>{3b5e176e-dea2-43eb-8811-ac61069f2420}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Clang-CL">
       <UniqueIdentifier>{5c36b2ac-3b92-4d8d-979e-bf2b43bfdf8b}</UniqueIdentifier>
     </Filter>
