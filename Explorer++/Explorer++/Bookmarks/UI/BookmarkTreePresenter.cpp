@@ -163,8 +163,11 @@ void BookmarkTreePresenter::OnPaste(TreeViewNode *targetNode)
 		bookmark, bookmark->GetChildren().size());
 }
 
-void BookmarkTreePresenter::OnSelectionChanged(TreeViewNode *selectedNode)
+void BookmarkTreePresenter::OnSelectionChanged(TreeViewNode *selectedNode,
+	SelectionChangeSource changeSource)
 {
+	UNREFERENCED_PARAMETER(changeSource);
+
 	selectionChangedSignal.m_signal(m_adapter->GetBookmarkForNode(selectedNode));
 }
 

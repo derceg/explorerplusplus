@@ -89,7 +89,8 @@ private:
 	void OnNodeCopied(TreeViewNode *targetNode) override;
 	void OnNodeCut(TreeViewNode *targetNode) override;
 	void OnPaste(TreeViewNode *targetNode) override;
-	void OnSelectionChanged(TreeViewNode *selectedNode) override;
+	void OnSelectionChanged(TreeViewNode *selectedNode,
+		SelectionChangeSource changeSource) override;
 	void OnShowContextMenu(TreeViewNode *targetNode, const POINT &ptScreen) override;
 	void OnBeginDrag(TreeViewNode *targetNode) override;
 	void OnBeginRightButtonDrag(TreeViewNode *targetNode) override;

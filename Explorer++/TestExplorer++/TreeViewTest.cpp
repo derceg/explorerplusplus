@@ -56,7 +56,8 @@ public:
 	MOCK_METHOD(void, OnNodeCopied, (TreeViewNode * targetNode), (override));
 	MOCK_METHOD(void, OnNodeCut, (TreeViewNode * targetNode), (override));
 	MOCK_METHOD(void, OnPaste, (TreeViewNode * targetNode), (override));
-	MOCK_METHOD(void, OnSelectionChanged, (TreeViewNode * selectedNode), (override));
+	MOCK_METHOD(void, OnSelectionChanged,
+		(TreeViewNode * selectedNode, SelectionChangeSource changeSource), (override));
 	MOCK_METHOD(void, OnShowContextMenu, (TreeViewNode * targetNode, const POINT &ptScreen),
 		(override));
 	MOCK_METHOD(void, OnBeginDrag, (TreeViewNode * targetNode), (override));
@@ -144,7 +145,7 @@ TEST_F(TreeViewTest, MoveSelectedNode)
 
 	// The node being moved is selected, so it should still be selected after the move and no
 	// selection change notification should be generated.
-	EXPECT_CALL(m_delegate, OnSelectionChanged(_)).Times(0);
+	EXPECT_CALL(m_delegate, OnSelectionChanged(_, _)).Times(0);
 	m_adapter.MoveNode(node2, node1);
 	EXPECT_EQ(m_treeView->GetSelectedNode(), node2);
 }
@@ -157,7 +158,7 @@ TEST_F(TreeViewTest, MoveNonSelectedNode)
 
 	// The node being moved isn't selected, so the selection shouldn't change and no selection
 	// change notification should be generated.
-	EXPECT_CALL(m_delegate, OnSelectionChanged(_)).Times(0);
+	EXPECT_CALL(m_delegate, OnSelectionChanged(_, _)).Times(0);
 	m_adapter.MoveNode(node2, node1);
 	EXPECT_EQ(m_treeView->GetSelectedNode(), node1);
 }

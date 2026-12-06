@@ -552,7 +552,25 @@ void TreeView::OnSelectionChanged(const NMTREEVIEW *notifyInfo)
 		return;
 	}
 
-	m_delegate->OnSelectionChanged(GetNodeForHandle(notifyInfo->itemNew.hItem));
+	TreeViewDelegate::SelectionChangeSource changeSource;
+
+	switch (notifyInfo->action)
+	{
+	case TVC_BYKEYBOARD:
+		changeSource = TreeViewDelegate::SelectionChangeSource::Keyboard;
+		break;
+
+	case TVC_BYMOUSE:
+		changeSource = TreeViewDelegate::SelectionChangeSource::Mouse;
+		break;
+
+	case TVC_UNKNOWN:
+	default:
+		changeSource = TreeViewDelegate::SelectionChangeSource::Unknown;
+		break;
+	}
+
+	m_delegate->OnSelectionChanged(GetNodeForHandle(notifyInfo->itemNew.hItem), changeSource);
 }
 
 void TreeView::OnBeginDrag(const NMTREEVIEW *notifyInfo)

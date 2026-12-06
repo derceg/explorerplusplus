@@ -16,6 +16,13 @@ class TreeViewDelegate
 public:
 	virtual ~TreeViewDelegate() = default;
 
+	enum class SelectionChangeSource
+	{
+		Keyboard,
+		Mouse,
+		Unknown
+	};
+
 	virtual void OnFocusChanged(bool hasFocus)
 	{
 		UNREFERENCED_PARAMETER(hasFocus);
@@ -56,9 +63,10 @@ public:
 		UNREFERENCED_PARAMETER(targetNode);
 	}
 
-	virtual void OnSelectionChanged(TreeViewNode *selectedNode)
+	virtual void OnSelectionChanged(TreeViewNode *selectedNode, SelectionChangeSource changeSource)
 	{
 		UNREFERENCED_PARAMETER(selectedNode);
+		UNREFERENCED_PARAMETER(changeSource);
 	}
 
 	virtual void OnShowContextMenu(TreeViewNode *targetNode, const POINT &ptScreen)
