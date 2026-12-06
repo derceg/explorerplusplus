@@ -33,7 +33,7 @@ public:
 	MOCK_METHOD(void, OnNodeExpanding, (TreeViewNode * node), (override));
 	MOCK_METHOD(void, OnNodeCollapsing, (TreeViewNode * node), (override));
 
-protected:
+private:
 	std::weak_ordering CompareNodes(const TreeViewNode *first,
 		const TreeViewNode *second) const override
 	{
@@ -420,7 +420,7 @@ public:
 		m_shouldAddChildrenOnExpand = shouldAddChildrenOnExpand;
 	}
 
-protected:
+private:
 	std::weak_ordering CompareNodes(const TreeViewNode *first,
 		const TreeViewNode *second) const override
 	{
@@ -430,7 +430,6 @@ protected:
 		return std::weak_ordering::equivalent;
 	}
 
-private:
 	TreeViewNodeLazyFake *GetFakeFromNode(TreeViewNode *node)
 	{
 		return static_cast<TreeViewNodeLazyFake *>(node);

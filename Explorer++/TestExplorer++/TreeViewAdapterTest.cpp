@@ -25,7 +25,7 @@ public:
 
 	using TreeViewAdapter::RemoveNode;
 
-protected:
+private:
 	std::weak_ordering CompareNodes(const TreeViewNode *first,
 		const TreeViewNode *second) const override
 	{
@@ -35,7 +35,6 @@ protected:
 		return firstFake->GetText() <=> secondFake->GetText();
 	}
 
-private:
 	const TreeViewNodeFake *GetFakeFromNode(const TreeViewNode *node) const
 	{
 		return static_cast<const TreeViewNodeFake *>(node);

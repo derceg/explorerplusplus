@@ -42,6 +42,8 @@ public:
 	concurrencpp::generator<ShellEntry *> GetChildren();
 	concurrencpp::generator<const ShellEntry *> GetChildren() const;
 	ShellEntry *MaybeGetChild(const PidlAbsolute &pidl);
+	concurrencpp::generator<ShellEntry *> GetEntriesDepthFirst();
+	bool HasAttributes(SFGAOF attributes) const;
 
 	// Signals
 	SignalWrapper<ShellEntry, void(ShellEntry *childEntry)> childAddedSignal;
@@ -78,7 +80,6 @@ private:
 
 	void UpdateDirectoryWatcher();
 	bool ShouldIncludeItem(const PidlAbsolute &pidl) const;
-	bool HasAttributes(SFGAOF attributes) const;
 
 	PidlAbsolute m_pidl;
 	ShellEntry *const m_parent = nullptr;

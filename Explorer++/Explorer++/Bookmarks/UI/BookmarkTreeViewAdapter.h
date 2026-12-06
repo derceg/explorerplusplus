@@ -25,10 +25,6 @@ public:
 	BookmarkTreeViewNode *GetNodeForBookmark(const BookmarkItem *bookmarkFolder);
 	const BookmarkTreeViewNode *GetNodeForBookmark(const BookmarkItem *bookmarkFolder) const;
 
-protected:
-	std::weak_ordering CompareNodes(const TreeViewNode *first,
-		const TreeViewNode *second) const override;
-
 private:
 	void AddFolderRecursive(BookmarkItem *bookmarkFolder);
 	void AddFolder(BookmarkItem *bookmarkFolder);
@@ -37,6 +33,10 @@ private:
 	void OnBookmarkItemMoved(BookmarkItem *bookmarkItem, const BookmarkItem *oldParent,
 		size_t oldIndex, const BookmarkItem *newParent, size_t newIndex);
 	void OnBookmarkItemPreRemoval(BookmarkItem &bookmarkItem);
+
+	// TreeViewAdapter
+	std::weak_ordering CompareNodes(const TreeViewNode *first,
+		const TreeViewNode *second) const override;
 
 	TreeViewNode *GetParentNode(const BookmarkItem *bookmarkItem);
 

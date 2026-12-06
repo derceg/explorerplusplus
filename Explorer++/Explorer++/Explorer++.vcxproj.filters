@@ -973,6 +973,12 @@
     <ClCompile Include="ShellTreeViewV2.cpp">
       <Filter>ShellTreeViewV2</Filter>
     </ClCompile>
+    <ClCompile Include="ShellTreeViewAdapter.cpp">
+      <Filter>ShellTreeViewV2</Filter>
+    </ClCompile>
+    <ClCompile Include="ShellTreeViewNode.cpp">
+      <Filter>ShellTreeViewV2</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bookmarks\BookmarkHelper.h">
@@ -2140,6 +2146,12 @@
       <Filter>DisplayWindow\UI</Filter>
     </ClInclude>
     <ClInclude Include="ShellTreeViewV2.h">
+      <Filter>ShellTreeViewV2</Filter>
+    </ClInclude>
+    <ClInclude Include="ShellTreeViewAdapter.h">
+      <Filter>ShellTreeViewV2</Filter>
+    </ClInclude>
+    <ClInclude Include="ShellTreeViewNode.h">
       <Filter>ShellTreeViewV2</Filter>
     </ClInclude>
   </ItemGroup>

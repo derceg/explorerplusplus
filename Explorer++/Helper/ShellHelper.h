@@ -62,6 +62,8 @@ struct ShellIconInfo
 {
 	int iconIndex;
 	int overlayIndex;
+
+	bool operator==(const ShellIconInfo &) const = default;
 };
 
 HRESULT GetDisplayName(const std::wstring &parsingPath, DWORD flags, std::wstring &output);

@@ -146,6 +146,20 @@ ShellEntry *ShellEntry::MaybeGetChild(const PidlAbsolute &pidl)
 	return itr->second.get();
 }
 
+concurrencpp::generator<ShellEntry *> ShellEntry::GetEntriesDepthFirst()
+{
+	co_yield this;
+
+	for (const auto &child : m_pidlToChildMap | std::views::values)
+	{
+		// TODO: This can use std::ranges::elements_of() once C++23 support is available.
+		for (auto *entry : child->GetEntriesDepthFirst())
+		{
+			co_yield entry;
+		}
+	}
+}
+
 void ShellEntry::ProcessDirectoryChangeNotification(DirectoryWatcher::Event event,
 	const PidlAbsolute &simplePidl1, const PidlAbsolute &simplePidl2)
 {

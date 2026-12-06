@@ -46,9 +46,6 @@ protected:
 	void MoveNode(TreeViewNode *node, TreeViewNode *newParent);
 	void RemoveNode(TreeViewNode *node);
 
-	virtual std::weak_ordering CompareNodes(const TreeViewNode *first,
-		const TreeViewNode *second) const = 0;
-
 private:
 	class RootTreeViewNode : public TreeViewNode
 	{
@@ -66,6 +63,8 @@ private:
 
 	size_t GetNodeSortedIndex(const TreeViewNode *node, const TreeViewNode *parentNode) const;
 	bool CompareNodesWrapper(const TreeViewNode *first, const TreeViewNode *second) const;
+	virtual std::weak_ordering CompareNodes(const TreeViewNode *first,
+		const TreeViewNode *second) const = 0;
 	void MaybeRepositionNode(TreeViewNode *node);
 
 	bool IsInTree(const TreeViewNode *node) const;
