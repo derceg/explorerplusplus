@@ -265,7 +265,8 @@ Tab &TabBar::CreateNewTab(const std::wstring &directory, const TabSettings &tabS
 Tab &TabBar::CreateNewTab(const PreservedTab &preservedTab)
 {
 	const auto &preservedShellBrowser = preservedTab.preservedShellBrowser;
-	auto shellBrowser = m_shellBrowserFactory->CreateFromPreserved(preservedShellBrowser);
+	auto shellBrowser =
+		m_shellBrowserFactory->CreateFromPreserved(m_browser, preservedShellBrowser);
 	Tab::InitialData initialTabData{ .useCustomName = preservedTab.useCustomName,
 		.customName = preservedTab.customName,
 		.lockState = preservedTab.lockState };
@@ -309,8 +310,8 @@ Tab &TabBar::CreateNewTab(NavigateParams &navigateParams, const TabSettings &tab
 		folderSettingsFinal = m_config->defaultFolderSettings;
 	}
 
-	auto shellBrowser =
-		m_shellBrowserFactory->Create(navigateParams.pidl, folderSettingsFinal, initialColumns);
+	auto shellBrowser = m_shellBrowserFactory->Create(m_browser, navigateParams.pidl,
+		folderSettingsFinal, initialColumns);
 
 	Tab::InitialData initialTabData;
 

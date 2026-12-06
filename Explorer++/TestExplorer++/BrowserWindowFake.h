@@ -6,7 +6,6 @@
 
 #include "BrowserWindow.h"
 #include "BrowserWindowFakeView.h"
-#include "ShellBrowserFactoryFake.h"
 #include "TabBar.h"
 #include "TabBarView.h"
 #include "../Helper/Pidl.h"
@@ -15,6 +14,7 @@
 class AppServices;
 class BrowserList;
 struct Config;
+class ShellBrowserFactory;
 struct WindowStorageData;
 
 class BrowserWindowFake : public BrowserWindow
@@ -22,7 +22,8 @@ class BrowserWindowFake : public BrowserWindow
 public:
 	using ClosedCallback = std::function<void(BrowserWindowFake *browser)>;
 
-	BrowserWindowFake(const WindowStorageData &storageData, AppServices *appServices,
+	BrowserWindowFake(const WindowStorageData &storageData,
+		ShellBrowserFactory *shellBrowserFactory, AppServices *appServices,
 		ClosedCallback closedCallback);
 
 	// BrowserWindow
@@ -66,8 +67,6 @@ private:
 	BrowserWindowFakeView m_view;
 	const Config *const m_config;
 	BrowserList *const m_browserList;
-
-	ShellBrowserFactoryFake m_shellBrowserFactory;
 
 	TabBarView m_tabBarView;
 	TabBar m_tabBar;

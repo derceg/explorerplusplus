@@ -34,6 +34,7 @@
 #include "Runtime.h"
 #include "ShellBrowser/NavigationEvents.h"
 #include "ShellBrowser/ShellBrowserEvents.h"
+#include "ShellBrowserFactoryFake.h"
 #include "ShellIconLoaderFake.h"
 #include "SimulatedFileSystem.h"
 #include "SimulatedFileSystemWatcherFactory.h"
@@ -95,6 +96,7 @@ protected:
 	FrequentLocationsModel m_frequentLocationsModel;
 	FrequentLocationsTracker m_frequentLocationsTracker;
 	BrowserList m_browserList;
+	ShellBrowserFactoryFake m_shellBrowserFactory;
 	BrowserWindowFactoryFake m_browserWindowFactory;
 	TabRestorer m_tabRestorer;
 

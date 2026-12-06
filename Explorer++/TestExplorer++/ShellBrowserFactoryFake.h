@@ -6,20 +6,19 @@
 
 #include "ShellBrowser/ShellBrowserFactory.h"
 
-class BrowserWindow;
 class NavigationEvents;
 
 class ShellBrowserFactoryFake : public ShellBrowserFactory
 {
 public:
-	ShellBrowserFactoryFake(BrowserWindow *browser, NavigationEvents *navigationEvents);
+	ShellBrowserFactoryFake(NavigationEvents *navigationEvents);
 
-	std::unique_ptr<ShellBrowser> Create(const PidlAbsolute &initialPidl,
+	// ShellBrowserFactory
+	std::unique_ptr<ShellBrowser> Create(BrowserWindow *browser, const PidlAbsolute &initialPidl,
 		const FolderSettings &folderSettings, const FolderColumns *initialColumns) override;
-	std::unique_ptr<ShellBrowser> CreateFromPreserved(
+	std::unique_ptr<ShellBrowser> CreateFromPreserved(BrowserWindow *browser,
 		const PreservedShellBrowser &preservedShellBrowser) override;
 
 private:
-	BrowserWindow *const m_browser;
 	NavigationEvents *const m_navigationEvents;
 };

@@ -38,8 +38,9 @@
 #include "../Helper/WindowSubclass.h"
 #include <fmt/xchar.h>
 
-Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData, AppServices *appServices,
-	HINSTANCE resourceInstance, ClosedCallback closedCallback) :
+Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData,
+	ShellBrowserFactory *shellBrowserFactory, AppServices *appServices,
+	ClosedCallback closedCallback) :
 	m_appServices(appServices),
 	m_closedCallback(std::move(closedCallback)),
 	m_config(appServices->GetConfig()),
@@ -51,7 +52,6 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData, AppServ
 	m_resourceLoader(appServices->GetResourceLoader()),
 	m_view(this, storageData.bounds, appServices),
 	m_commandController(this, appServices),
-	m_shellBrowserFactory(this, appServices, resourceInstance),
 	m_applicationExecutor(this),
 	m_taskbarTabManager(this, m_appServices,
 		[]() { return wil::CoCreateInstanceNoThrow<ITaskbarList4>(CLSID_TaskbarList); })
@@ -67,7 +67,7 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData, AppServ
 	m_mainWindowSubclass = std::make_unique<WindowSubclass>(m_view.GetHWND(),
 		std::bind_front(&Explorerplusplus::WindowProcedure, this));
 
-	Initialize(storageData);
+	Initialize(storageData, shellBrowserFactory);
 
 	auto showState = (storageData.showState == WindowShowState::Minimized) ? WindowShowState::Normal
 																		   : storageData.showState;
@@ -90,7 +90,8 @@ void Explorerplusplus::SetUpLayoutConfigListeners()
 		std::bind(&Explorerplusplus::UpdateLayout, this)));
 }
 
-void Explorerplusplus::Initialize(const WindowStorageData &storageData)
+void Explorerplusplus::Initialize(const WindowStorageData &storageData,
+	ShellBrowserFactory *shellBrowserFactory)
 {
 	InitializeMainMenu();
 
@@ -100,7 +101,7 @@ void Explorerplusplus::Initialize(const WindowStorageData &storageData)
 	CreateMainRebarAndChildren(storageData);
 	CreateDisplayWindow();
 	InitializeTabObservers();
-	InitializeTabs();
+	InitializeTabs(shellBrowserFactory);
 	CreateFolderControls();
 
 	/* All child windows MUST be resized before

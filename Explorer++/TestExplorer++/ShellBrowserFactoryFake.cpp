@@ -6,24 +6,23 @@
 #include "ShellBrowserFactoryFake.h"
 #include "ShellBrowserFake.h"
 
-ShellBrowserFactoryFake::ShellBrowserFactoryFake(BrowserWindow *browser,
-	NavigationEvents *navigationEvents) :
-	m_browser(browser),
+ShellBrowserFactoryFake::ShellBrowserFactoryFake(NavigationEvents *navigationEvents) :
 	m_navigationEvents(navigationEvents)
 {
 }
 
-std::unique_ptr<ShellBrowser> ShellBrowserFactoryFake::Create(const PidlAbsolute &initialPidl,
-	const FolderSettings &folderSettings, const FolderColumns *initialColumns)
+std::unique_ptr<ShellBrowser> ShellBrowserFactoryFake::Create(BrowserWindow *browser,
+	const PidlAbsolute &initialPidl, const FolderSettings &folderSettings,
+	const FolderColumns *initialColumns)
 {
 	UNREFERENCED_PARAMETER(initialPidl);
 
-	return std::make_unique<ShellBrowserFake>(m_browser, m_navigationEvents, folderSettings,
+	return std::make_unique<ShellBrowserFake>(browser, m_navigationEvents, folderSettings,
 		initialColumns ? *initialColumns : FolderColumns{});
 }
 
-std::unique_ptr<ShellBrowser> ShellBrowserFactoryFake::CreateFromPreserved(
+std::unique_ptr<ShellBrowser> ShellBrowserFactoryFake::CreateFromPreserved(BrowserWindow *browser,
 	const PreservedShellBrowser &preservedShellBrowser)
 {
-	return std::make_unique<ShellBrowserFake>(m_browser, m_navigationEvents, preservedShellBrowser);
+	return std::make_unique<ShellBrowserFake>(browser, m_navigationEvents, preservedShellBrowser);
 }

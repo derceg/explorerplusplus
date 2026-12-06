@@ -26,6 +26,7 @@
 #include "RegistryAppStorageFactory.h"
 #include "ResourceHelper.h"
 #include "SessionRestorer.h"
+#include "ShellBrowser/ShellBrowserFactoryImpl.h"
 #include "ShellWatcher.h"
 #include "TabStorage.h"
 #include "UIThreadExecutor.h"
@@ -284,8 +285,10 @@ void App::SetUpLanguageResourceInstance()
 
 	m_resourceLoader = std::make_unique<Win32ResourceLoader>(resourceInstance, m_config.iconSet,
 		&m_darkModeManager, &m_windowThemeManager);
+	m_shellBrowserFactory =
+		std::make_unique<ShellBrowserFactoryImpl>(&m_appServices, resourceInstance);
 	m_browserWindowFactory =
-		std::make_unique<BrowserWindowFactoryImpl>(&m_appServices, resourceInstance);
+		std::make_unique<BrowserWindowFactoryImpl>(m_shellBrowserFactory.get(), &m_appServices);
 }
 
 void App::SetUpAppServices()

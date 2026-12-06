@@ -10,11 +10,12 @@
 
 class AppServices;
 class Explorerplusplus;
+class ShellBrowserFactory;
 
 class BrowserWindowFactoryImpl : public BrowserWindowFactory
 {
 public:
-	BrowserWindowFactoryImpl(AppServices *appServices, HINSTANCE resourceInstance);
+	BrowserWindowFactoryImpl(ShellBrowserFactory *shellBrowserFactory, AppServices *appServices);
 	~BrowserWindowFactoryImpl();
 
 	BrowserWindow *CreateBrowserWindow(const WindowStorageData &storageData) override;
@@ -22,7 +23,7 @@ public:
 private:
 	void OnBrowserClosed(Explorerplusplus *browser);
 
+	ShellBrowserFactory *const m_shellBrowserFactory;
 	AppServices *const m_appServices;
-	const HINSTANCE m_resourceInstance;
 	std::vector<std::unique_ptr<Explorerplusplus>> m_browsers;
 };

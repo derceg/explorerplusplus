@@ -52,6 +52,7 @@
 class BookmarkTree;
 class ColorRuleModel;
 class ResourceLoader;
+class ShellBrowserFactoryImpl;
 struct WindowStorageData;
 
 class App : private AppController, private boost::noncopyable
@@ -115,6 +116,7 @@ private:
 	IconFetcherImpl m_iconFetcher;
 	ShellIconLoaderImpl m_shellIconLoader;
 	BrowserList m_browserList;
+	std::unique_ptr<ShellBrowserFactoryImpl> m_shellBrowserFactory;
 	std::unique_ptr<BrowserWindowFactoryImpl> m_browserWindowFactory;
 	ModelessDialogList m_modelessDialogList;
 	std::unique_ptr<BookmarkTree> m_bookmarkTree;

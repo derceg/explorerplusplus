@@ -14,10 +14,10 @@
 #include "TabEvents.h"
 #include "TabStorage.h"
 
-void Explorerplusplus::InitializeTabs()
+void Explorerplusplus::InitializeTabs(ShellBrowserFactory *shellBrowserFactory)
 {
 	m_browserPane = std::make_unique<BrowserPane>(m_view.GetBrowserPaneView(), this,
-		&m_shellBrowserFactory, m_appServices);
+		shellBrowserFactory, m_appServices);
 
 	m_connections.push_back(m_browserPane->GetTabBar()->GetView()->sizeUpdatedSignal.AddObserver(
 		[this] { UpdateLayout(); }));

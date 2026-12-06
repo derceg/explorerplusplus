@@ -12,7 +12,6 @@
 #include "DisplayWindowView.h"
 #include "LayoutDefaults.h"
 #include "Literals.h"
-#include "ShellBrowser/ShellBrowserFactoryImpl.h"
 #include "Tab.h"
 #include "TaskbarTabManager.h"
 #include "WindowStorage.h"
@@ -45,6 +44,7 @@ struct RebarBandStorageData;
 class ResourceLoader;
 class Runtime;
 class ShellBrowserEvents;
+class ShellBrowserFactory;
 class ShellBrowserImpl;
 class ShellTreeView;
 class StatusBar;
@@ -64,8 +64,8 @@ class Explorerplusplus : public BrowserWindow
 public:
 	using ClosedCallback = std::function<void(Explorerplusplus *browser)>;
 
-	Explorerplusplus(const WindowStorageData &storageData, AppServices *appServices,
-		HINSTANCE resourceInstance, ClosedCallback closedCallback);
+	Explorerplusplus(const WindowStorageData &storageData, ShellBrowserFactory *shellBrowserFactory,
+		AppServices *appServices, ClosedCallback closedCallback);
 	~Explorerplusplus();
 
 	// BrowserWindow
@@ -127,7 +127,7 @@ private:
 	LRESULT CommandHandler(HWND hwnd, HWND control, UINT id, UINT notificationCode);
 	LRESULT HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT notificationCode);
 	LRESULT HandleControlNotification(HWND hwnd, UINT notificationCode);
-	void Initialize(const WindowStorageData &storageData);
+	void Initialize(const WindowStorageData &storageData, ShellBrowserFactory *shellBrowserFactory);
 	void InitializeMainMenu();
 	void CreateDisplayWindow();
 	void OnDisplayWindowResizeRequested(DisplayWindowView::ResizeDimension dimension,
@@ -148,7 +148,7 @@ private:
 	void OnSelectColumns();
 
 	/* Tabs. */
-	void InitializeTabs();
+	void InitializeTabs(ShellBrowserFactory *shellBrowserFactory);
 	void MaybeUpdateTabBarVisibility();
 	void OnTabCreated(const Tab &tab);
 	void OnTabSelected(const Tab &tab, const Tab *optPreviousTab);
@@ -190,7 +190,6 @@ private:
 	const ResourceLoader *const m_resourceLoader;
 	BrowserViewImpl m_view;
 	BrowserCommandController m_commandController;
-	ShellBrowserFactoryImpl m_shellBrowserFactory;
 	Applications::ApplicationExecutorImpl m_applicationExecutor;
 	bool m_bShowTabBar;
 	int m_numTopLevelMenusActive = 0;

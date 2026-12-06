@@ -17,16 +17,16 @@
 #include "TabStorage.h"
 #include "WindowStorage.h"
 
-BrowserWindowFake::BrowserWindowFake(const WindowStorageData &storageData, AppServices *appServices,
+BrowserWindowFake::BrowserWindowFake(const WindowStorageData &storageData,
+	ShellBrowserFactory *shellBrowserFactory, AppServices *appServices,
 	ClosedCallback closedCallback) :
 	m_closedCallback(std::move(closedCallback)),
 	m_view(storageData.bounds),
 	m_config(appServices->GetConfig()),
 	m_browserList(appServices->GetBrowserList()),
-	m_shellBrowserFactory(this, appServices->GetNavigationEvents()),
 	m_tabBarView(&m_view, appServices->GetThemeManager(), appServices->GetConfig(),
 		appServices->GetResourceLoader()),
-	m_tabBar(&m_tabBarView, this, &m_shellBrowserFactory, appServices)
+	m_tabBar(&m_tabBarView, this, shellBrowserFactory, appServices)
 {
 	for (const auto &tab : storageData.tabs)
 	{
