@@ -7,7 +7,7 @@
 #include <gtest/gtest.h>
 #include <tchar.h>
 
-TEST(CheckWildcardMatch, SimpleMatches)
+TEST(StringHelperTest, CheckWildcardMatchSimpleMatches)
 {
 	EXPECT_EQ(CheckWildcardMatch(_T("*.txt"), _T("Test.txt"), TRUE), TRUE);
 	EXPECT_EQ(CheckWildcardMatch(_T("?.txt"), _T("1.txt"), TRUE), TRUE);
@@ -15,7 +15,7 @@ TEST(CheckWildcardMatch, SimpleMatches)
 	EXPECT_EQ(CheckWildcardMatch(_T("Test?1*txt"), _T("Test11test.txt"), TRUE), TRUE);
 }
 
-TEST(CheckWildcardMatch, UnicodeMatches)
+TEST(StringHelperTest, CheckWildcardMatchUnicodeMatches)
 {
 	EXPECT_EQ(CheckWildcardMatch(L"привет", L"Привет", FALSE), TRUE);
 	EXPECT_EQ(CheckWildcardMatch(L"тестовую строку", L"ТЕСТОВУЮ СТРОКУ", FALSE), TRUE);
@@ -23,7 +23,7 @@ TEST(CheckWildcardMatch, UnicodeMatches)
 	EXPECT_EQ(CheckWildcardMatch(L"Тест?1*txt", L"Тест11Тест.txt", TRUE), TRUE);
 }
 
-TEST(FormatSizeString, Simple)
+TEST(StringHelperTest, FormatSizeString)
 {
 	auto formattedSize = FormatSizeString(1);
 	EXPECT_EQ(formattedSize, L"1 bytes");
@@ -44,21 +44,21 @@ TEST(FormatSizeString, Simple)
 	EXPECT_EQ(formattedSize, L"931 GB");
 }
 
-TEST(ReplaceCharacter, NoMatches)
+TEST(StringHelperTest, ReplaceCharacterNoMatches)
 {
 	TCHAR text[] = L"This is a test string";
 	ReplaceCharacter(text, 'z', 'y');
 	EXPECT_STREQ(text, L"This is a test string");
 }
 
-TEST(ReplaceCharacter, Simple)
+TEST(StringHelperTest, ReplaceCharacter)
 {
 	TCHAR text[] = L"This is a test string";
 	ReplaceCharacter(text, 't', 'b');
 	EXPECT_STREQ(text, L"This is a besb sbring");
 }
 
-TEST(ReplaceCharacterWithString, NoMatches)
+TEST(StringHelperTest, ReplaceCharacterWithStringNoMatches)
 {
 	TCHAR outputText[64];
 	ReplaceCharacterWithString(L"Hello world", outputText, std::size(outputText), 'z',
@@ -66,7 +66,7 @@ TEST(ReplaceCharacterWithString, NoMatches)
 	EXPECT_STREQ(outputText, L"Hello world");
 }
 
-TEST(ReplaceCharacterWithString, Simple)
+TEST(StringHelperTest, ReplaceCharacterWithString)
 {
 	TCHAR outputText[64];
 	ReplaceCharacterWithString(L"Hello world", outputText, std::size(outputText), 'o',
@@ -74,36 +74,46 @@ TEST(ReplaceCharacterWithString, Simple)
 	EXPECT_STREQ(outputText, L"Hellreplacement wreplacementrld");
 }
 
-TEST(TrimStringLeft, Simple)
+TEST(StringHelperTest, TrimStringLeft)
 {
 	std::wstring text(L"  Test text");
 	TrimStringLeft(text, L" ");
 	EXPECT_EQ(text, L"Test text");
 }
 
-TEST(TrimStringRight, Simple)
+TEST(StringHelperTest, TrimStringRight)
 {
 	std::wstring text(L"Test text  ");
 	TrimStringRight(text, L" ");
 	EXPECT_EQ(text, L"Test text");
 }
 
-TEST(TrimString, Simple)
+TEST(StringHelperTest, TrimString)
 {
 	std::wstring text(L"  Test text  ");
 	TrimString(text, L" ");
 	EXPECT_EQ(text, L"Test text");
 }
 
-TEST(WstrToStr, NullTerminator)
+TEST(StringHelperTest, WideToAnsi)
 {
 	// The resulting string shouldn't have a terminating NULL character embedded.
-	auto result = WstrToStr(L"Test string");
-	EXPECT_EQ(result, "Test string");
+	EXPECT_EQ(WideToAnsi(L"Test string"), "Test string");
 }
 
-TEST(StrToWstr, NullTerminator)
+TEST(StringHelperTest, AnsiToWide)
 {
-	auto result = StrToWstr("Test string");
-	EXPECT_EQ(result, L"Test string");
+	EXPECT_EQ(AnsiToWide("Test string"), L"Test string");
+}
+
+TEST(StringHelperTest, WideToUtf8)
+{
+	EXPECT_EQ(WideToUtf8(L"Test string"), "Test string");
+	EXPECT_EQ(WideToUtf8(L"\u00E9"), "\xC3\xA9");
+}
+
+TEST(StringHelperTest, Utf8ToWide)
+{
+	EXPECT_EQ(Utf8ToWide("Test string"), L"Test string");
+	EXPECT_EQ(Utf8ToWide("\xC3\xA9"), L"\u00E9");
 }

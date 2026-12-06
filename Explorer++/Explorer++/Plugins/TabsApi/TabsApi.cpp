@@ -33,12 +33,12 @@ Plugins::TabsApi::FolderSettings::FolderSettings(const ShellBrowserImpl &shellBr
 std::wstring Plugins::TabsApi::FolderSettings::ToString()
 {
 	// clang-format off
-	return _T("sortMode = ") + utf8StrToWstr(magic_enum::enum_name(sortMode))
-		+ _T(", groupMode = ") + utf8StrToWstr(magic_enum::enum_name(groupMode))
-		+ _T(", viewMode = ") + utf8StrToWstr(magic_enum::enum_name(viewMode))
+	return _T("sortMode = ") + Utf8ToWide(magic_enum::enum_name(sortMode))
+		+ _T(", groupMode = ") + Utf8ToWide(magic_enum::enum_name(groupMode))
+		+ _T(", viewMode = ") + Utf8ToWide(magic_enum::enum_name(viewMode))
 		+ _T(", autoArrange = ") + std::to_wstring(autoArrange)
-		+ _T(", sortDirection = ") + utf8StrToWstr(magic_enum::enum_name(sortDirection))
-		+ _T(", groupSortDirection = ") + utf8StrToWstr(magic_enum::enum_name(groupSortDirection))
+		+ _T(", sortDirection = ") + Utf8ToWide(magic_enum::enum_name(sortDirection))
+		+ _T(", groupSortDirection = ") + Utf8ToWide(magic_enum::enum_name(groupSortDirection))
 		+ _T(", showInGroups = ") + std::to_wstring(showInGroups)
 		+ _T(", showHidden = ") + std::to_wstring(showHidden);
 	// clang-format on

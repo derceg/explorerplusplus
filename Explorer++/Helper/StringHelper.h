@@ -6,7 +6,6 @@
 
 #include <windows.h>
 #include <functional>
-#include <optional>
 #include <string>
 #include <string_view>
 
@@ -33,7 +32,9 @@ void ReplaceCharacterWithString(const TCHAR *szBaseString, TCHAR *szOutput, UINT
 void TrimStringLeft(std::wstring &str, const std::wstring &strWhitespace);
 void TrimStringRight(std::wstring &str, const std::wstring &strWhitespace);
 void TrimString(std::wstring &str, const std::wstring &strWhitespace);
-std::optional<std::string> WstrToStr(const std::wstring &source);
-std::optional<std::wstring> StrToWstr(const std::string &source);
-std::string wstrToUtf8Str(std::wstring_view source);
-std::wstring utf8StrToWstr(std::string_view source);
+std::string WideToAnsi(std::wstring_view source);
+std::wstring AnsiToWide(std::string_view source);
+std::string WideToUtf8(std::wstring_view source);
+std::wstring Utf8ToWide(std::string_view source);
+std::string WideToMultiByte(std::wstring_view source, uint32_t codePage);
+std::wstring MultiByteToWide(std::string_view source, uint32_t codePage);

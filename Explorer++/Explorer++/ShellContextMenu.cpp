@@ -198,7 +198,7 @@ void ShellContextMenu::OnExternalItemSelected(UINT id)
 		// explicitly notes that ANSI strings should still be passed even when the CMIC_MASK_UNICODE
 		// flag is supplied, which is the reason for the conversion here. Depending on the current
 		// code page, the path may not be representable as a narrow string.
-		narrowParsingPath = WstrToStr(*parsingPath);
+		narrowParsingPath = WideToAnsi(*parsingPath);
 	}
 
 	UINT commandOffset = id - MenuView::EXTERNAL_ID_MIN;

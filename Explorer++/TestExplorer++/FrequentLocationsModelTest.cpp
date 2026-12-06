@@ -50,14 +50,7 @@ HRESULT PrintPath(const LocationVisitInfo &locationInfo, std::ostream *os)
 		return hr;
 	}
 
-	auto narrowPath = WstrToStr(parsingPath);
-
-	if (!narrowPath)
-	{
-		return E_FAIL;
-	}
-
-	*os << *narrowPath;
+	*os << WideToAnsi(parsingPath);
 
 	return S_OK;
 }

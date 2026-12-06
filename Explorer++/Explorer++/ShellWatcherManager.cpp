@@ -39,7 +39,7 @@ std::optional<UINT> ShellWatcherManager::StartWatching(const PidlAbsolute &pidl,
 
 		if (SUCCEEDED(hr))
 		{
-			LOG(WARNING) << "Couldn't monitor directory \"" << wstrToUtf8Str(path)
+			LOG(WARNING) << "Couldn't monitor directory \"" << WideToUtf8(path)
 						 << "\" for changes.";
 		}
 

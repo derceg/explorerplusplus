@@ -30,7 +30,7 @@ std::optional<std::string> MaybeExtractText(ClipboardStore *clipboardStore)
 		return std::nullopt;
 	}
 
-	return wstrToUtf8Str(*text);
+	return WideToUtf8(*text);
 }
 
 std::optional<std::string> MaybeGetPngData(IWICBitmapSource *bitmap)

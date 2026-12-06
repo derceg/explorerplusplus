@@ -19,14 +19,14 @@ std::unique_ptr<BookmarkItem> BookmarkItem::MaybeCreateFromSerializedData(
 	if (data.type == Type::Bookmark)
 	{
 		auto bookmark =
-			std::make_unique<BookmarkItem>(utf8StrToWstr(data.name), utf8StrToWstr(data.location));
-		bookmark->m_originalGuid = utf8StrToWstr(data.guid);
+			std::make_unique<BookmarkItem>(Utf8ToWide(data.name), Utf8ToWide(data.location));
+		bookmark->m_originalGuid = Utf8ToWide(data.guid);
 		return bookmark;
 	}
 	else
 	{
-		auto bookmarkFolder = std::make_unique<BookmarkItem>(utf8StrToWstr(data.name));
-		bookmarkFolder->m_originalGuid = utf8StrToWstr(data.guid);
+		auto bookmarkFolder = std::make_unique<BookmarkItem>(Utf8ToWide(data.name));
+		bookmarkFolder->m_originalGuid = Utf8ToWide(data.guid);
 
 		for (const auto &child : data.children)
 		{
@@ -52,10 +52,10 @@ BookmarkItem::SerializedData BookmarkItem::ToSerializedData() const
 	}
 
 	return {
-		.guid = wstrToUtf8Str(m_guid),
+		.guid = WideToUtf8(m_guid),
 		.type = m_type,
-		.name = wstrToUtf8Str(m_name),
-		.location = wstrToUtf8Str(m_location),
+		.name = WideToUtf8(m_name),
+		.location = WideToUtf8(m_location),
 		.children = std::move(children),
 	};
 }

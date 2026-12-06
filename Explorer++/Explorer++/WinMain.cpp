@@ -111,7 +111,7 @@ unique_glog_shutdown_call InitializeLogging()
 				return;
 			}
 
-			auto logMessageUtf8 = wstrToUtf8Str(logMessage);
+			auto logMessageUtf8 = WideToUtf8(logMessage);
 
 			if (failure.type == wil::FailureType::FailFast)
 			{

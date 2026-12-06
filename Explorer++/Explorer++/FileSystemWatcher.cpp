@@ -18,7 +18,7 @@ std::unique_ptr<FileSystemWatcher> FileSystemWatcher::MaybeCreate(const PidlAbso
 	if (FAILED(hr))
 	{
 		LOG(WARNING) << std::format("Couldn't monitor directory \"{}\" for changes.",
-			wstrToUtf8Str(GetDisplayNameWithFallback(pidl.Raw(), SHGDN_FORPARSING)));
+			WideToUtf8(GetDisplayNameWithFallback(pidl.Raw(), SHGDN_FORPARSING)));
 		return nullptr;
 	}
 

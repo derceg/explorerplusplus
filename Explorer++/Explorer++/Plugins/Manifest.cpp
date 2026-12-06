@@ -15,26 +15,26 @@ void Plugins::from_json(const nlohmann::json &json, Manifest &manifest)
 	auto file = json.at("file").get<std::string>();
 	auto version = json.at("version").get<std::string>();
 
-	manifest.name = utf8StrToWstr(name);
-	manifest.file = utf8StrToWstr(file);
-	manifest.version = utf8StrToWstr(version);
+	manifest.name = Utf8ToWide(name);
+	manifest.file = Utf8ToWide(file);
+	manifest.version = Utf8ToWide(version);
 
 	if (json.count("description") != 0)
 	{
 		auto description = json.at("description").get<std::string>();
-		manifest.description = utf8StrToWstr(description);
+		manifest.description = Utf8ToWide(description);
 	}
 
 	if (json.count("author") != 0)
 	{
 		auto author = json.at("author").get<std::string>();
-		manifest.author = utf8StrToWstr(author);
+		manifest.author = Utf8ToWide(author);
 	}
 
 	if (json.count("homepage") != 0)
 	{
 		auto homepage = json.at("homepage").get<std::string>();
-		manifest.homepage = utf8StrToWstr(homepage);
+		manifest.homepage = Utf8ToWide(homepage);
 	}
 
 	if (json.count("std_libs_required") != 0)
@@ -56,17 +56,17 @@ void Plugins::from_json(const nlohmann::json &json, Manifest &manifest)
 void Plugins::from_json(const nlohmann::json &json, Command &command)
 {
 	auto key = json.at("key").get<std::string>();
-	command.acceleratorString = utf8StrToWstr(key);
+	command.acceleratorString = Utf8ToWide(key);
 
 	auto name = json.at("name").get<std::string>();
-	command.name = utf8StrToWstr(name);
+	command.name = Utf8ToWide(name);
 
 	command.accelerator = parseAccelerator(command.acceleratorString);
 
 	if (json.count("description") != 0)
 	{
 		auto description = json.at("description").get<std::string>();
-		command.description = utf8StrToWstr(description);
+		command.description = Utf8ToWide(description);
 	}
 }
 
@@ -74,7 +74,7 @@ void Plugins::from_json(const nlohmann::json &json, PluginShortcutKey &shortcutK
 {
 	auto command = json.at("command").get<std::string>();
 
-	auto itr = ACCELERATOR_MAPPINGS.find(utf8StrToWstr(command));
+	auto itr = ACCELERATOR_MAPPINGS.find(Utf8ToWide(command));
 
 	if (itr == ACCELERATOR_MAPPINGS.end())
 	{
@@ -89,7 +89,7 @@ void Plugins::from_json(const nlohmann::json &json, PluginShortcutKey &shortcutK
 void Plugins::from_json(const nlohmann::json &json, PluginAccelerator &pluginAccelerator)
 {
 	auto key = json.get<std::string>();
-	pluginAccelerator.acceleratorString = utf8StrToWstr(key);
+	pluginAccelerator.acceleratorString = Utf8ToWide(key);
 
 	pluginAccelerator.accelerator = parseAccelerator(pluginAccelerator.acceleratorString);
 }

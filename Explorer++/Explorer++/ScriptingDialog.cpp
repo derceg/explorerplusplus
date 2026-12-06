@@ -71,14 +71,14 @@ void ScriptingDialog::OnRun()
 
 	try
 	{
-		std::string convertedCommand = wstrToUtf8Str(command);
+		std::string convertedCommand = WideToUtf8(command);
 		auto protectedResult = m_luaPlugin.GetLuaState().safe_script(convertedCommand);
 
 		result = FormatResult(protectedResult);
 	}
 	catch (const sol::error &e)
 	{
-		result = utf8StrToWstr(e.what());
+		result = Utf8ToWide(e.what());
 	}
 
 	boost::replace_all(result, _T("\n"), _T("\r\n"));

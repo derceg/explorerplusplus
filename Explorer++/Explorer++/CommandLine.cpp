@@ -31,7 +31,7 @@ struct is_mutable_container<std::wstring, void> : public std::false_type
 template <>
 bool lexical_cast(const std::string &input, std::wstring &output)
 {
-	output = utf8StrToWstr(input);
+	output = Utf8ToWide(input);
 	return true;
 }
 
@@ -69,7 +69,7 @@ std::variant<Settings, ExitInfo> Parse(const std::wstring &commandLine)
 	CLI::App *privateCommands = app.add_subcommand();
 	privateCommands->group("");
 
-	privateCommands->add_flag(wstrToUtf8Str(JUMPLIST_TASK_NEWTAB_ARGUMENT),
+	privateCommands->add_flag(WideToUtf8(JUMPLIST_TASK_NEWTAB_ARGUMENT),
 		settings.jumplistNewTab);
 
 	// CLI11 can parse a set of different value types for a single option, provided those types are
@@ -79,11 +79,11 @@ std::variant<Settings, ExitInfo> Parse(const std::wstring &commandLine)
 	// variables here is safe.
 	using CrashedDataTuple = decltype(boost::pfr::structure_to_tuple(std::declval<CrashedData>()));
 	privateCommands->add_option_function<CrashedDataTuple>(
-		wstrToUtf8Str(APPLICATION_CRASHED_ARGUMENT),
+		WideToUtf8(APPLICATION_CRASHED_ARGUMENT),
 		[&settings](const CrashedDataTuple &crashedDataTuple)
 		{ settings.crashedData = std::make_from_tuple<CrashedData>(crashedDataTuple); });
 
-	privateCommands->add_option(wstrToUtf8Str(PASTE_SYMLINKS_ARGUMENT),
+	privateCommands->add_option(WideToUtf8(PASTE_SYMLINKS_ARGUMENT),
 		settings.pasteSymLinksDestination);
 
 	app.add_flag("--enable-logging", settings.enableLogging, "Enable logging");
@@ -127,7 +127,7 @@ std::variant<Settings, ExitInfo> Parse(const std::wstring &commandLine)
 		"Directories to open. Paths with spaces should be enclosed in double quotes (e.g. "
 		R"("C:\path with spaces").)");
 
-	auto splitResult = CommandLineSplitter::Split(wstrToUtf8Str(commandLine));
+	auto splitResult = CommandLineSplitter::Split(WideToUtf8(commandLine));
 
 	if (!splitResult.succeeded)
 	{

@@ -181,9 +181,7 @@ void PrintTo(const PidlAbsolute &pidl, std::ostream *os)
 		return;
 	}
 
-	auto narrowPath = WstrToStr(GetDisplayNameWithFallback(pidl.Raw(), SHGDN_FORPARSING));
-	CHECK(narrowPath);
-	*os << *narrowPath;
+	*os << WideToAnsi(GetDisplayNameWithFallback(pidl.Raw(), SHGDN_FORPARSING));
 }
 
 PidlAbsolute operator+(const PidlAbsolute &parent, const PidlChild &child)

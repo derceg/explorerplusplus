@@ -1070,18 +1070,13 @@ HRESULT ExecuteActionFromContextMenu(PCIDLIST_ABSOLUTE pidlDirectory,
 		}
 	}
 
-	auto actionNarrow = WstrToStr(action);
-
-	if (!actionNarrow)
-	{
-		return E_FAIL;
-	}
+	auto actionNarrow = WideToAnsi(action);
 
 	CMINVOKECOMMANDINFO commandInfo;
 	commandInfo.cbSize = sizeof(CMINVOKECOMMANDINFO);
 	commandInfo.fMask = mask;
 	commandInfo.hwnd = hwnd;
-	commandInfo.lpVerb = actionNarrow->c_str();
+	commandInfo.lpVerb = actionNarrow.c_str();
 	commandInfo.lpParameters = nullptr;
 	commandInfo.lpDirectory = nullptr;
 	commandInfo.nShow = SW_SHOWNORMAL;

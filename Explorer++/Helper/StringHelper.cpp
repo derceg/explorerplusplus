@@ -6,7 +6,7 @@
 #include "StringHelper.h"
 #include <Shlwapi.h>
 #include <strsafe.h>
-#include <codecvt>
+#include <utility>
 
 BOOL CheckWildcardMatchInternal(const TCHAR *szWildcard, const TCHAR *szString,
 	BOOL bCaseSensitive);
@@ -303,66 +303,77 @@ void TrimString(std::wstring &str, const std::wstring &strWhitespace)
 	TrimStringRight(str, strWhitespace);
 }
 
-std::optional<std::string> WstrToStr(const std::wstring &source)
+// This should be used when a Windows API function expects text in the narrow code page.
+std::string WideToAnsi(std::wstring_view source)
 {
-	int length = WideCharToMultiByte(CP_ACP, 0, source.c_str(), -1, nullptr, 0, nullptr, nullptr);
-
-	if (length == 0)
-	{
-		return std::nullopt;
-	}
-
-	std::string narrowString;
-	narrowString.resize(length);
-
-	length = WideCharToMultiByte(CP_ACP, 0, source.c_str(), -1, narrowString.data(),
-		static_cast<int>(narrowString.size()), nullptr, nullptr);
-
-	if (length == 0)
-	{
-		return std::nullopt;
-	}
-
-	narrowString.resize(length - 1);
-
-	return narrowString;
+	return WideToMultiByte(source, CP_ACP);
 }
 
-std::optional<std::wstring> StrToWstr(const std::string &source)
+std::wstring AnsiToWide(std::string_view source)
 {
-	int length = MultiByteToWideChar(CP_ACP, 0, source.c_str(), -1, nullptr, 0);
-
-	if (length == 0)
-	{
-		return std::nullopt;
-	}
-
-	std::wstring wideString;
-	wideString.resize(length);
-
-	length = MultiByteToWideChar(CP_ACP, 0, source.c_str(), -1, wideString.data(),
-		static_cast<int>(wideString.size()));
-
-	if (length == 0)
-	{
-		return std::nullopt;
-	}
-
-	wideString.resize(length - 1);
-
-	return wideString;
+	return MultiByteToWide(source, CP_ACP);
 }
 
-// Generally speaking, the string returned by this function should only be used internally. Windows
-// API functions, for example, will expect a different (non utf-8) narrow encoding.
-std::string wstrToUtf8Str(std::wstring_view source)
+std::string WideToUtf8(std::wstring_view source)
 {
-	std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> converter;
-	return converter.to_bytes(source.data(), source.data() + source.size());
+	return WideToMultiByte(source, CP_UTF8);
 }
 
-std::wstring utf8StrToWstr(std::string_view source)
+std::wstring Utf8ToWide(std::string_view source)
 {
-	std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> converter;
-	return converter.from_bytes(source.data(), source.data() + source.size());
+	return MultiByteToWide(source, CP_UTF8);
+}
+
+std::string WideToMultiByte(std::wstring_view source, uint32_t codePage)
+{
+	if (source.empty() || !std::in_range<int>(source.size()))
+	{
+		return {};
+	}
+
+	auto sourceLength = static_cast<int>(source.size());
+	int outputSize =
+		WideCharToMultiByte(codePage, 0, source.data(), sourceLength, nullptr, 0, nullptr, nullptr);
+
+	if (outputSize == 0)
+	{
+		return {};
+	}
+
+	std::string result(outputSize, '\0');
+	if (WideCharToMultiByte(codePage, 0, source.data(), sourceLength, result.data(), outputSize,
+			nullptr, nullptr)
+		!= outputSize)
+	{
+		DCHECK(false);
+		return {};
+	}
+
+	return result;
+}
+
+std::wstring MultiByteToWide(std::string_view source, uint32_t codePage)
+{
+	if (source.empty() || !std::in_range<int>(source.size()))
+	{
+		return {};
+	}
+
+	auto sourceLength = static_cast<int>(source.size());
+	int outputSize = MultiByteToWideChar(codePage, 0, source.data(), sourceLength, nullptr, 0);
+
+	if (outputSize == 0)
+	{
+		return {};
+	}
+
+	std::wstring result(outputSize, L'\0');
+	if (MultiByteToWideChar(codePage, 0, source.data(), sourceLength, result.data(), outputSize)
+		!= outputSize)
+	{
+		DCHECK(false);
+		return {};
+	}
+
+	return result;
 }

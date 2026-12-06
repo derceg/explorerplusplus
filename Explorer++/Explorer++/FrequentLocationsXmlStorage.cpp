@@ -45,14 +45,7 @@ std::optional<LocationVisitInfo> LoadFrequentLocation(IXMLDOMNode *frequentLocat
 		return std::nullopt;
 	}
 
-	auto encodedPidlNarrow = WstrToStr(encodedPidl);
-
-	if (!encodedPidlNarrow)
-	{
-		return std::nullopt;
-	}
-
-	auto pidl = DecodePidlFromBase64(*encodedPidlNarrow);
+	auto pidl = DecodePidlFromBase64(WideToUtf8(encodedPidl));
 
 	if (!pidl.HasValue())
 	{
@@ -125,15 +118,8 @@ void SaveFrequentLocation(IXMLDOMDocument *xmlDocument, IXMLDOMElement *frequent
 	const LocationVisitInfo &frequentLocation)
 {
 	auto encodedPidl = EncodePidlToBase64(frequentLocation.GetLocation());
-	auto encodedPidlWide = StrToWstr(encodedPidl);
-
-	if (!encodedPidlWide)
-	{
-		return;
-	}
-
 	XMLSettings::AddAttributeToNode(xmlDocument, frequentLocationNode, SETTING_LOCATION,
-		*encodedPidlWide);
+		Utf8ToWide(encodedPidl));
 	XMLSettings::AddAttributeToNode(xmlDocument, frequentLocationNode, SETTING_NUM_VISITS,
 		XMLSettings::EncodeIntValue(frequentLocation.GetNumVisits()));
 	XMLSettings::AddAttributeToNode(xmlDocument, frequentLocationNode, SETTING_LAST_VISIT_TIME,
