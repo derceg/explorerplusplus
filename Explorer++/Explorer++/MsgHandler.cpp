@@ -96,7 +96,7 @@ void Explorerplusplus::OpenShortcutItem(PCIDLIST_ABSOLUTE pidlItem,
 	OpenFolderDisposition openFolderDisposition)
 {
 	PidlAbsolute target;
-	HRESULT hr = MaybeResolveLinkTarget(m_hwnd, pidlItem, target);
+	HRESULT hr = MaybeResolveLinkTarget(m_view.GetHWND(), pidlItem, target);
 
 	if (FAILED(hr))
 	{
@@ -215,21 +215,21 @@ void Explorerplusplus::OpenDirectoryInNewWindow(PCIDLIST_ABSOLUTE pidlDirectory)
 		TCHAR szParameters[512];
 		StringCchPrintf(szParameters, std::size(szParameters), _T("\"%s\""), path.c_str());
 
-		LaunchCurrentProcess(m_hwnd, szParameters);
+		LaunchCurrentProcess(m_view.GetHWND(), szParameters);
 	}
 }
 
 void Explorerplusplus::OpenFileItem(const std::wstring &itemPath, const std::wstring &parameters)
 {
 	auto shellBrowser = GetActiveShellBrowserImpl();
-	ExecuteFileAction(m_hwnd, itemPath, L"", parameters,
+	ExecuteFileAction(m_view.GetHWND(), itemPath, L"", parameters,
 		shellBrowser->InVirtualFolder() ? L"" : shellBrowser->GetDirectoryPath().c_str());
 }
 
 void Explorerplusplus::OpenFileItem(PCIDLIST_ABSOLUTE pidlItem, const std::wstring &parameters)
 {
 	auto shellBrowser = GetActiveShellBrowserImpl();
-	ExecuteFileAction(m_hwnd, pidlItem, L"", parameters,
+	ExecuteFileAction(m_view.GetHWND(), pidlItem, L"", parameters,
 		shellBrowser->InVirtualFolder() ? L"" : shellBrowser->GetDirectoryPath().c_str());
 }
 
@@ -278,7 +278,7 @@ void Explorerplusplus::UpdateLayout()
 #endif
 
 	RECT mainWindowRect;
-	GetClientRect(m_hwnd, &mainWindowRect);
+	GetClientRect(m_view.GetHWND(), &mainWindowRect);
 
 	int mainWindowWidth = GetRectWidth(&mainWindowRect);
 	int mainWindowHeight = GetRectHeight(&mainWindowRect);
@@ -464,7 +464,7 @@ void Explorerplusplus::UpdateLayout()
 		mainWindowHeight - GetRectHeight(&statusBarRect), mainWindowWidth,
 		GetRectHeight(&statusBarRect), statusBarShowFlags);
 
-	auto res = RedrawWindow(m_hwnd, nullptr, nullptr, RDW_ALLCHILDREN | RDW_UPDATENOW);
+	auto res = RedrawWindow(m_view.GetHWND(), nullptr, nullptr, RDW_ALLCHILDREN | RDW_UPDATENOW);
 	CHECK(res);
 }
 
@@ -476,7 +476,7 @@ void Explorerplusplus::OnCloneWindow()
 	StringCchPrintf(szQuotedCurrentDirectory, std::size(szQuotedCurrentDirectory), _T("\"%s\""),
 		currentDirectory.c_str());
 
-	LaunchCurrentProcess(m_hwnd, szQuotedCurrentDirectory);
+	LaunchCurrentProcess(m_view.GetHWND(), szQuotedCurrentDirectory);
 }
 
 ShellBrowserImpl *Explorerplusplus::GetActiveShellBrowserImpl() const
@@ -492,7 +492,7 @@ void Explorerplusplus::FocusActiveTab()
 
 void Explorerplusplus::OnSelectColumns()
 {
-	auto *selectColumnsDialog = SelectColumnsDialog::Create(m_resourceLoader, m_hwnd,
+	auto *selectColumnsDialog = SelectColumnsDialog::Create(m_resourceLoader, m_view.GetHWND(),
 		GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowserImpl());
 	selectColumnsDialog->ShowModalDialog();
 }

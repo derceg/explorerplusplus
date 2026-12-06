@@ -190,7 +190,6 @@ private:
 	NavigationEvents *const m_navigationEvents;
 	const ResourceLoader *const m_resourceLoader;
 	BrowserViewImpl m_view;
-	HWND m_hwnd;
 	BrowserCommandController m_commandController;
 	ShellBrowserFactoryImpl m_shellBrowserFactory;
 	Applications::ApplicationExecutorImpl m_applicationExecutor;

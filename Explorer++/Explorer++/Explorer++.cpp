@@ -50,7 +50,6 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData, AppServ
 	m_navigationEvents(appServices->GetNavigationEvents()),
 	m_resourceLoader(appServices->GetResourceLoader()),
 	m_view(this, storageData.bounds, appServices),
-	m_hwnd(m_view.GetHWND()),
 	m_commandController(this, appServices),
 	m_shellBrowserFactory(this, appServices, resourceInstance),
 	m_applicationExecutor(this),
@@ -65,7 +64,7 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData, AppServ
 
 	SetUpLayoutConfigListeners();
 
-	m_mainWindowSubclass = std::make_unique<WindowSubclass>(m_hwnd,
+	m_mainWindowSubclass = std::make_unique<WindowSubclass>(m_view.GetHWND(),
 		std::bind_front(&Explorerplusplus::WindowProcedure, this));
 
 	Initialize(storageData);
@@ -296,7 +295,7 @@ WindowStorageData Explorerplusplus::GetStorageData() const
 {
 	WINDOWPLACEMENT placement = {};
 	placement.length = sizeof(placement);
-	BOOL res = GetWindowPlacement(m_hwnd, &placement);
+	BOOL res = GetWindowPlacement(m_view.GetHWND(), &placement);
 	CHECK(res);
 
 	const auto *tabBar = GetActivePane()->GetTabBar();
@@ -340,7 +339,7 @@ bool Explorerplusplus::ConfirmClose()
 		fmt::format(fmt::runtime(m_resourceLoader->LoadString(IDS_CLOSE_ALL_TABS)),
 			fmt::arg(L"num_tabs", numTabs));
 	int response =
-		MessageBox(m_hwnd, message.c_str(), AppInfo::NAME, MB_ICONINFORMATION | MB_YESNO);
+		MessageBox(m_view.GetHWND(), message.c_str(), AppInfo::NAME, MB_ICONINFORMATION | MB_YESNO);
 
 	if (response == IDNO)
 	{
