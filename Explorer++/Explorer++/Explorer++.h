@@ -42,7 +42,6 @@ class MenuBase;
 class MenuView;
 class NavigationEvents;
 class NavigationRequest;
-class PlatformContext;
 struct RebarBandStorageData;
 class ResourceLoader;
 class Runtime;
@@ -184,7 +183,6 @@ private:
 	AppServices *const m_appServices;
 	ClosedCallback m_closedCallback;
 	Config *const m_config;
-	PlatformContext *const m_platformContext;
 	AcceleratorManager *const m_acceleratorManager;
 	BrowserList *const m_browserList;
 	TabEvents *const m_tabEvents;

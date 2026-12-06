@@ -43,7 +43,6 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData, AppServ
 	m_appServices(appServices),
 	m_closedCallback(std::move(closedCallback)),
 	m_config(appServices->GetConfig()),
-	m_platformContext(appServices->GetPlatformContext()),
 	m_acceleratorManager(appServices->GetAcceleratorManager()),
 	m_browserList(appServices->GetBrowserList()),
 	m_tabEvents(appServices->GetTabEvents()),
