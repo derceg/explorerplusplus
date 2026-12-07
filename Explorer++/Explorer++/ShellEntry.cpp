@@ -71,7 +71,7 @@ std::vector<PidlChild> ShellEntry::EnumerateChildren()
 {
 	std::vector<PidlChild> childPidls;
 	HRESULT hr = m_shellContext->GetShellEnumerator()->EnumerateDirectory(m_pidl.Raw(),
-		m_childItemType, m_hiddenItemPolicy, childPidls, std::stop_token());
+		m_childItemType, m_hiddenItemPolicy, nullptr, childPidls, std::stop_token());
 
 	if (FAILED(hr))
 	{

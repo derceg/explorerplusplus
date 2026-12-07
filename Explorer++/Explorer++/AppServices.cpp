@@ -180,21 +180,6 @@ void AppServices::SetDarkModeManager(DarkModeManager *darkModeManager)
 	Set(darkModeManager);
 }
 
-DirectoryWatcherFactory *AppServices::GetDirectoryWatcherFactory()
-{
-	return Get<DirectoryWatcherFactory>();
-}
-
-const DirectoryWatcherFactory *AppServices::GetDirectoryWatcherFactory() const
-{
-	return Get<DirectoryWatcherFactory>();
-}
-
-void AppServices::SetDirectoryWatcherFactory(DirectoryWatcherFactory *directoryWatcherFactory)
-{
-	Set(directoryWatcherFactory);
-}
-
 DriveModel *AppServices::GetDriveModel()
 {
 	return Get<DriveModel>();
@@ -404,6 +389,21 @@ const ShellBrowserEvents *AppServices::GetShellBrowserEvents() const
 void AppServices::SetShellBrowserEvents(ShellBrowserEvents *shellBrowserEvents)
 {
 	Set(shellBrowserEvents);
+}
+
+ShellContext *AppServices::GetShellContext()
+{
+	return Get<ShellContext>();
+}
+
+const ShellContext *AppServices::GetShellContext() const
+{
+	return Get<ShellContext>();
+}
+
+void AppServices::SetShellContext(ShellContext *shellContext)
+{
+	Set(shellContext);
 }
 
 ShellIconLoader *AppServices::GetShellIconLoader()

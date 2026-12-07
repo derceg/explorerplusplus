@@ -23,7 +23,7 @@ class NavigationManager : private NavigationRequestDelegate
 {
 public:
 	NavigationManager(const ShellBrowser *shellBrowser, NavigationEvents *navigationEvents,
-		std::shared_ptr<const ShellEnumerator> shellEnumerator,
+		const ShellEnumerator *shellEnumerator, HWND embedder,
 		std::shared_ptr<concurrencpp::executor> enumerationExecutor,
 		std::shared_ptr<concurrencpp::executor> originalExecutor);
 	~NavigationManager();
@@ -70,7 +70,8 @@ private:
 
 	const ShellBrowser *const m_shellBrowser;
 	NavigationEvents *const m_navigationEvents;
-	const std::shared_ptr<const ShellEnumerator> m_shellEnumerator;
+	const ShellEnumerator *const m_shellEnumerator;
+	const HWND m_embedder;
 	const std::shared_ptr<concurrencpp::executor> m_enumerationExecutor;
 	const std::shared_ptr<concurrencpp::executor> m_originalExecutor;
 

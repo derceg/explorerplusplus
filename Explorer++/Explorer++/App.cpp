@@ -50,7 +50,7 @@ App::App(const CommandLine::Settings *commandLineSettings) :
 			static_cast<int>(std::thread::hardware_concurrency()), MIN_COM_STA_THREADPOOL_SIZE))),
 	m_featureList(commandLineSettings->featuresToEnable),
 	m_acceleratorManager(InitializeAcceleratorManager()),
-	m_directoryWatcherFactory(&m_config, &m_shellWatcherManager, m_runtime.GetUiThreadExecutor()),
+	m_shellContext(&m_config, &m_shellWatcherManager, m_runtime.GetUiThreadExecutor()),
 	m_darkModeManager(&m_eventWindow, &m_config),
 	m_themeManager(&m_darkModeManager),
 	m_windowThemeManager(&m_darkModeManager, m_themeManager.GetDarkModeColorProvider()),
@@ -305,7 +305,6 @@ void App::SetUpAppServices()
 	m_appServices.SetCommandLineSettings(m_commandLineSettings);
 	m_appServices.SetConfig(&m_config);
 	m_appServices.SetDarkModeManager(&m_darkModeManager);
-	m_appServices.SetDirectoryWatcherFactory(&m_directoryWatcherFactory);
 	m_appServices.SetDriveModel(&m_driveModel);
 	m_appServices.SetFeatureList(&m_featureList);
 	m_appServices.SetFileActionHandler(&m_fileActionHandler);
@@ -320,6 +319,7 @@ void App::SetUpAppServices()
 	m_appServices.SetResourceLoader(m_resourceLoader.get());
 	m_appServices.SetRuntime(&m_runtime);
 	m_appServices.SetShellBrowserEvents(&m_shellBrowserEvents);
+	m_appServices.SetShellContext(&m_shellContext);
 	m_appServices.SetShellIconLoader(&m_shellIconLoader);
 	m_appServices.SetTabEvents(&m_tabEvents);
 	m_appServices.SetTabList(&m_tabList);

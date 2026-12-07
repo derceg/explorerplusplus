@@ -7,18 +7,19 @@
 #include "AppServices.h"
 #include "DirectoryWatcherFactory.h"
 #include "FeatureList.h"
+#include "ShellContext.h"
 #include "ShellTreeNode.h"
-#include "../Helper/ScopedRedrawDisabler.h"
 
 void ShellTreeView::StartDirectoryMonitoringForNode(ShellTreeNode *node)
 {
 	// Note that both folders and files are monitored for changes. Although this class displays
 	// folders, certain types of container files (e.g. .7z, .cab, .rar, .zip) act like folders as
 	// well. Those items will be displayed and need to be updated when necessary.
-	node->SetDirectoryWatcher(m_appServices->GetDirectoryWatcherFactory()->MaybeCreate(
-		node->GetFullPidl().get(), DirectoryWatcher::Filters::All,
-		std::bind_front(&ShellTreeView::ProcessDirectoryChangeNotification, this),
-		DirectoryWatcher::Behavior::NonRecursive));
+	node->SetDirectoryWatcher(
+		m_appServices->GetShellContext()->GetDirectoryWatcherFactory()->MaybeCreate(
+			node->GetFullPidl().get(), DirectoryWatcher::Filters::All,
+			std::bind_front(&ShellTreeView::ProcessDirectoryChangeNotification, this),
+			DirectoryWatcher::Behavior::NonRecursive));
 }
 
 void ShellTreeView::StopDirectoryMonitoringForNode(ShellTreeNode *node)

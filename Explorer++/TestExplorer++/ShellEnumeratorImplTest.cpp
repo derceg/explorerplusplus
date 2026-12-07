@@ -49,7 +49,7 @@ protected:
 
 		std::vector<PidlChild> items;
 		ASSERT_HRESULT_SUCCEEDED(shellEnumerator.EnumerateDirectory(pidl.Raw(), itemType,
-			hiddenItemPolicy, items, m_stopSource.get_token()));
+			hiddenItemPolicy, nullptr, items, m_stopSource.get_token()));
 
 		wil::com_ptr_nothrow<IShellFolder> parent;
 		ASSERT_HRESULT_SUCCEEDED(
@@ -96,7 +96,7 @@ private:
 
 TEST_F(ShellEnumeratorImplTest, FoldersAndFiles)
 {
-	ShellEnumeratorImpl shellEnumerator(nullptr);
+	ShellEnumeratorImpl shellEnumerator;
 	CheckEnumeration(shellEnumerator, ShellItemFilter::ItemType::FoldersAndFiles,
 		ShellItemFilter::HiddenItemPolicy::Exclude,
 		{ L"folder1", L"folder2", L"item1.txt", L"item2.txt", L"item3.txt" });
@@ -104,14 +104,14 @@ TEST_F(ShellEnumeratorImplTest, FoldersAndFiles)
 
 TEST_F(ShellEnumeratorImplTest, FoldersOnly)
 {
-	ShellEnumeratorImpl shellEnumerator(nullptr);
+	ShellEnumeratorImpl shellEnumerator;
 	CheckEnumeration(shellEnumerator, ShellItemFilter::ItemType::FoldersOnly,
 		ShellItemFilter::HiddenItemPolicy::Exclude, { L"folder1", L"folder2" });
 }
 
 TEST_F(ShellEnumeratorImplTest, IncludeHidden)
 {
-	ShellEnumeratorImpl shellEnumerator(nullptr);
+	ShellEnumeratorImpl shellEnumerator;
 	CheckEnumeration(shellEnumerator, ShellItemFilter::ItemType::FoldersAndFiles,
 		ShellItemFilter::HiddenItemPolicy::Include,
 		{ L"folder1", L"folder2", L"item1.txt", L"item2.txt", L"item3.txt", L"hidden.txt" });
@@ -119,7 +119,7 @@ TEST_F(ShellEnumeratorImplTest, IncludeHidden)
 
 TEST_F(ShellEnumeratorImplTest, StopToken)
 {
-	ShellEnumeratorImpl shellEnumerator(nullptr);
+	ShellEnumeratorImpl shellEnumerator;
 
 	m_stopSource.request_stop();
 

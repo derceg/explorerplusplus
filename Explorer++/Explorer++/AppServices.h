@@ -16,7 +16,6 @@ class ClipboardWatcher;
 class ColorRuleModel;
 struct Config;
 class DarkModeManager;
-class DirectoryWatcherFactory;
 class DriveModel;
 class FeatureList;
 class FileActionHandler;
@@ -29,6 +28,7 @@ class PlatformContext;
 class ResourceLoader;
 class Runtime;
 class ShellBrowserEvents;
+class ShellContext;
 class ShellIconLoader;
 class TabEvents;
 class TabList;
@@ -123,10 +123,6 @@ public:
 	const DarkModeManager *GetDarkModeManager() const;
 	void SetDarkModeManager(DarkModeManager *darkModeManager);
 
-	DirectoryWatcherFactory *GetDirectoryWatcherFactory();
-	const DirectoryWatcherFactory *GetDirectoryWatcherFactory() const;
-	void SetDirectoryWatcherFactory(DirectoryWatcherFactory *directoryWatcherFactory);
-
 	DriveModel *GetDriveModel();
 	const DriveModel *GetDriveModel() const;
 	void SetDriveModel(DriveModel *driveModel);
@@ -183,6 +179,10 @@ public:
 	const ShellBrowserEvents *GetShellBrowserEvents() const;
 	void SetShellBrowserEvents(ShellBrowserEvents *shellBrowserEvents);
 
+	ShellContext *GetShellContext();
+	const ShellContext *GetShellContext() const;
+	void SetShellContext(ShellContext *shellContext);
+
 	ShellIconLoader *GetShellIconLoader();
 	const ShellIconLoader *GetShellIconLoader() const;
 	void SetShellIconLoader(ShellIconLoader *shellIconLoader);
@@ -221,12 +221,11 @@ private:
 
 	std::tuple<AcceleratorManager *, AppController *, Applications::ApplicationModel *,
 		BookmarkTree *, BrowserList *, BrowserWindowFactory *, CachedIcons *, ClipboardWatcher *,
-		ColorRuleModel *, const CommandLine::Settings *, Config *, DarkModeManager *,
-		DirectoryWatcherFactory *, DriveModel *, FeatureList *, FileActionHandler *,
-		FrequentLocationsModel *, HistoryModel *, IconFetcher *, ModelessDialogList *,
-		NavigationEvents *, PlatformContext *, Plugins::PluginCommandManager *,
-		Plugins::PluginMenuItemsRegistry *, ResourceLoader *, Runtime *, ShellBrowserEvents *,
-		ShellIconLoader *, TabEvents *, TabList *, TabRestorer *, ThemeManager *,
-		WindowThemeManager *>
+		ColorRuleModel *, const CommandLine::Settings *, Config *, DarkModeManager *, DriveModel *,
+		FeatureList *, FileActionHandler *, FrequentLocationsModel *, HistoryModel *, IconFetcher *,
+		ModelessDialogList *, NavigationEvents *, PlatformContext *,
+		Plugins::PluginCommandManager *, Plugins::PluginMenuItemsRegistry *, ResourceLoader *,
+		Runtime *, ShellBrowserEvents *, ShellContext *, ShellIconLoader *, TabEvents *, TabList *,
+		TabRestorer *, ThemeManager *, WindowThemeManager *>
 		m_services;
 };

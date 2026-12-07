@@ -52,7 +52,6 @@ class ResourceLoader;
 class Runtime;
 class ScopedDropTargetRegistration;
 class ShellBrowserEvents;
-class ShellEnumeratorImpl;
 class ShellNavigationController;
 class WindowSubclass;
 
@@ -659,7 +658,6 @@ private:
 	BrowserWindow *const m_browser;
 	AppServices *const m_appServices;
 
-	std::shared_ptr<ShellEnumeratorImpl> m_shellEnumerator;
 	NavigationManager m_navigationManager;
 	std::unique_ptr<ShellNavigationController> m_navigationController;
 	NavigationState m_navigationState = NavigationState::NoFolderShown;

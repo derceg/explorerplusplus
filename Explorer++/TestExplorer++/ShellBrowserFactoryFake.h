@@ -7,11 +7,13 @@
 #include "ShellBrowser/ShellBrowserFactory.h"
 
 class NavigationEvents;
+class ShellEnumerator;
 
 class ShellBrowserFactoryFake : public ShellBrowserFactory
 {
 public:
-	ShellBrowserFactoryFake(NavigationEvents *navigationEvents);
+	ShellBrowserFactoryFake(const ShellEnumerator *shellEnumerator,
+		NavigationEvents *navigationEvents);
 
 	// ShellBrowserFactory
 	std::unique_ptr<ShellBrowser> Create(BrowserWindow *browser, const PidlAbsolute &initialPidl,
@@ -20,5 +22,6 @@ public:
 		const PreservedShellBrowser &preservedShellBrowser) override;
 
 private:
+	const ShellEnumerator *const m_shellEnumerator;
 	NavigationEvents *const m_navigationEvents;
 };

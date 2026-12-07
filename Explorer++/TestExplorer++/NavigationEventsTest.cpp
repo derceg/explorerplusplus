@@ -24,7 +24,6 @@ protected:
 		m_tab2(m_browser1->AddTab(L"c:\\")),
 		m_browser2(AddBrowser()),
 		m_tab3(m_browser2->AddTab(L"c:\\")),
-		m_shellEnumerator(std::make_shared<ShellEnumeratorFake>()),
 		m_manualExecutorBackground(std::make_shared<concurrencpp::manual_executor>()),
 		m_manualExecutorCurrent(std::make_shared<concurrencpp::manual_executor>()),
 		m_request1(MakeNavigationRequest(m_tab1, L"d:\\")),
@@ -38,8 +37,8 @@ protected:
 		auto pidl = CreateSimplePidlForTest(path);
 		auto navigateParams = NavigateParams::Normal(pidl.Raw());
 		return NavigationRequest{ tab->GetShellBrowser(), &m_navigationEvents, &m_requestDelegate,
-			m_shellEnumerator, m_manualExecutorBackground, m_manualExecutorCurrent, navigateParams,
-			m_stopSource.get_token() };
+			&m_shellEnumerator, nullptr, m_manualExecutorBackground, m_manualExecutorCurrent,
+			navigateParams, m_stopSource.get_token() };
 	}
 
 	BrowserWindowFake *const m_browser1;
@@ -50,7 +49,7 @@ protected:
 	Tab *const m_tab3;
 
 	NiceMock<NavigationRequestDelegateMock> m_requestDelegate;
-	const std::shared_ptr<ShellEnumeratorFake> m_shellEnumerator;
+	ShellEnumeratorFake m_shellEnumerator;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorBackground;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorCurrent;
 	std::stop_source m_stopSource;

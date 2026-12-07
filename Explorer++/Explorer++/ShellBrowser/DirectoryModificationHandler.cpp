@@ -13,6 +13,7 @@
 #include "Runtime.h"
 #include "RuntimeHelper.h"
 #include "ShellBrowserEvents.h"
+#include "ShellContext.h"
 #include "ShellNavigationController.h"
 #include "ViewModes.h"
 #include "../Helper/ListViewHelper.h"
@@ -22,7 +23,8 @@
 
 void ShellBrowserImpl::StartDirectoryMonitoring()
 {
-	m_directoryState.directoryWatcher = m_appServices->GetDirectoryWatcherFactory()->MaybeCreate(
+	auto *directoryWatcherFactory = m_appServices->GetShellContext()->GetDirectoryWatcherFactory();
+	m_directoryState.directoryWatcher = directoryWatcherFactory->MaybeCreate(
 		m_directoryState.pidlDirectory, DirectoryWatcher::Filters::All,
 		std::bind_front(&ShellBrowserImpl::ProcessDirectoryChangeNotification, this),
 		DirectoryWatcher::Behavior::NonRecursive);
@@ -36,11 +38,10 @@ void ShellBrowserImpl::StartDirectoryMonitoring()
 		//
 		// This will also implicitly monitor directory update events, which is useful when a parent
 		// folder is renamed.
-		m_directoryState.rootDirectoryWatcher =
-			m_appServices->GetDirectoryWatcherFactory()->MaybeCreate(GetRootPidl(),
-				DirectoryWatcher::Filters::DirectoryRemoved,
-				std::bind_front(&ShellBrowserImpl::ProcessDirectoryChangeNotification, this),
-				DirectoryWatcher::Behavior::Recursive);
+		m_directoryState.rootDirectoryWatcher = directoryWatcherFactory->MaybeCreate(GetRootPidl(),
+			DirectoryWatcher::Filters::DirectoryRemoved,
+			std::bind_front(&ShellBrowserImpl::ProcessDirectoryChangeNotification, this),
+			DirectoryWatcher::Behavior::Recursive);
 	}
 }
 

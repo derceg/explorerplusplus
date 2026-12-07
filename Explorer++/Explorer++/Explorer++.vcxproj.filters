@@ -982,6 +982,9 @@
     <ClCompile Include="PidlUpdaterImpl.cpp">
       <Filter>Shell</Filter>
     </ClCompile>
+    <ClCompile Include="ShellContextImpl.cpp">
+      <Filter>Shell</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bookmarks\BookmarkHelper.h">
@@ -2158,6 +2161,9 @@
       <Filter>ShellTreeViewV2</Filter>
     </ClInclude>
     <ClInclude Include="PidlUpdaterImpl.h">
+      <Filter>Shell</Filter>
+    </ClInclude>
+    <ClInclude Include="ShellContextImpl.h">
       <Filter>Shell</Filter>
     </ClInclude>
   </ItemGroup>

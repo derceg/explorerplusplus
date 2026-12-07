@@ -13,7 +13,6 @@
 #include "CommandLine.h"
 #include "Config.h"
 #include "DarkModeManagerImpl.h"
-#include "DirectoryWatcherFactoryImpl.h"
 #include "DriveModel.h"
 #include "DriveWatcherImpl.h"
 #include "EventWindow.h"
@@ -32,6 +31,7 @@
 #include "Runtime.h"
 #include "ShellBrowser/NavigationEvents.h"
 #include "ShellBrowser/ShellBrowserEvents.h"
+#include "ShellContextImpl.h"
 #include "ShellIconLoaderImpl.h"
 #include "ShellNameParserImpl.h"
 #include "ShellWatcherManager.h"
@@ -108,7 +108,7 @@ private:
 	Config m_config;
 	ShellWatcherManager m_shellWatcherManager;
 	ShellNameParserImpl m_shellNameParser;
-	DirectoryWatcherFactoryImpl m_directoryWatcherFactory;
+	ShellContextImpl m_shellContext;
 	DarkModeManagerImpl m_darkModeManager;
 	ThemeManager m_themeManager;
 	WindowThemeManagerImpl m_windowThemeManager;

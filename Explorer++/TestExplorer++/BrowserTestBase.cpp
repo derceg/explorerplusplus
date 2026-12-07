@@ -15,7 +15,6 @@
 
 BrowserTestBase::BrowserTestBase() :
 	m_runtime(BuildRuntimeForTest()),
-	m_directoryWatcherFactory(&m_fileSystem),
 	m_resourceLoader(GetModuleHandle(nullptr), IconSet::Color, nullptr, nullptr),
 	m_themeManager(&m_darkModeManager),
 	m_cachedIcons(10),
@@ -24,7 +23,7 @@ BrowserTestBase::BrowserTestBase() :
 	m_historyTracker(&m_historyModel, &m_navigationEvents),
 	m_frequentLocationsModel(m_platformContext.GetSystemClock()),
 	m_frequentLocationsTracker(&m_frequentLocationsModel, &m_navigationEvents),
-	m_shellBrowserFactory(&m_navigationEvents),
+	m_shellBrowserFactory(m_shellContext.GetShellEnumerator(), &m_navigationEvents),
 	m_browserWindowFactory(&m_shellBrowserFactory, &m_appServices),
 	m_tabRestorer(&m_tabEvents, &m_browserList),
 	m_driveModel(std::make_unique<DriveEnumeratorFake>(), &m_driveWatcher),
@@ -48,7 +47,6 @@ void BrowserTestBase::SetUpAppServices()
 	m_appServices.SetCommandLineSettings(&m_commandLineSettings);
 	m_appServices.SetConfig(&m_config);
 	m_appServices.SetDarkModeManager(&m_darkModeManager);
-	m_appServices.SetDirectoryWatcherFactory(&m_directoryWatcherFactory);
 	m_appServices.SetDriveModel(&m_driveModel);
 	m_appServices.SetFeatureList(&m_featureList);
 	m_appServices.SetFileActionHandler(&m_fileActionHandler);
@@ -63,6 +61,7 @@ void BrowserTestBase::SetUpAppServices()
 	m_appServices.SetResourceLoader(&m_resourceLoader);
 	m_appServices.SetRuntime(&m_runtime);
 	m_appServices.SetShellBrowserEvents(&m_shellBrowserEvents);
+	m_appServices.SetShellContext(&m_shellContext);
 	m_appServices.SetShellIconLoader(&m_shellIconLoader);
 	m_appServices.SetTabEvents(&m_tabEvents);
 	m_appServices.SetTabList(&m_tabList);

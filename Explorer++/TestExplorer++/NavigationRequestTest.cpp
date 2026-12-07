@@ -18,7 +18,6 @@ class NavigationRequestTest : public Test
 {
 protected:
 	NavigationRequestTest() :
-		m_shellEnumerator(std::make_shared<ShellEnumeratorFake>()),
 		m_manualExecutorBackground(std::make_shared<concurrencpp::manual_executor>()),
 		m_manualExecutorCurrent(std::make_shared<concurrencpp::manual_executor>())
 	{
@@ -33,8 +32,8 @@ protected:
 	std::unique_ptr<NavigationRequest> MakeNavigationRequest(const NavigateParams &navigateParams)
 	{
 		return std::make_unique<NavigationRequest>(nullptr, &m_navigationEvents, GetDelegate(),
-			m_shellEnumerator, m_manualExecutorBackground, m_manualExecutorCurrent, navigateParams,
-			m_stopSource.get_token());
+			&m_shellEnumerator, nullptr, m_manualExecutorBackground, m_manualExecutorCurrent,
+			navigateParams, m_stopSource.get_token());
 	}
 
 	std::unique_ptr<NavigationRequest> MakeNavigationRequestForStateTest()
@@ -61,7 +60,7 @@ protected:
 	}
 
 	NavigationEvents m_navigationEvents;
-	const std::shared_ptr<ShellEnumeratorFake> m_shellEnumerator;
+	ShellEnumeratorFake m_shellEnumerator;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorBackground;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorCurrent;
 	std::stop_source m_stopSource;
@@ -196,7 +195,7 @@ TEST_F(NavigationRequestSignalTest, FailedNavigation)
 		EXPECT_CALL(m_strictDelegate, OnFinished(request.get()));
 	}
 
-	m_shellEnumerator->SetShouldSucceed(false);
+	m_shellEnumerator.SetShouldSucceed(false);
 	request->Start();
 	RunExecutors();
 

@@ -9,9 +9,10 @@
 class ShellEnumeratorFake : public ShellEnumerator
 {
 public:
+	// ShellEnumerator
 	HRESULT EnumerateDirectory(PCIDLIST_ABSOLUTE pidlDirectory, ShellItemFilter::ItemType itemType,
-		ShellItemFilter::HiddenItemPolicy hiddenItemPolicy, std::vector<PidlChild> &outputItems,
-		std::stop_token stopToken) const override;
+		ShellItemFilter::HiddenItemPolicy hiddenItemPolicy, HWND embedder,
+		std::vector<PidlChild> &outputItems, std::stop_token stopToken) const override;
 
 	void SetShouldSucceed(bool shouldSucceed);
 

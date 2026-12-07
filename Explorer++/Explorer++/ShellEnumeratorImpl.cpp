@@ -7,13 +7,9 @@
 #include "../Helper/ShellHelper.h"
 #include <wil/common.h>
 
-ShellEnumeratorImpl::ShellEnumeratorImpl(HWND embedder) : m_embedder(embedder)
-{
-}
-
 HRESULT ShellEnumeratorImpl::EnumerateDirectory(PCIDLIST_ABSOLUTE pidlDirectory,
 	ShellItemFilter::ItemType itemType, ShellItemFilter::HiddenItemPolicy hiddenItemPolicy,
-	std::vector<PidlChild> &outputItems, std::stop_token stopToken) const
+	HWND embedder, std::vector<PidlChild> &outputItems, std::stop_token stopToken) const
 {
 	wil::com_ptr_nothrow<IShellFolder> shellFolder;
 	RETURN_IF_FAILED(SHBindToObject(nullptr, pidlDirectory, nullptr, IID_PPV_ARGS(&shellFolder)));
@@ -37,7 +33,7 @@ HRESULT ShellEnumeratorImpl::EnumerateDirectory(PCIDLIST_ABSOLUTE pidlDirectory,
 	// the general problem that window handles can be reused, so the window handle could end up
 	// referring to a completely different window.
 	wil::com_ptr_nothrow<IEnumIDList> enumerator;
-	HRESULT hr = shellFolder->EnumObjects(m_embedder, enumFlags, &enumerator);
+	HRESULT hr = shellFolder->EnumObjects(embedder, enumFlags, &enumerator);
 
 	if (FAILED(hr) || !enumerator)
 	{

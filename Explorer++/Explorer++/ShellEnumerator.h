@@ -16,5 +16,5 @@ public:
 
 	virtual HRESULT EnumerateDirectory(PCIDLIST_ABSOLUTE pidlDirectory,
 		ShellItemFilter::ItemType itemType, ShellItemFilter::HiddenItemPolicy hiddenItemPolicy,
-		std::vector<PidlChild> &outputItems, std::stop_token stopToken) const = 0;
+		HWND embedder, std::vector<PidlChild> &outputItems, std::stop_token stopToken) const = 0;
 };

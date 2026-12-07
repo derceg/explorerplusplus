@@ -6,7 +6,9 @@
 #include "ShellBrowserFactoryFake.h"
 #include "ShellBrowserFake.h"
 
-ShellBrowserFactoryFake::ShellBrowserFactoryFake(NavigationEvents *navigationEvents) :
+ShellBrowserFactoryFake::ShellBrowserFactoryFake(const ShellEnumerator *shellEnumerator,
+	NavigationEvents *navigationEvents) :
+	m_shellEnumerator(shellEnumerator),
 	m_navigationEvents(navigationEvents)
 {
 }
@@ -17,12 +19,13 @@ std::unique_ptr<ShellBrowser> ShellBrowserFactoryFake::Create(BrowserWindow *bro
 {
 	UNREFERENCED_PARAMETER(initialPidl);
 
-	return std::make_unique<ShellBrowserFake>(browser, m_navigationEvents, folderSettings,
-		initialColumns ? *initialColumns : FolderColumns{});
+	return std::make_unique<ShellBrowserFake>(browser, m_shellEnumerator, m_navigationEvents,
+		folderSettings, initialColumns ? *initialColumns : FolderColumns{});
 }
 
 std::unique_ptr<ShellBrowser> ShellBrowserFactoryFake::CreateFromPreserved(BrowserWindow *browser,
 	const PreservedShellBrowser &preservedShellBrowser)
 {
-	return std::make_unique<ShellBrowserFake>(browser, m_navigationEvents, preservedShellBrowser);
+	return std::make_unique<ShellBrowserFake>(browser, m_shellEnumerator, m_navigationEvents,
+		preservedShellBrowser);
 }

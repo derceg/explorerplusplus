@@ -19,11 +19,10 @@ class NavigationManagerTest : public Test
 {
 protected:
 	NavigationManagerTest() :
-		m_shellEnumerator(std::make_shared<ShellEnumeratorFake>()),
 		m_manualExecutorBackground(std::make_shared<concurrencpp::manual_executor>()),
 		m_manualExecutorCurrent(std::make_shared<concurrencpp::manual_executor>()),
 		m_navigationManager(std::make_unique<NavigationManager>(nullptr, &m_navigationEvents,
-			m_shellEnumerator, m_manualExecutorBackground, m_manualExecutorCurrent))
+			&m_shellEnumerator, nullptr, m_manualExecutorBackground, m_manualExecutorCurrent))
 	{
 	}
 
@@ -47,7 +46,7 @@ protected:
 	}
 
 	NavigationEvents m_navigationEvents;
-	const std::shared_ptr<ShellEnumeratorFake> m_shellEnumerator;
+	ShellEnumeratorFake m_shellEnumerator;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorBackground;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorCurrent;
 	std::unique_ptr<NavigationManager> m_navigationManager;
@@ -116,7 +115,7 @@ TEST_F(NavigationManagerSignalTest, FailedInitialNavigation)
 		EXPECT_CALL(m_navigationCommittedCallback, Call(NavigateParamsMatch(navigateParams)));
 	}
 
-	m_shellEnumerator->SetShouldSucceed(false);
+	m_shellEnumerator.SetShouldSucceed(false);
 	CompleteNavigation(navigateParams);
 }
 
@@ -161,7 +160,7 @@ TEST_F(NavigationManagerSignalTest, FailedSubsequentNavigation)
 
 	CompleteNavigation(navigateParamsSuccess);
 
-	m_shellEnumerator->SetShouldSucceed(false);
+	m_shellEnumerator.SetShouldSucceed(false);
 	CompleteNavigation(navigateParamsFail);
 }
 
@@ -304,7 +303,7 @@ TEST_F(NavigationManagerSignalThreadTest, CheckThread)
 	// This will cause navigations 1 and 2 to be finalized.
 	m_manualExecutorCurrent->loop(std::numeric_limits<size_t>::max());
 
-	m_shellEnumerator->SetShouldSucceed(false);
+	m_shellEnumerator.SetShouldSucceed(false);
 	m_navigationManager->StartNavigation(navigateParams3);
 
 	// This will complete the background potion of navigation 3.
@@ -537,7 +536,7 @@ TEST_F(NavigationManagerLatestNavigationLifetimeTest, FailedNavigation)
 		EXPECT_CALL(m_navigationFailedCallback, Call(NavigateParamsMatch(navigateParams)));
 	}
 
-	m_shellEnumerator->SetShouldSucceed(false);
+	m_shellEnumerator.SetShouldSucceed(false);
 	CompleteNavigation(navigateParams);
 }
 

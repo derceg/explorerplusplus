@@ -122,7 +122,12 @@ PidlAbsolute SimulatedFileSystem::GetUpdatedPidl(const PidlAbsolute &pidl)
 HRESULT SimulatedFileSystem::EnumerateFolder(const PidlAbsolute &pidl,
 	std::vector<PidlAbsolute> &output) const
 {
-	auto *item = GetFileSystemItemForPidl(pidl);
+	auto *item = MaybeGetFileSystemItemForPidl(pidl);
+
+	if (!item)
+	{
+		return HRESULT_FROM_WIN32(ERROR_NOT_FOUND);
+	}
 
 	if (!DoesItemHaveAttributes(item->GetPidl().Raw(), SFGAO_FOLDER))
 	{

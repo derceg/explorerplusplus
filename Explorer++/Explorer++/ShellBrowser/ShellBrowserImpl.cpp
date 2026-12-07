@@ -29,7 +29,7 @@
 #include "Runtime.h"
 #include "ServiceProvider.h"
 #include "ShellBrowser/ColumnHelper.h"
-#include "ShellEnumeratorImpl.h"
+#include "ShellContext.h"
 #include "ShellNavigationController.h"
 #include "SortModes.h"
 #include "SplitFileDialog.h"
@@ -85,8 +85,8 @@ ShellBrowserImpl::ShellBrowserImpl(const FolderSettings &folderSettings,
 	m_owner(browser->GetView()->GetHWND()),
 	m_browser(browser),
 	m_appServices(appServices),
-	m_shellEnumerator(std::make_shared<ShellEnumeratorImpl>(m_owner)),
-	m_navigationManager(this, appServices->GetNavigationEvents(), m_shellEnumerator,
+	m_navigationManager(this, appServices->GetNavigationEvents(),
+		appServices->GetShellContext()->GetShellEnumerator(), m_listView,
 		appServices->GetFeatureList()->IsEnabled(Feature::BackgroundThreadEnumeration)
 			? appServices->GetRuntime()->GetComStaExecutor()
 			: appServices->GetRuntime()->GetInlineExecutor(),

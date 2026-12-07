@@ -10,6 +10,7 @@
 #include "ShellBrowser/NavigationEvents.h"
 #include "ShellBrowser/PreservedShellBrowser.h"
 #include "ShellBrowserFake.h"
+#include "ShellEnumeratorFake.h"
 #include "../Explorer++/ShellBrowser/HistoryEntry.h"
 #include "../Explorer++/ShellBrowser/PreservedHistoryEntry.h"
 #include "../Helper/ShellHelper.h"
@@ -21,7 +22,8 @@ using namespace testing;
 class ShellNavigationControllerTest : public Test
 {
 protected:
-	ShellNavigationControllerTest() : m_shellBrowser(&m_browser, &m_navigationEvents)
+	ShellNavigationControllerTest() :
+		m_shellBrowser(&m_browser, &m_shellEnumerator, &m_navigationEvents)
 	{
 	}
 
@@ -30,6 +32,7 @@ protected:
 		return m_shellBrowser.GetNavigationController();
 	}
 
+	ShellEnumeratorFake m_shellEnumerator;
 	NavigationEvents m_navigationEvents;
 	BrowserWindowMock m_browser;
 	ShellBrowserFake m_shellBrowser;
@@ -531,6 +534,7 @@ protected:
 			std::move(history), currentEntry);
 	}
 
+	ShellEnumeratorFake m_shellEnumerator;
 	NavigationEvents m_navigationEvents;
 	BrowserWindowMock m_browser;
 };
@@ -538,8 +542,8 @@ protected:
 TEST_F(ShellNavigationControllerPreservedTest, FirstIndexIsCurrent)
 {
 	auto preservedShellBrowser = BuildPreservedShellBrowser(0);
-	auto shellBrowser =
-		std::make_unique<ShellBrowserFake>(&m_browser, &m_navigationEvents, *preservedShellBrowser);
+	auto shellBrowser = std::make_unique<ShellBrowserFake>(&m_browser, &m_shellEnumerator,
+		&m_navigationEvents, *preservedShellBrowser);
 	auto *navigationController = shellBrowser->GetNavigationController();
 
 	EXPECT_EQ(navigationController->GetCurrentIndex(), 0);
@@ -551,8 +555,8 @@ TEST_F(ShellNavigationControllerPreservedTest, FirstIndexIsCurrent)
 TEST_F(ShellNavigationControllerPreservedTest, SecondIndexIsCurrent)
 {
 	auto preservedShellBrowser = BuildPreservedShellBrowser(1);
-	auto shellBrowser =
-		std::make_unique<ShellBrowserFake>(&m_browser, &m_navigationEvents, *preservedShellBrowser);
+	auto shellBrowser = std::make_unique<ShellBrowserFake>(&m_browser, &m_shellEnumerator,
+		&m_navigationEvents, *preservedShellBrowser);
 	auto *navigationController = shellBrowser->GetNavigationController();
 
 	EXPECT_EQ(navigationController->GetCurrentIndex(), 1);
@@ -564,8 +568,8 @@ TEST_F(ShellNavigationControllerPreservedTest, SecondIndexIsCurrent)
 TEST_F(ShellNavigationControllerPreservedTest, CheckEntries)
 {
 	auto preservedShellBrowser = BuildPreservedShellBrowser(0);
-	auto shellBrowser =
-		std::make_unique<ShellBrowserFake>(&m_browser, &m_navigationEvents, *preservedShellBrowser);
+	auto shellBrowser = std::make_unique<ShellBrowserFake>(&m_browser, &m_shellEnumerator,
+		&m_navigationEvents, *preservedShellBrowser);
 	auto *navigationController = shellBrowser->GetNavigationController();
 
 	for (size_t i = 0; i < preservedShellBrowser->history.size(); i++)

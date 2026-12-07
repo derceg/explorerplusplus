@@ -35,9 +35,8 @@
 #include "ShellBrowser/NavigationEvents.h"
 #include "ShellBrowser/ShellBrowserEvents.h"
 #include "ShellBrowserFactoryFake.h"
+#include "ShellContextFake.h"
 #include "ShellIconLoaderFake.h"
-#include "SimulatedFileSystem.h"
-#include "SimulatedFileSystemWatcherFactory.h"
 #include "TabEvents.h"
 #include "TabList.h"
 #include "TabRestorer.h"
@@ -68,8 +67,7 @@ protected:
 	AppControllerFake m_appController;
 	PlatformContextFake m_platformContext;
 	Runtime m_runtime;
-	SimulatedFileSystem m_fileSystem;
-	SimulatedFileSystemWatcherFactory m_directoryWatcherFactory;
+	ShellContextFake m_shellContext;
 	NoOpClipboardWatcher m_clipboardWatcher;
 
 	FeatureList m_featureList;

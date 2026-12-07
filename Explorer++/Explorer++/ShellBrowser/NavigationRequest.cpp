@@ -13,7 +13,7 @@
 
 NavigationRequest::NavigationRequest(const ShellBrowser *shellBrowser,
 	NavigationEvents *navigationEvents, NavigationRequestDelegate *delegate,
-	std::shared_ptr<const ShellEnumerator> shellEnumerator,
+	const ShellEnumerator *shellEnumerator, HWND embedder,
 	std::shared_ptr<concurrencpp::executor> enumerationExecutor,
 	std::shared_ptr<concurrencpp::executor> originalExecutor, const NavigateParams &navigateParams,
 	std::stop_token stopToken) :
@@ -21,6 +21,7 @@ NavigationRequest::NavigationRequest(const ShellBrowser *shellBrowser,
 	m_navigationEvents(navigationEvents),
 	m_delegate(delegate),
 	m_shellEnumerator(shellEnumerator),
+	m_embedder(embedder),
 	m_enumerationExecutor(enumerationExecutor),
 	m_originalExecutor(originalExecutor),
 	m_navigateParams(navigateParams),
@@ -94,6 +95,7 @@ concurrencpp::null_result NavigationRequest::StartInternal(WeakPtr<NavigationReq
 	// It's not safe to access this object once the coroutine here has switched to a different
 	// thread, making it necessary to retrieve these values up front.
 	auto shellEnumerator = weakSelf->m_shellEnumerator;
+	auto embedder = weakSelf->m_embedder;
 	auto enumerationExecutor = weakSelf->m_enumerationExecutor;
 	auto originalExecutor = weakSelf->m_originalExecutor;
 	auto navigateParams = weakSelf->m_navigateParams;
@@ -134,7 +136,7 @@ concurrencpp::null_result NavigationRequest::StartInternal(WeakPtr<NavigationReq
 		ShellItemFilter::ItemType::FoldersAndFiles,
 		showHidden ? ShellItemFilter::HiddenItemPolicy::Include
 				   : ShellItemFilter::HiddenItemPolicy::Exclude,
-		items, stopToken);
+		embedder, items, stopToken);
 
 	co_await concurrencpp::resume_on(originalExecutor);
 

@@ -16,16 +16,16 @@
 class BrowserWindow;
 class NavigationEvents;
 struct PreservedShellBrowser;
-class ShellEnumeratorFake;
 class ShellNavigationController;
 
 class ShellBrowserFake : public ShellBrowser
 {
 public:
-	ShellBrowserFake(BrowserWindow *browser, NavigationEvents *navigationEvents,
-		const PreservedShellBrowser &preservedShellBrowser);
-	ShellBrowserFake(BrowserWindow *browser, NavigationEvents *navigationEvents,
-		const FolderSettings &folderSettings = {}, const FolderColumns &initialColumns = {});
+	ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator *shellEnumerator,
+		NavigationEvents *navigationEvents, const PreservedShellBrowser &preservedShellBrowser);
+	ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator *shellEnumerator,
+		NavigationEvents *navigationEvents, const FolderSettings &folderSettings = {},
+		const FolderColumns &initialColumns = {});
 	~ShellBrowserFake();
 
 	void NavigateToPath(const std::wstring &path,
@@ -100,7 +100,6 @@ protected:
 private:
 	FolderSettings m_folderSettings;
 	FolderColumns m_folderColumns;
-	const std::shared_ptr<ShellEnumeratorFake> m_shellEnumerator;
 	const std::shared_ptr<concurrencpp::inline_executor> m_inlineExecutor;
 	NavigationManager m_navigationManager;
 	std::unique_ptr<ShellNavigationController> m_navigationController;

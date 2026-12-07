@@ -34,7 +34,7 @@ public:
 	};
 
 	NavigationRequest(const ShellBrowser *shellBrowser, NavigationEvents *navigationEvents,
-		NavigationRequestDelegate *delegate, std::shared_ptr<const ShellEnumerator> shellEnumerator,
+		NavigationRequestDelegate *delegate, const ShellEnumerator *shellEnumerator, HWND embedder,
 		std::shared_ptr<concurrencpp::executor> enumerationExecutor,
 		std::shared_ptr<concurrencpp::executor> originalExecutor,
 		const NavigateParams &navigateParams, std::stop_token stopToken);
@@ -65,7 +65,8 @@ private:
 	const ShellBrowser *const m_shellBrowser;
 	NavigationEvents *const m_navigationEvents;
 	NavigationRequestDelegate *const m_delegate;
-	const std::shared_ptr<const ShellEnumerator> m_shellEnumerator;
+	const ShellEnumerator *const m_shellEnumerator;
+	const HWND m_embedder;
 	const std::shared_ptr<concurrencpp::executor> m_enumerationExecutor;
 	const std::shared_ptr<concurrencpp::executor> m_originalExecutor;
 

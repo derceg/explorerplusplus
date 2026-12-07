@@ -7,13 +7,10 @@
 #include "ColumnDataRetrieval.h"
 #include "Config.h"
 #include "DocumentServiceProvider.h"
-#include "FeatureList.h"
 #include "HistoryEntry.h"
 #include "ItemData.h"
 #include "MainResource.h"
 #include "NavigationRequest.h"
-#include "RuntimeHelper.h"
-#include "ShellEnumeratorImpl.h"
 #include "ShellNavigationController.h"
 #include "ShellView.h"
 #include "ViewModes.h"
@@ -26,7 +23,6 @@
 #include <wil/com.h>
 #include <propkey.h>
 #include <propvarutil.h>
-#include <list>
 
 void ShellBrowserImpl::OnNavigationStarted(const NavigationRequest *request)
 {

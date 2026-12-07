@@ -14,12 +14,20 @@ SimulatedFileSystemEnumerator::SimulatedFileSystemEnumerator(SimulatedFileSystem
 
 HRESULT SimulatedFileSystemEnumerator::EnumerateDirectory(PCIDLIST_ABSOLUTE pidlDirectory,
 	ShellItemFilter::ItemType itemType, ShellItemFilter::HiddenItemPolicy hiddenItemPolicy,
-	std::vector<PidlChild> &outputItems, std::stop_token stopToken) const
+	HWND embedder, std::vector<PidlChild> &outputItems, std::stop_token stopToken) const
 {
+	UNREFERENCED_PARAMETER(embedder);
 	UNREFERENCED_PARAMETER(stopToken);
 
 	std::vector<PidlAbsolute> fullPidls;
 	HRESULT hr = m_fileSystem->EnumerateFolder(pidlDirectory, fullPidls);
+
+	// Tests rely on navigations succeeding by default, so a navigation to a non-existent item will
+	// be treated as a success.
+	if (hr == HRESULT_FROM_WIN32(ERROR_NOT_FOUND))
+	{
+		return S_OK;
+	}
 
 	if (FAILED(hr))
 	{

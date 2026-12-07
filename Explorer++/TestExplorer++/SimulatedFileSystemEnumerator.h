@@ -14,9 +14,10 @@ class SimulatedFileSystemEnumerator : public ShellEnumerator
 public:
 	SimulatedFileSystemEnumerator(SimulatedFileSystem *fileSystem);
 
+	// ShellEnumerator
 	HRESULT EnumerateDirectory(PCIDLIST_ABSOLUTE pidlDirectory, ShellItemFilter::ItemType itemType,
-		ShellItemFilter::HiddenItemPolicy hiddenItemPolicy, std::vector<PidlChild> &outputItems,
-		std::stop_token stopToken) const override;
+		ShellItemFilter::HiddenItemPolicy hiddenItemPolicy, HWND embedder,
+		std::vector<PidlChild> &outputItems, std::stop_token stopToken) const override;
 
 private:
 	static bool ShouldIncludeItem(const PidlAbsolute &pidl, ShellItemFilter::ItemType itemType,

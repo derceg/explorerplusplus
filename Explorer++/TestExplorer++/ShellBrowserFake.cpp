@@ -11,23 +11,23 @@
 #include "ShellEnumeratorFake.h"
 #include "ViewModeHelper.h"
 
-ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser, NavigationEvents *navigationEvents,
-	const PreservedShellBrowser &preservedShellBrowser) :
-	ShellBrowserFake(browser, navigationEvents, preservedShellBrowser.folderSettings,
-		preservedShellBrowser.folderColumns)
+ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator *shellEnumerator,
+	NavigationEvents *navigationEvents, const PreservedShellBrowser &preservedShellBrowser) :
+	ShellBrowserFake(browser, shellEnumerator, navigationEvents,
+		preservedShellBrowser.folderSettings, preservedShellBrowser.folderColumns)
 {
 	m_navigationController =
 		std::make_unique<ShellNavigationController>(this, browser, &m_navigationManager,
 			navigationEvents, preservedShellBrowser.history, preservedShellBrowser.currentEntry);
 }
 
-ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser, NavigationEvents *navigationEvents,
-	const FolderSettings &folderSettings, const FolderColumns &initialColumns) :
+ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator *shellEnumerator,
+	NavigationEvents *navigationEvents, const FolderSettings &folderSettings,
+	const FolderColumns &initialColumns) :
 	m_folderSettings(folderSettings),
 	m_folderColumns(initialColumns),
-	m_shellEnumerator(std::make_shared<ShellEnumeratorFake>()),
 	m_inlineExecutor(std::make_shared<concurrencpp::inline_executor>()),
-	m_navigationManager(this, navigationEvents, m_shellEnumerator, m_inlineExecutor,
+	m_navigationManager(this, navigationEvents, shellEnumerator, nullptr, m_inlineExecutor,
 		m_inlineExecutor),
 	m_navigationController(std::make_unique<ShellNavigationController>(this, browser,
 		&m_navigationManager, navigationEvents, CreateSimplePidlForTest(L"c:\\initial_path")))
