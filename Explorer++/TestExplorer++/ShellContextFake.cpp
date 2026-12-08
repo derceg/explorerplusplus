@@ -27,6 +27,11 @@ PidlUpdater *ShellContextFake::GetPidlUpdater()
 	return &m_pidlUpdater;
 }
 
+ShellLinkResolver *ShellContextFake::GetShellLinkResolver()
+{
+	return &m_shellLinkResolver;
+}
+
 SimulatedFileSystem *ShellContextFake::GetFileSystem()
 {
 	return &m_fileSystem;

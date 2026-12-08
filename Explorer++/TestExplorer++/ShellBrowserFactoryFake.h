@@ -8,12 +8,13 @@
 
 class NavigationEvents;
 class ShellEnumerator;
+class ShellLinkResolver;
 
 class ShellBrowserFactoryFake : public ShellBrowserFactory
 {
 public:
 	ShellBrowserFactoryFake(const ShellEnumerator *shellEnumerator,
-		NavigationEvents *navigationEvents);
+		const ShellLinkResolver *shellLinkResolver, NavigationEvents *navigationEvents);
 
 	// ShellBrowserFactory
 	std::unique_ptr<ShellBrowser> Create(BrowserWindow *browser, const PidlAbsolute &initialPidl,
@@ -23,5 +24,6 @@ public:
 
 private:
 	const ShellEnumerator *const m_shellEnumerator;
+	const ShellLinkResolver *const m_shellLinkResolver;
 	NavigationEvents *const m_navigationEvents;
 };

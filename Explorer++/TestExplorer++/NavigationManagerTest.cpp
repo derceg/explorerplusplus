@@ -9,6 +9,7 @@
 #include "PidlTestHelper.h"
 #include "ShellBrowser/NavigationEvents.h"
 #include "ShellEnumeratorFake.h"
+#include "ShellLinkResolverFake.h"
 #include "../Helper/UniqueThreadId.h"
 #include <gtest/gtest.h>
 #include <future>
@@ -21,8 +22,9 @@ protected:
 	NavigationManagerTest() :
 		m_manualExecutorBackground(std::make_shared<concurrencpp::manual_executor>()),
 		m_manualExecutorCurrent(std::make_shared<concurrencpp::manual_executor>()),
-		m_navigationManager(std::make_unique<NavigationManager>(nullptr, &m_navigationEvents,
-			&m_shellEnumerator, nullptr, m_manualExecutorBackground, m_manualExecutorCurrent))
+		m_navigationManager(
+			std::make_unique<NavigationManager>(nullptr, &m_navigationEvents, &m_shellEnumerator,
+				nullptr, &m_shellLinkResolver, m_manualExecutorBackground, m_manualExecutorCurrent))
 	{
 	}
 
@@ -47,6 +49,7 @@ protected:
 
 	NavigationEvents m_navigationEvents;
 	ShellEnumeratorFake m_shellEnumerator;
+	ShellLinkResolverFake m_shellLinkResolver;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorBackground;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorCurrent;
 	std::unique_ptr<NavigationManager> m_navigationManager;

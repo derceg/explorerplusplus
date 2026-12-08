@@ -10,6 +10,7 @@
 #include "ShellBrowser/ShellNavigationController.h"
 #include "ShellBrowserFake.h"
 #include "ShellEnumeratorFake.h"
+#include "ShellLinkResolverFake.h"
 #include "TabEvents.h"
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -21,12 +22,13 @@ class TabTest : public Test
 protected:
 	Tab BuildTab(const Tab::InitialData &initialData = {})
 	{
-		return Tab(
-			std::make_unique<ShellBrowserFake>(&m_browser, &m_shellEnumerator, &m_navigationEvents),
+		return Tab(std::make_unique<ShellBrowserFake>(&m_browser, &m_shellEnumerator,
+					   &m_shellLinkResolver, &m_navigationEvents),
 			&m_browser, nullptr, &m_tabEvents, initialData);
 	}
 
 	ShellEnumeratorFake m_shellEnumerator;
+	ShellLinkResolverFake m_shellLinkResolver;
 	NavigationEvents m_navigationEvents;
 	TabEvents m_tabEvents;
 	BrowserWindowMock m_browser;

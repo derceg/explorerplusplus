@@ -9,6 +9,7 @@
 #include "ShellBrowser/NavigationEvents.h"
 #include "ShellBrowser/NavigationRequestDelegate.h"
 #include "ShellEnumeratorFake.h"
+#include "ShellLinkResolverFake.h"
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
@@ -32,8 +33,8 @@ protected:
 	std::unique_ptr<NavigationRequest> MakeNavigationRequest(const NavigateParams &navigateParams)
 	{
 		return std::make_unique<NavigationRequest>(nullptr, &m_navigationEvents, GetDelegate(),
-			&m_shellEnumerator, nullptr, m_manualExecutorBackground, m_manualExecutorCurrent,
-			navigateParams, m_stopSource.get_token());
+			&m_shellEnumerator, nullptr, &m_shellLinkResolver, m_manualExecutorBackground,
+			m_manualExecutorCurrent, navigateParams, m_stopSource.get_token());
 	}
 
 	std::unique_ptr<NavigationRequest> MakeNavigationRequestForStateTest()
@@ -61,6 +62,7 @@ protected:
 
 	NavigationEvents m_navigationEvents;
 	ShellEnumeratorFake m_shellEnumerator;
+	ShellLinkResolverFake m_shellLinkResolver;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorBackground;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorCurrent;
 	std::stop_source m_stopSource;

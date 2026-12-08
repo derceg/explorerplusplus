@@ -5,6 +5,7 @@
 #pragma once
 
 #include "ShellContext.h"
+#include "ShellLinkResolverFake.h"
 #include "SimulatedFileSystem.h"
 #include "SimulatedFileSystemEnumerator.h"
 #include "SimulatedFileSystemPidlUpdater.h"
@@ -15,9 +16,11 @@ class ShellContextFake : public ShellContext
 public:
 	ShellContextFake();
 
+	// ShellContext
 	ShellEnumerator *GetShellEnumerator() override;
 	DirectoryWatcherFactory *GetDirectoryWatcherFactory() override;
 	PidlUpdater *GetPidlUpdater() override;
+	ShellLinkResolver *GetShellLinkResolver() override;
 
 	SimulatedFileSystem *GetFileSystem();
 
@@ -26,4 +29,5 @@ private:
 	SimulatedFileSystemEnumerator m_shellEnumerator;
 	SimulatedFileSystemWatcherFactory m_directoryWatcherFactory;
 	SimulatedFileSystemPidlUpdater m_pidlUpdater;
+	ShellLinkResolverFake m_shellLinkResolver;
 };

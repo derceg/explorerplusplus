@@ -9,11 +9,12 @@
 #include "NavigationRequestDelegate.h"
 #include "ShellBrowser.h"
 #include "ShellEnumerator.h"
-#include "../Helper/ShellHelper.h"
+#include "ShellLinkResolver.h"
 
 NavigationRequest::NavigationRequest(const ShellBrowser *shellBrowser,
 	NavigationEvents *navigationEvents, NavigationRequestDelegate *delegate,
 	const ShellEnumerator *shellEnumerator, HWND embedder,
+	const ShellLinkResolver *shellLinkResolver,
 	std::shared_ptr<concurrencpp::executor> enumerationExecutor,
 	std::shared_ptr<concurrencpp::executor> originalExecutor, const NavigateParams &navigateParams,
 	std::stop_token stopToken) :
@@ -22,6 +23,7 @@ NavigationRequest::NavigationRequest(const ShellBrowser *shellBrowser,
 	m_delegate(delegate),
 	m_shellEnumerator(shellEnumerator),
 	m_embedder(embedder),
+	m_shellLinkResolver(shellLinkResolver),
 	m_enumerationExecutor(enumerationExecutor),
 	m_originalExecutor(originalExecutor),
 	m_navigateParams(navigateParams),
@@ -94,8 +96,9 @@ concurrencpp::null_result NavigationRequest::StartInternal(WeakPtr<NavigationReq
 {
 	// It's not safe to access this object once the coroutine here has switched to a different
 	// thread, making it necessary to retrieve these values up front.
-	auto shellEnumerator = weakSelf->m_shellEnumerator;
+	auto *shellEnumerator = weakSelf->m_shellEnumerator;
 	auto embedder = weakSelf->m_embedder;
+	auto *shellLinkResolver = weakSelf->m_shellLinkResolver;
 	auto enumerationExecutor = weakSelf->m_enumerationExecutor;
 	auto originalExecutor = weakSelf->m_originalExecutor;
 	auto navigateParams = weakSelf->m_navigateParams;
@@ -124,7 +127,7 @@ concurrencpp::null_result NavigationRequest::StartInternal(WeakPtr<NavigationReq
 	// target directory is then removed, Explorer will try to navigate to the target, without
 	// attempting to resolve the link.
 	PidlAbsolute targetPidl;
-	HRESULT hr = MaybeGetLinkTarget(navigateParams.pidl.Raw(), targetPidl);
+	HRESULT hr = shellLinkResolver->MaybeGetLinkTarget(navigateParams.pidl, targetPidl);
 
 	if (SUCCEEDED(hr))
 	{

@@ -680,6 +680,9 @@
     <ClCompile Include="TreeViewTestApi.cpp">
       <Filter>UI\Views\TreeView</Filter>
     </ClCompile>
+    <ClCompile Include="ShellLinkResolverFake.cpp">
+      <Filter>Shell</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Bookmarks">
@@ -1132,6 +1135,9 @@
     </ClInclude>
     <ClInclude Include="TreeViewTestApi.h">
       <Filter>UI\Views\TreeView</Filter>
+    </ClInclude>
+    <ClInclude Include="ShellLinkResolverFake.h">
+      <Filter>Shell</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

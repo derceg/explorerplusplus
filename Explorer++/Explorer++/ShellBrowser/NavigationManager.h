@@ -16,6 +16,7 @@ class NavigationRequest;
 class ScopedStopSource;
 class ShellBrowser;
 class ShellEnumerator;
+class ShellLinkResolver;
 
 // This class is responsible for managing ongoing navigations and allowing new navigations to be
 // started.
@@ -24,6 +25,7 @@ class NavigationManager : private NavigationRequestDelegate
 public:
 	NavigationManager(const ShellBrowser *shellBrowser, NavigationEvents *navigationEvents,
 		const ShellEnumerator *shellEnumerator, HWND embedder,
+		const ShellLinkResolver *shellLinkResolver,
 		std::shared_ptr<concurrencpp::executor> enumerationExecutor,
 		std::shared_ptr<concurrencpp::executor> originalExecutor);
 	~NavigationManager();
@@ -72,6 +74,7 @@ private:
 	NavigationEvents *const m_navigationEvents;
 	const ShellEnumerator *const m_shellEnumerator;
 	const HWND m_embedder;
+	const ShellLinkResolver *const m_shellLinkResolver;
 	const std::shared_ptr<concurrencpp::executor> m_enumerationExecutor;
 	const std::shared_ptr<concurrencpp::executor> m_originalExecutor;
 

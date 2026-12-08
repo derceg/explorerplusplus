@@ -8,6 +8,7 @@
 #include "PidlUpdaterImpl.h"
 #include "ShellContext.h"
 #include "ShellEnumeratorImpl.h"
+#include "ShellLinkResolverImpl.h"
 #include <concurrencpp/concurrencpp.h>
 #include <memory>
 
@@ -24,9 +25,11 @@ public:
 	ShellEnumerator *GetShellEnumerator() override;
 	DirectoryWatcherFactory *GetDirectoryWatcherFactory() override;
 	PidlUpdater *GetPidlUpdater() override;
+	ShellLinkResolver *GetShellLinkResolver() override;
 
 private:
 	ShellEnumeratorImpl m_shellEnumerator;
 	DirectoryWatcherFactoryImpl m_directoryWatcherFactory;
 	PidlUpdaterImpl m_pidlUpdater;
+	ShellLinkResolverImpl m_shellLinkResolver;
 };

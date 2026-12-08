@@ -16,6 +16,7 @@ class NavigationEvents;
 class NavigationRequestDelegate;
 class ShellBrowser;
 class ShellEnumerator;
+class ShellLinkResolver;
 
 // Manages a single navigation. An instance of this class may be destroyed at any point after
 // `Start` is called.
@@ -35,6 +36,7 @@ public:
 
 	NavigationRequest(const ShellBrowser *shellBrowser, NavigationEvents *navigationEvents,
 		NavigationRequestDelegate *delegate, const ShellEnumerator *shellEnumerator, HWND embedder,
+		const ShellLinkResolver *shellLinkResolver,
 		std::shared_ptr<concurrencpp::executor> enumerationExecutor,
 		std::shared_ptr<concurrencpp::executor> originalExecutor,
 		const NavigateParams &navigateParams, std::stop_token stopToken);
@@ -67,6 +69,7 @@ private:
 	NavigationRequestDelegate *const m_delegate;
 	const ShellEnumerator *const m_shellEnumerator;
 	const HWND m_embedder;
+	const ShellLinkResolver *const m_shellLinkResolver;
 	const std::shared_ptr<concurrencpp::executor> m_enumerationExecutor;
 	const std::shared_ptr<concurrencpp::executor> m_originalExecutor;
 

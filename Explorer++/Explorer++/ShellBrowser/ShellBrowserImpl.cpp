@@ -87,6 +87,7 @@ ShellBrowserImpl::ShellBrowserImpl(const FolderSettings &folderSettings,
 	m_appServices(appServices),
 	m_navigationManager(this, appServices->GetNavigationEvents(),
 		appServices->GetShellContext()->GetShellEnumerator(), m_listView,
+		appServices->GetShellContext()->GetShellLinkResolver(),
 		appServices->GetFeatureList()->IsEnabled(Feature::BackgroundThreadEnumeration)
 			? appServices->GetRuntime()->GetComStaExecutor()
 			: appServices->GetRuntime()->GetInlineExecutor(),

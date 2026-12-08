@@ -1236,6 +1236,7 @@
     <ClCompile Include="PidlUpdaterImpl.cpp" />
     <ClCompile Include="ShellContextImpl.cpp" />
     <ClCompile Include="ShellItemContextMenuHelper.cpp" />
+    <ClCompile Include="ShellLinkResolverImpl.cpp" />
     <ClCompile Include="ShellTreeViewAdapter.cpp" />
     <ClCompile Include="ShellTreeViewNode.cpp" />
     <ClCompile Include="ShellTreeViewV2.cpp" />
@@ -1624,6 +1625,8 @@
     <ClInclude Include="PidlUpdaterImpl.h" />
     <ClInclude Include="ShellContextImpl.h" />
     <ClInclude Include="ShellItemContextMenuHelper.h" />
+    <ClInclude Include="ShellLinkResolver.h" />
+    <ClInclude Include="ShellLinkResolverImpl.h" />
     <ClInclude Include="ShellTreeViewAdapter.h" />
     <ClInclude Include="ShellTreeViewNode.h" />
     <ClInclude Include="ShellTreeViewV2.h" />

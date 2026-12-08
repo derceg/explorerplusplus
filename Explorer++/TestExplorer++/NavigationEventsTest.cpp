@@ -8,6 +8,7 @@
 #include "NavigationRequestDelegateMock.h"
 #include "PidlTestHelper.h"
 #include "ShellEnumeratorFake.h"
+#include "ShellLinkResolverFake.h"
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
@@ -37,8 +38,8 @@ protected:
 		auto pidl = CreateSimplePidlForTest(path);
 		auto navigateParams = NavigateParams::Normal(pidl.Raw());
 		return NavigationRequest{ tab->GetShellBrowser(), &m_navigationEvents, &m_requestDelegate,
-			&m_shellEnumerator, nullptr, m_manualExecutorBackground, m_manualExecutorCurrent,
-			navigateParams, m_stopSource.get_token() };
+			&m_shellEnumerator, nullptr, &m_shellLinkResolver, m_manualExecutorBackground,
+			m_manualExecutorCurrent, navigateParams, m_stopSource.get_token() };
 	}
 
 	BrowserWindowFake *const m_browser1;
@@ -50,6 +51,7 @@ protected:
 
 	NiceMock<NavigationRequestDelegateMock> m_requestDelegate;
 	ShellEnumeratorFake m_shellEnumerator;
+	ShellLinkResolverFake m_shellLinkResolver;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorBackground;
 	const std::shared_ptr<concurrencpp::manual_executor> m_manualExecutorCurrent;
 	std::stop_source m_stopSource;

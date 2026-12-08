@@ -16,16 +16,19 @@
 class BrowserWindow;
 class NavigationEvents;
 struct PreservedShellBrowser;
+class ShellEnumerator;
+class ShellLinkResolver;
 class ShellNavigationController;
 
 class ShellBrowserFake : public ShellBrowser
 {
 public:
 	ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator *shellEnumerator,
-		NavigationEvents *navigationEvents, const PreservedShellBrowser &preservedShellBrowser);
+		const ShellLinkResolver *shellLinkResolver, NavigationEvents *navigationEvents,
+		const PreservedShellBrowser &preservedShellBrowser);
 	ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator *shellEnumerator,
-		NavigationEvents *navigationEvents, const FolderSettings &folderSettings = {},
-		const FolderColumns &initialColumns = {});
+		const ShellLinkResolver *shellLinkResolver, NavigationEvents *navigationEvents,
+		const FolderSettings &folderSettings = {}, const FolderColumns &initialColumns = {});
 	~ShellBrowserFake();
 
 	void NavigateToPath(const std::wstring &path,

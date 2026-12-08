@@ -25,3 +25,8 @@ PidlUpdater *ShellContextImpl::GetPidlUpdater()
 {
 	return &m_pidlUpdater;
 }
+
+ShellLinkResolver *ShellContextImpl::GetShellLinkResolver()
+{
+	return &m_shellLinkResolver;
+}

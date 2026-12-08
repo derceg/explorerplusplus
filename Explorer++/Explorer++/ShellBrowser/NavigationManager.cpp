@@ -14,12 +14,14 @@
 
 NavigationManager::NavigationManager(const ShellBrowser *shellBrowser,
 	NavigationEvents *navigationEvents, const ShellEnumerator *shellEnumerator, HWND embedder,
+	const ShellLinkResolver *shellLinkResolver,
 	std::shared_ptr<concurrencpp::executor> enumerationExecutor,
 	std::shared_ptr<concurrencpp::executor> originalExecutor) :
 	m_shellBrowser(shellBrowser),
 	m_navigationEvents(navigationEvents),
 	m_shellEnumerator(shellEnumerator),
 	m_embedder(embedder),
+	m_shellLinkResolver(shellLinkResolver),
 	m_enumerationExecutor(enumerationExecutor),
 	m_originalExecutor(originalExecutor),
 	m_scopedStopSource(std::make_unique<ScopedStopSource>())
@@ -32,7 +34,8 @@ void NavigationManager::StartNavigation(const NavigateParams &navigateParams)
 {
 	auto navigationRequest = std::make_unique<NavigationRequest>(m_shellBrowser, m_navigationEvents,
 		static_cast<NavigationRequestDelegate *>(this), m_shellEnumerator, m_embedder,
-		m_enumerationExecutor, m_originalExecutor, navigateParams, m_scopedStopSource->GetToken());
+		m_shellLinkResolver, m_enumerationExecutor, m_originalExecutor, navigateParams,
+		m_scopedStopSource->GetToken());
 	auto *rawNavigationRequest = navigationRequest.get();
 	m_pendingNavigations.push_back(std::move(navigationRequest));
 
