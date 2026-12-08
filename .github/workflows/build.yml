@@ -2,9 +2,13 @@ name: Build
 
 on:
   push:
-    branches: [ "master" ]
+    branches:
+      - master
+    tags:
+      - 'version-[0-9]+.[0-9]+.[0-9]+'
   pull_request:
-    branches: [ "master" ]
+    branches:
+      - master
 
 permissions: {}
 
@@ -30,6 +34,11 @@ jobs:
           $environment = switch -Regex ('${{ github.ref }}') {
             '^refs/heads/master$' {
               'dev'
+              break
+            }
+
+            '^refs/tags/version-[0-9]+\.[0-9]+\.[0-9]+$' {
+              'stable'
               break
             }
 
