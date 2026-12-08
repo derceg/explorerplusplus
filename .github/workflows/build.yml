@@ -31,7 +31,7 @@ jobs:
         id: classify
         shell: pwsh
         run: |
-          $environment = switch -Regex ('${{ github.ref }}') {
+          $environment = switch -Regex ($env:GITHUB_REF) {
             '^refs/heads/master$' {
               'dev'
               break
@@ -165,11 +165,47 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-  deploy:
-    name: Deploy
+  prepare-deployment:
+    name: Prepare deployment assets
     needs:
       - before-build
       - build
+    if: needs.before-build.outputs.deployment-environment != ''
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          path: build-artifacts
+
+      - name: Prepare deployment assets
+        shell: pwsh
+        run: |
+          ./.github/prepare_deployment.ps1 `
+            -ArtifactDirectory build-artifacts `
+            -DeploymentDirectory deployment `
+            -DeploymentEnvironment '${{ needs.before-build.outputs.deployment-environment }}'
+
+      - name: Upload prepared assets
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Explorer++.DeploymentAssets
+          path: deployment
+          if-no-files-found: error
+          compression-level: 0
+
+  deploy-to-s3:
+    name: Deploy to S3
+    needs:
+      - before-build
+      - prepare-deployment
     if: needs.before-build.outputs.deployment-environment != ''
     runs-on: ubuntu-latest
 
@@ -184,9 +220,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Download artifacts
+      - name: Download prepared assets
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
+          name: Explorer++.DeploymentAssets
           path: deployment
 
       - name: Configure AWS credentials
@@ -198,7 +235,37 @@ jobs:
       - name: Deploy
         shell: pwsh
         run: |
-          ./.github/deploy.ps1 `
+          ./.github/deploy_to_s3.ps1 `
             -DeploymentDirectory deployment `
             -BucketPathPrefix '${{ vars.S3_PREFIX }}' `
-            -BuildNumber '${{ needs.before-build.outputs.build-number }}'
+            -BuildNumber '${{ needs.before-build.outputs.build-number }}' `
+            -DeploymentEnvironment '${{ needs.before-build.outputs.deployment-environment }}'
+
+  draft-github-release:
+    name: Draft GitHub release
+    needs:
+      - before-build
+      - prepare-deployment
+    if: needs.before-build.outputs.deployment-environment == 'stable'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download prepared assets
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: Explorer++.DeploymentAssets
+          path: deployment
+
+      - name: Create release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Explorer++ ${GITHUB_REF_NAME#version-}" \
+            --verify-tag \
+            --draft \
+            deployment/*

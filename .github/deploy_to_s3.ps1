@@ -6,16 +6,23 @@ param(
     [string] $BucketPathPrefix,
 
     [Parameter(Mandatory)]
-    [string] $BuildNumber
+    [string] $BuildNumber,
+
+    [Parameter(Mandatory)]
+    [ValidateSet('dev', 'stable')]
+    [string] $DeploymentEnvironment
 )
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
-function Get-FullVersionNumber {
+function Get-DeploymentVersion {
     param(
         [Parameter(Mandatory)]
-        [string] $BuildNumber
+        [string] $BuildNumber,
+
+        [Parameter(Mandatory)]
+        [string] $DeploymentEnvironment
     )
 
     [xml] $versionProps = Get-Content -LiteralPath 'Explorer++/VersionNumber.props' -Raw
@@ -32,8 +39,11 @@ function Get-FullVersionNumber {
         $propertyGroup.ExplorerPlusPlusMajorVersion
         $propertyGroup.ExplorerPlusPlusMinorVersion
         $propertyGroup.ExplorerPlusPlusMicroVersion
-        $BuildNumber
     )
+
+    if ($DeploymentEnvironment -eq 'dev') {
+        $components += $BuildNumber
+    }
 
     if ($components | Where-Object { $_ -notmatch '^\d+$' }) {
         throw 'All version components must be unsigned integers'
@@ -67,38 +77,12 @@ if ($BuildNumber -eq 0) {
     throw "Invalid build number"
 }
 
-$fullVersion = Get-FullVersionNumber -BuildNumber $BuildNumber
+$deploymentVersion = Get-DeploymentVersion -BuildNumber $BuildNumber -DeploymentEnvironment $DeploymentEnvironment
 
-$artifactsToDeploy = @(
-    'Explorer++.Release.Win32/explorerpp_x86.zip'
-    'Explorer++.Release.Win32/explorerpp_x86_setup.msi'
-    'Explorer++.Release.Win32/explorerpp_translations.zip'
-    'Explorer++.Release.Win32/explorerpp_x86_symbols.zip'
-
-    'Explorer++.Release.x64/explorerpp_x64.zip'
-    'Explorer++.Release.x64/explorerpp_x64_setup.msi'
-    'Explorer++.Release.x64/explorerpp_x64_symbols.zip'
-
-    'Explorer++.Release.ARM64/explorerpp_arm64.zip'
-    'Explorer++.Release.ARM64/explorerpp_arm64_symbols.zip'
-)
-
-$artifactsToDeploy = $artifactsToDeploy | ForEach-Object {
-    Join-Path $DeploymentDirectory $_
-}
-
-# It's necessary for each artifact listed above to exist for a deployment to take place. If any of the artifacts are
-# missing, the deployment as a whole is invalid.
-foreach ($artifact in $artifactsToDeploy) {
-    if (!(Test-Path -LiteralPath $artifact -PathType Leaf)) {
-        throw "Required deployment artifact not found: $artifact"
-    }
-}
-
-foreach ($artifact in $artifactsToDeploy) {
-    Copy-ToS3 -Source $artifact -DestinationPrefix "$BucketPathPrefix/$fullVersion"
+foreach ($artifact in Get-ChildItem -LiteralPath $DeploymentDirectory -File) {
+    Copy-ToS3 -Source $artifact.FullName -DestinationPrefix "$BucketPathPrefix/$deploymentVersion"
 }
 
 $latestVersionPath = Join-Path $DeploymentDirectory 'latest_version.txt'
-$fullVersion | Out-File -NoNewline $latestVersionPath
+$deploymentVersion | Out-File -NoNewline $latestVersionPath
 Copy-ToS3 -Source $latestVersionPath -DestinationPrefix $BucketPathPrefix -AllowOverwrite
