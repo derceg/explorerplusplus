@@ -7,6 +7,7 @@
 #include "ViewBase.h"
 
 class TabBarBackingViewDelegate;
+class TabBarView;
 class ThemeManager;
 
 class TabBarBackingView : public ViewBase
@@ -15,6 +16,8 @@ public:
 	TabBarBackingView(ViewBase *parent, const ThemeManager *themeManager);
 
 	void SetDelegate(TabBarBackingViewDelegate *delegate);
+
+	void SetTabBarView(TabBarView *tabBarView);
 
 private:
 	static constexpr wchar_t CLASS_NAME[] = L"Explorer++TabBackingWindowClass";
@@ -31,7 +34,9 @@ private:
 	void OnPaint();
 	void OnPrintClient(HDC hdc);
 	void PerformPaint(const PAINTSTRUCT &ps);
+	void OnSize(int width, int height);
 
 	const ThemeManager *const m_themeManager;
 	TabBarBackingViewDelegate *m_delegate = nullptr;
+	TabBarView *m_tabBarView = nullptr;
 };

@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "TabBarBackingView.h"
 #include "TabBarBackingViewDelegate.h"
+#include "TabBarView.h"
 #include "ThemeManager.h"
 #include "../Helper/WindowSubclass.h"
 #include <memory>
@@ -51,6 +52,11 @@ void TabBarBackingView::SetDelegate(TabBarBackingViewDelegate *delegate)
 	m_delegate = delegate;
 }
 
+void TabBarBackingView::SetTabBarView(TabBarView *tabBarView)
+{
+	m_tabBarView = tabBarView;
+}
+
 LRESULT TabBarBackingView::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	switch (msg)
@@ -72,6 +78,10 @@ LRESULT TabBarBackingView::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
 
 	case WM_PRINTCLIENT:
 		OnPrintClient(reinterpret_cast<HDC>(wParam));
+		return 0;
+
+	case WM_SIZE:
+		OnSize(LOWORD(lParam), HIWORD(lParam));
 		return 0;
 	}
 
@@ -124,4 +134,14 @@ void TabBarBackingView::PerformPaint(const PAINTSTRUCT &ps)
 	auto res = FillRect(ps.hdc, &ps.rcPaint,
 		m_themeManager->GetCurrentColorProvider()->GetTabBarBackgroundBrush());
 	DCHECK(res);
+}
+
+void TabBarBackingView::OnSize(int width, int height)
+{
+	if (m_tabBarView)
+	{
+		auto res = SetWindowPos(m_tabBarView->GetHWND(), nullptr, 0, 0, width, height,
+			SWP_SHOWWINDOW | SWP_NOZORDER);
+		DCHECK(res);
+	}
 }

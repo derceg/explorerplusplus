@@ -6,31 +6,15 @@
 #include "Explorer++.h"
 #include "AppServices.h"
 #include "BrowserCommands.h"
-#include "BrowserList.h"
-#include "BrowserPaneView.h"
 #include "Config.h"
-#include "DisplayWindowView.h"
 #include "FeatureList.h"
-#include "FoldersPaneView.h"
-#include "MainRebarView.h"
-#include "MainResource.h"
-#include "Runtime.h"
 #include "SelectColumnsDialog.h"
 #include "ShellBrowser/NavigateParams.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
 #include "ShellBrowser/ShellNavigationController.h"
-#include "StatusBar.h"
-#include "StatusBarView.h"
 #include "TabBar.h"
-#include "TabBarBacking.h"
-#include "TabBarBackingView.h"
-#include "../Helper/DpiCompatibility.h"
 #include "../Helper/ShellHelper.h"
-#include "../Helper/WindowHelper.h"
-#include <boost/range/adaptor/map.hpp>
 #include <glog/logging.h>
-#include <wil/resource.h>
-#include <algorithm>
 
 void Explorerplusplus::OpenDefaultItem(OpenFolderDisposition openFolderDisposition)
 {
@@ -233,241 +217,6 @@ void Explorerplusplus::OpenFileItem(PCIDLIST_ABSOLUTE pidlItem, const std::wstri
 		shellBrowser->InVirtualFolder() ? L"" : shellBrowser->GetDirectoryPath().c_str());
 }
 
-void Explorerplusplus::OnSize(UINT state)
-{
-	if (state == SIZE_MINIMIZED)
-	{
-		// There's no need to update the layout when the window is being minimized.
-		return;
-	}
-
-	UpdateLayout();
-}
-
-concurrencpp::null_result Explorerplusplus::ScheduleUpdateLayout(WeakPtr<Explorerplusplus> self,
-	Runtime *runtime)
-{
-	// This function is designed to be called from the UI thread and the call here will also resume
-	// on the UI thread. Rather than immediately resuming, however, this call will result in a
-	// message being posted. Therefore, this function will only resume once the message has been
-	// processed.
-	co_await concurrencpp::resume_on(runtime->GetUiThreadExecutor());
-
-	if (!self)
-	{
-		co_return;
-	}
-
-	self->UpdateLayout();
-}
-
-void Explorerplusplus::UpdateLayout()
-{
-	if (GetLifecycleState() != LifecycleState::Main)
-	{
-		return;
-	}
-
-#if DCHECK_IS_ON()
-	// When updating the size of a control below (e.g. the main rebar control), it's possible that
-	// another layout may be requested. That layout, however, shouldn't occur in the middle of an
-	// existing layout operation, but should instead be scheduled to run at a future point.
-	DCHECK(!m_performingLayout);
-	m_performingLayout = true;
-	auto resetPerformingLayout = wil::scope_exit([this]() { m_performingLayout = false; });
-#endif
-
-	RECT mainWindowRect;
-	GetClientRect(m_view.GetHWND(), &mainWindowRect);
-
-	int mainWindowWidth = GetRectWidth(&mainWindowRect);
-	int mainWindowHeight = GetRectHeight(&mainWindowRect);
-
-	int indentBottom = 0;
-	int indentTop = 0;
-	int indentRight = 0;
-	int indentLeft = 0;
-
-	auto &dpiCompatibility = DpiCompatibility::GetInstance();
-
-	m_treeViewWidth = std::clamp(m_treeViewWidth,
-		dpiCompatibility.ScaleValue(m_view.GetFoldersPaneView()->GetHWND(), TREEVIEW_MINIMUM_WIDTH),
-		static_cast<int>(TREEVIEW_MAXIMUM_WIDTH_PERCENTAGE * mainWindowWidth));
-	m_displayWindowWidth = std::max(m_displayWindowWidth,
-		dpiCompatibility.ScaleValue(m_view.GetDisplayWindowView()->GetHWND(),
-			DISPLAY_WINDOW_MINIMUM_WIDTH));
-	m_displayWindowHeight = std::max(m_displayWindowHeight,
-		dpiCompatibility.ScaleValue(m_view.GetDisplayWindowView()->GetHWND(),
-			DISPLAY_WINDOW_MINIMUM_HEIGHT));
-
-	auto *mainRebarView = m_view.GetMainRebarView();
-	auto rebarHeight = mainRebarView->GetHeight();
-	SetWindowPos(mainRebarView->GetHWND(), nullptr, 0, 0, mainWindowWidth, rebarHeight,
-		SWP_NOZORDER | SWP_NOMOVE);
-
-	int indentRebar = rebarHeight;
-
-	if (m_config->showStatusBar.get())
-	{
-		RECT statusBarRect;
-		GetWindowRect(m_statusBar->GetView()->GetHWND(), &statusBarRect);
-		indentBottom += GetRectHeight(&statusBarRect);
-	}
-
-	if (m_config->showDisplayWindow.get())
-	{
-		if (m_config->displayWindowVertical.get())
-		{
-			indentRight += m_displayWindowWidth;
-		}
-		else
-		{
-			indentBottom += m_displayWindowHeight;
-		}
-	}
-
-	if (m_config->showFolders.get())
-	{
-		indentLeft = m_treeViewWidth;
-	}
-
-	// Since the display area is indicated to start at (0, 0), displayRect.top will contain the
-	// height of the tab control above the display area.
-	RECT displayRect = { 0, 0, 0, 0 };
-	TabCtrl_AdjustRect(GetActivePane()->GetTabBar()->GetView()->GetHWND(), true, &displayRect);
-	int tabWindowHeight = std::abs(displayRect.top);
-
-	indentTop = indentRebar;
-
-	if (m_bShowTabBar)
-	{
-		if (!m_config->showTabBarAtBottom.get())
-		{
-			indentTop += tabWindowHeight;
-		}
-	}
-
-	/* <---- Tab control + backing ----> */
-
-	int tabBackingLeft;
-	int tabBackingWidth;
-
-	if (m_config->extendTabControl.get())
-	{
-		tabBackingLeft = 0;
-		tabBackingWidth = mainWindowWidth;
-	}
-	else
-	{
-		tabBackingLeft = indentLeft;
-		tabBackingWidth = mainWindowWidth - indentLeft - indentRight;
-	}
-
-	UINT showFlags = (m_bShowTabBar ? SWP_SHOWWINDOW : SWP_HIDEWINDOW) | SWP_NOZORDER;
-
-	int tabTop;
-
-	if (!m_config->showTabBarAtBottom.get())
-	{
-		tabTop = indentRebar;
-	}
-	else
-	{
-		tabTop = mainWindowHeight - indentBottom - tabWindowHeight;
-	}
-
-	/* If we're showing the tab bar at the bottom of the listview,
-	the only thing that will change is the top coordinate. */
-	SetWindowPos(m_view.GetBrowserPaneView()->GetTabBarBackingView()->GetHWND(), nullptr,
-		tabBackingLeft, tabTop, tabBackingWidth, tabWindowHeight, showFlags);
-
-	SetWindowPos(GetActivePane()->GetTabBar()->GetView()->GetHWND(), nullptr, 0, 0, tabBackingWidth,
-		tabWindowHeight, SWP_SHOWWINDOW | SWP_NOZORDER);
-
-	int foldersPaneTop;
-
-	if (m_config->extendTabControl.get() && !m_config->showTabBarAtBottom.get())
-	{
-		foldersPaneTop = indentTop;
-	}
-	else
-	{
-		foldersPaneTop = indentRebar;
-	}
-
-	/* <---- Folders pane + child windows ----> */
-
-	int foldersPaneHeight;
-
-	if (m_config->extendTabControl.get() && m_config->showTabBarAtBottom.get() && m_bShowTabBar)
-	{
-		foldersPaneHeight = mainWindowHeight - indentBottom - foldersPaneTop - tabWindowHeight;
-	}
-	else
-	{
-		foldersPaneHeight = mainWindowHeight - indentBottom - foldersPaneTop;
-	}
-
-	SetWindowPos(m_view.GetFoldersPaneView()->GetHWND(), nullptr, 0, foldersPaneTop,
-		m_treeViewWidth, foldersPaneHeight,
-		(m_config->showFolders.get() ? SWP_SHOWWINDOW : SWP_HIDEWINDOW) | SWP_NOZORDER);
-
-	/* <---- Display window ----> */
-
-	UINT displayWindowShowFlags =
-		(m_config->showDisplayWindow.get() ? SWP_SHOWWINDOW : SWP_HIDEWINDOW) | SWP_NOZORDER;
-
-	if (m_config->displayWindowVertical.get())
-	{
-		SetWindowPos(m_view.GetDisplayWindowView()->GetHWND(), nullptr,
-			mainWindowWidth - indentRight, indentRebar, m_displayWindowWidth,
-			mainWindowHeight - indentRebar - indentBottom, displayWindowShowFlags);
-	}
-	else
-	{
-		SetWindowPos(m_view.GetDisplayWindowView()->GetHWND(), nullptr, 0,
-			mainWindowHeight - indentBottom, mainWindowWidth, m_displayWindowHeight,
-			displayWindowShowFlags);
-	}
-
-	/* <---- ALL listview windows ----> */
-
-	for (auto &tab : GetActivePane()->GetTabBar()->GetAllTabs() | boost::adaptors::map_values)
-	{
-		showFlags = SWP_NOZORDER;
-
-		if (GetActivePane()->GetTabBar()->IsTabSelected(*tab))
-		{
-			showFlags |= SWP_SHOWWINDOW;
-		}
-
-		int width = mainWindowWidth - indentLeft - indentRight;
-		int height = mainWindowHeight - indentBottom - indentTop;
-
-		if (m_config->showTabBarAtBottom.get() && m_bShowTabBar)
-		{
-			height -= tabWindowHeight;
-		}
-
-		SetWindowPos(tab->GetShellBrowser()->GetView()->GetHWND(), NULL, indentLeft, indentTop,
-			width, height, showFlags);
-	}
-
-	/* <---- Status bar ----> */
-
-	RECT statusBarRect;
-	GetWindowRect(m_statusBar->GetView()->GetHWND(), &statusBarRect);
-
-	UINT statusBarShowFlags =
-		(m_config->showStatusBar.get() ? SWP_SHOWWINDOW : SWP_HIDEWINDOW) | SWP_NOZORDER;
-	SetWindowPos(m_statusBar->GetView()->GetHWND(), nullptr, 0,
-		mainWindowHeight - GetRectHeight(&statusBarRect), mainWindowWidth,
-		GetRectHeight(&statusBarRect), statusBarShowFlags);
-
-	auto res = RedrawWindow(m_view.GetHWND(), nullptr, nullptr, RDW_ALLCHILDREN | RDW_UPDATENOW);
-	CHECK(res);
-}
-
 void Explorerplusplus::OnCloneWindow()
 {
 	std::wstring currentDirectory = GetActiveShellBrowser()->GetDirectoryPath();
@@ -489,4 +238,35 @@ void Explorerplusplus::OnSelectColumns()
 	auto *selectColumnsDialog = SelectColumnsDialog::Create(m_resourceLoader, m_view.GetHWND(),
 		GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowserImpl());
 	selectColumnsDialog->ShowModalDialog();
+}
+
+/* Creates a new tab. If a folder is selected, that folder is opened in a new
+ * tab, else the default directory is opened. */
+void Explorerplusplus::OnNewTab()
+{
+	const Tab &selectedTab = GetActivePane()->GetTabBar()->GetSelectedTab();
+	int selectionIndex = ListView_GetNextItem(selectedTab.GetShellBrowserImpl()->GetListView(), -1,
+		LVNI_FOCUSED | LVNI_SELECTED);
+
+	if (selectionIndex != -1)
+	{
+		auto fileFindData = selectedTab.GetShellBrowserImpl()->GetItemFileFindData(selectionIndex);
+
+		/* If the selected item is a folder, open that folder in a new tab, else
+		 * just use the default new tab directory. */
+		if (WI_IsFlagSet(fileFindData.dwFileAttributes, FILE_ATTRIBUTE_DIRECTORY))
+		{
+			auto pidl = selectedTab.GetShellBrowserImpl()->GetItemCompleteIdl(selectionIndex);
+			const auto &cols = selectedTab.GetShellBrowserImpl()->GetAllColumnSets();
+
+			auto navigateParams = NavigateParams::Normal(pidl.get());
+			GetActivePane()->GetTabBar()->CreateNewTab(navigateParams, { .selected = true },
+				nullptr, &cols);
+			return;
+		}
+	}
+
+	/* Either no items are selected, or the focused + selected item was not a
+	 * folder; open the default tab directory. */
+	GetActivePane()->GetTabBar()->CreateNewTabInDefaultDirectory({ .selected = true });
 }

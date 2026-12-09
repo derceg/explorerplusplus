@@ -74,6 +74,12 @@ public:
 
 	virtual bool IsAutoArrangeEnabled() const = 0;
 	virtual void SetAutoArrangeEnabled(bool enabled) = 0;
+
+	// When auto arrange is turned off, the icons will be positioned to match the width of the
+	// window at the time of insertion. Calling this will cause the icons to arrange themselves
+	// based on the current width of the window.
+	virtual void ArrangeIcons() = 0;
+
 	virtual bool CanAutoSizeColumns() const = 0;
 	virtual void AutoSizeColumns() = 0;
 	virtual void SaveColumnLayoutAsDefault() = 0;

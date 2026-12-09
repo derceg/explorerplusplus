@@ -5,13 +5,16 @@
 #include "stdafx.h"
 #include "LayoutHelper.h"
 #include "WindowHelper.h"
+#include <algorithm>
 
-HorizontalLayout::HorizontalLayout(const RECT &bounds) : m_remaining(bounds)
+LayoutRect::LayoutRect(const RECT &bounds) : m_remaining(bounds)
 {
 }
 
-RECT HorizontalLayout::TakeLeft(int width)
+RECT LayoutRect::TakeLeft(int width)
 {
+	width = std::min(width, GetRectWidth(&m_remaining));
+
 	RECT result = m_remaining;
 	result.right = result.left + width;
 
@@ -20,8 +23,22 @@ RECT HorizontalLayout::TakeLeft(int width)
 	return result;
 }
 
-RECT HorizontalLayout::TakeRight(int width)
+RECT LayoutRect::TakeTop(int height)
 {
+	height = std::min(height, GetRectHeight(&m_remaining));
+
+	RECT result = m_remaining;
+	result.bottom = result.top + height;
+
+	m_remaining.top += height;
+
+	return result;
+}
+
+RECT LayoutRect::TakeRight(int width)
+{
+	width = std::min(width, GetRectWidth(&m_remaining));
+
 	RECT result = m_remaining;
 	result.left = result.right - width;
 
@@ -30,7 +47,19 @@ RECT HorizontalLayout::TakeRight(int width)
 	return result;
 }
 
-RECT HorizontalLayout::Remaining() const
+RECT LayoutRect::TakeBottom(int height)
+{
+	height = std::min(height, GetRectHeight(&m_remaining));
+
+	RECT result = m_remaining;
+	result.top = result.bottom - height;
+
+	m_remaining.bottom -= height;
+
+	return result;
+}
+
+RECT LayoutRect::GetRemaining() const
 {
 	return m_remaining;
 }

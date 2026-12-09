@@ -10,9 +10,9 @@
 #include "ApplicationToolbar.h"
 #include "Bookmarks/UI/BookmarksToolbar.h"
 #include "BrowserList.h"
+#include "ColumnStorage.h"
 #include "Config.h"
 #include "DisplayWindow.h"
-#include "DisplayWindowView.h"
 #include "DrivesToolbar.h"
 #include "EventScope.h"
 #include "FmtWrapper.h"
@@ -26,6 +26,7 @@
 #include "RebarBandStorageData.h"
 #include "ResourceLoader.h"
 #include "Runtime.h"
+#include "ShellBrowser/NavigateParams.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
 #include "ShellTreeView/ShellTreeView.h"
 #include "StatusBar.h"
@@ -33,10 +34,9 @@
 #include "TabRestorer.h"
 #include "TabStorage.h"
 #include "WindowStorage.h"
-#include "../Helper/MenuHelper.h"
-#include "../Helper/WindowHelper.h"
 #include "../Helper/WindowSubclass.h"
 #include <fmt/xchar.h>
+#include <ranges>
 
 Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData,
 	ShellBrowserFactory *shellBrowserFactory, AppServices *appServices,
@@ -50,20 +50,15 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData,
 	m_shellBrowserEvents(appServices->GetShellBrowserEvents()),
 	m_navigationEvents(appServices->GetNavigationEvents()),
 	m_resourceLoader(appServices->GetResourceLoader()),
-	m_view(this, storageData.bounds, appServices),
+	m_view(this, storageData.bounds,
+		{ storageData.treeViewWidth, storageData.displayWindowWidth,
+			storageData.displayWindowHeight },
+		appServices),
 	m_commandController(this, appServices),
 	m_applicationExecutor(this),
 	m_taskbarTabManager(this, m_appServices,
 		[]() { return wil::CoCreateInstanceNoThrow<ITaskbarList4>(CLSID_TaskbarList); })
 {
-	m_bShowTabBar = true;
-
-	m_treeViewWidth = storageData.treeViewWidth;
-	m_displayWindowWidth = storageData.displayWindowWidth;
-	m_displayWindowHeight = storageData.displayWindowHeight;
-
-	SetUpLayoutConfigListeners();
-
 	m_mainWindowSubclass = std::make_unique<WindowSubclass>(m_view.GetHWND(),
 		std::bind_front(&Explorerplusplus::WindowProcedure, this));
 
@@ -78,45 +73,52 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData,
 
 Explorerplusplus::~Explorerplusplus() = default;
 
-void Explorerplusplus::SetUpLayoutConfigListeners()
-{
-	m_connections.push_back(
-		m_config->showStatusBar.addObserver(std::bind(&Explorerplusplus::UpdateLayout, this)));
-	m_connections.push_back(
-		m_config->showFolders.addObserver(std::bind(&Explorerplusplus::UpdateLayout, this)));
-	m_connections.push_back(
-		m_config->showDisplayWindow.addObserver(std::bind(&Explorerplusplus::UpdateLayout, this)));
-	m_connections.push_back(m_config->displayWindowVertical.addObserver(
-		std::bind(&Explorerplusplus::UpdateLayout, this)));
-}
-
 void Explorerplusplus::Initialize(const WindowStorageData &storageData,
 	ShellBrowserFactory *shellBrowserFactory)
 {
+	InitializeTabObservers();
+
 	InitializeMainMenu();
+	CreateMainRebarAndChildren(storageData);
+	CreateFolderControls();
+
+	m_browserPane = std::make_unique<BrowserPane>(m_view.GetBrowserPaneView(), this,
+		shellBrowserFactory, m_appServices);
+
+	m_displayWindow =
+		std::make_unique<DisplayWindow>(m_view.GetDisplayWindowView(), this, m_appServices);
 
 	m_statusBar = std::make_unique<StatusBar>(m_view.GetStatusBarView(), this, m_config,
 		m_tabEvents, m_shellBrowserEvents, m_navigationEvents, m_resourceLoader);
 
-	CreateMainRebarAndChildren(storageData);
-	CreateDisplayWindow();
-	InitializeTabObservers();
-	InitializeTabs(shellBrowserFactory);
-	CreateFolderControls();
-
-	/* All child windows MUST be resized before
-	any listview changes take place. If auto arrange
-	is turned off in the listview, when it is
-	initially sized, all current items will lock
-	to the current width. The only was to unlock
-	them from this width is to turn auto arrange back on.
-	Therefore, the listview MUST be set to the correct
-	size initially. */
-	UpdateLayout();
-
 	CreateInitialTabs(storageData);
 
 	SetLifecycleState(LifecycleState::Main);
+
+	for (auto &tab : GetActivePane()->GetTabBar()->GetAllTabs() | std::views::values)
+	{
+		auto *shellBrowser = tab->GetShellBrowser();
+
+		if (shellBrowser->GetFolderSettings().autoArrangeEnabled)
+		{
+			continue;
+		}
+
+		// When auto arrange is off, items won't be arranged automatically. That means that items
+		// will be positioned to match the initial width of the window. As the layout will change
+		// after the tabs have been created, it's necessary to manually trigger an arrange call
+		// here.
+		shellBrowser->ArrangeIcons();
+	}
+}
+
+void Explorerplusplus::InitializeTabObservers()
+{
+	m_connections.push_back(m_tabEvents->AddPreRemovalObserver(
+		std::bind_front(&Explorerplusplus::OnTabPreRemoval, this), TabEventScope::ForBrowser(*this),
+		boost::signals2::at_back));
+	m_connections.push_back(m_tabEvents->AddRemovedObserver(
+		std::bind_front(&Explorerplusplus::OnTabRemoved, this), TabEventScope::ForBrowser(*this)));
 }
 
 void Explorerplusplus::InitializeMainMenu()
@@ -130,15 +132,22 @@ void Explorerplusplus::InitializeMainMenu()
 
 void Explorerplusplus::CreateMainRebarAndChildren(const WindowStorageData &storageData)
 {
-	auto *mainRebarView = m_view.GetMainRebarView();
-	m_connections.push_back(
-		mainRebarView->heightChangedSignal.AddObserver([this] { OnMainRebarHeightChanged(); }));
+	m_mainToolbar = std::make_unique<MainToolbar>(m_view.GetMainToolbarView(),
+		storageData.mainToolbarLayout, this, m_appServices, m_appServices->GetShellIconLoader());
 
-	CreateMainToolbar(storageData.mainToolbarLayout);
-	CreateAddressBar();
-	CreateBookmarksToolbar();
-	CreateDrivesToolbar();
-	CreateApplicationToolbar();
+	m_addressBar = std::make_unique<AddressBar>(m_view.GetAddressBarView(), this, m_tabEvents,
+		m_shellBrowserEvents, m_navigationEvents, m_appServices->GetRuntime(),
+		m_appServices->GetIconFetcher());
+
+	m_bookmarksToolbar =
+		std::make_unique<BookmarksToolbar>(m_view.GetBookmarksToolbarView(), this, m_appServices);
+
+	m_drivesToolbar = std::make_unique<DrivesToolbar>(m_view.GetDrivesToolbarView(),
+		m_appServices->GetDriveModel(), this, m_acceleratorManager, m_resourceLoader);
+
+	m_applicationToolbar = std::make_unique<Applications::ApplicationToolbar>(
+		m_view.GetApplicationToolbarView(), m_appServices->GetApplicationModel(),
+		&m_applicationExecutor, this, m_acceleratorManager, m_resourceLoader);
 
 	std::vector<MainRebar::BandDefinition> bandDefinitions = {
 		{ REBAR_BAND_ID_MAIN_TOOLBAR, m_mainToolbar.get(), &m_config->showMainToolbar,
@@ -153,80 +162,18 @@ void Explorerplusplus::CreateMainRebarAndChildren(const WindowStorageData &stora
 			&m_config->showApplicationToolbar, ToolbarOptionsMenu::Source::ApplicationToolbar },
 	};
 
-	m_mainRebar = std::make_unique<MainRebar>(mainRebarView, bandDefinitions,
+	m_mainRebar = std::make_unique<MainRebar>(m_view.GetMainRebarView(), bandDefinitions,
 		storageData.mainRebarInfo, this, m_appServices);
 }
 
-void Explorerplusplus::OnMainRebarHeightChanged()
+void Explorerplusplus::CreateFolderControls()
 {
-	// This notification can be dispatched within the middle of an existing layout operation (if the
-	// height of the rebar is updated). To avoid making re-entrant layout calls, the layout update
-	// will be scheduled, instead of being immediately invoked.
-	ScheduleUpdateLayout(m_weakPtrFactory.GetWeakPtr(), m_appServices->GetRuntime());
-}
+	auto *foldersPaneView = m_view.GetFoldersPaneView();
+	m_foldersPane = std::make_unique<FoldersPane>(foldersPaneView, m_config, this,
+		m_acceleratorManager, m_resourceLoader);
 
-void Explorerplusplus::CreateMainToolbar(const std::optional<MainToolbarLayout> &initialLayout)
-{
-	m_mainToolbar = std::make_unique<MainToolbar>(m_view.GetMainToolbarView(), initialLayout, this,
-		m_appServices, m_appServices->GetShellIconLoader());
-}
-
-void Explorerplusplus::CreateAddressBar()
-{
-	m_addressBar = std::make_unique<AddressBar>(m_view.GetAddressBarView(), this, m_tabEvents,
-		m_shellBrowserEvents, m_navigationEvents, m_appServices->GetRuntime(),
-		m_appServices->GetIconFetcher());
-}
-
-void Explorerplusplus::CreateBookmarksToolbar()
-{
-	m_bookmarksToolbar =
-		std::make_unique<BookmarksToolbar>(m_view.GetBookmarksToolbarView(), this, m_appServices);
-}
-
-void Explorerplusplus::CreateDrivesToolbar()
-{
-	m_drivesToolbar = std::make_unique<DrivesToolbar>(m_view.GetDrivesToolbarView(),
-		m_appServices->GetDriveModel(), this, m_acceleratorManager, m_resourceLoader);
-}
-
-void Explorerplusplus::CreateApplicationToolbar()
-{
-	m_applicationToolbar = std::make_unique<Applications::ApplicationToolbar>(
-		m_view.GetApplicationToolbarView(), m_appServices->GetApplicationModel(),
-		&m_applicationExecutor, this, m_acceleratorManager, m_resourceLoader);
-}
-
-void Explorerplusplus::CreateDisplayWindow()
-{
-	m_displayWindow =
-		std::make_unique<DisplayWindow>(m_view.GetDisplayWindowView(), this, m_appServices);
-	m_view.GetDisplayWindowView()->SetResizeRequestedCallback(
-		std::bind_front(&Explorerplusplus::OnDisplayWindowResizeRequested, this));
-}
-
-void Explorerplusplus::OnDisplayWindowResizeRequested(DisplayWindowView::ResizeDimension dimension,
-	int updatedSize)
-{
-	if (dimension == DisplayWindowView::ResizeDimension::Width)
-	{
-		m_displayWindowWidth = updatedSize;
-	}
-	else
-	{
-		m_displayWindowHeight = updatedSize;
-	}
-
-	UpdateLayout();
-}
-
-void Explorerplusplus::InitializeTabObservers()
-{
-	m_connections.push_back(m_tabEvents->AddPreRemovalObserver(
-		std::bind_front(&Explorerplusplus::OnTabPreRemoval, this), TabEventScope::ForBrowser(*this),
-		boost::signals2::at_back));
-	m_connections.push_back(m_tabEvents->AddRemovedObserver(
-		std::bind_front(&Explorerplusplus::OnTabRemoved, this), TabEventScope::ForBrowser(*this)));
+	m_shellTreeView = ShellTreeView::Create(foldersPaneView->GetHWND(), this, m_appServices);
+	foldersPaneView->SetTreeView(m_shellTreeView->GetHWND());
 }
 
 void Explorerplusplus::OnTabPreRemoval(const Tab &tab, int index)
@@ -255,24 +202,63 @@ void Explorerplusplus::OnTabRemoved(const Tab &tab)
 	}
 }
 
-void Explorerplusplus::CreateFolderControls()
+void Explorerplusplus::CreateInitialTabs(const WindowStorageData &storageData)
 {
-	auto *foldersPaneView = m_view.GetFoldersPaneView();
-	foldersPaneView->SetResizeRequestedCallback(
-		std::bind_front(&Explorerplusplus::OnFoldersPaneResizeRequested, this));
+	CreateTabsFromStorageData(storageData);
 
-	m_foldersPane = std::make_unique<FoldersPane>(foldersPaneView, m_config, this,
-		m_acceleratorManager, m_resourceLoader);
-
-	m_shellTreeView = ShellTreeView::Create(foldersPaneView->GetHWND(), this, m_appServices);
-	foldersPaneView->SetTreeView(m_shellTreeView->GetHWND());
+	if (GetActivePane()->GetTabBar()->GetNumTabs() == 0)
+	{
+		GetActivePane()->GetTabBar()->CreateNewTabInDefaultDirectory({});
+	}
 }
 
-void Explorerplusplus::OnFoldersPaneResizeRequested(int updatedWidth)
+void Explorerplusplus::CreateTabsFromStorageData(const WindowStorageData &storageData)
 {
-	m_treeViewWidth = updatedWidth;
+	int index = 0;
 
-	UpdateLayout();
+	for (const auto &loadedTab : storageData.tabs)
+	{
+		// It's important that the index is set on the tab. That's because the
+		// openNewTabNextToCurrent setting will alter the index at which a tab is created. If that
+		// setting was enabled and the index wasn't explicitly set here, the first tab would be
+		// created and selected, and each additional tab would be created to the immediate right of
+		// the first tab.
+		auto tabSettings = loadedTab.tabSettings;
+		tabSettings.index = index;
+
+		auto validatedColumns = loadedTab.columns;
+		ValidateColumns(validatedColumns);
+
+		PidlAbsolute directory;
+
+		if (loadedTab.pidl.HasValue())
+		{
+			directory = loadedTab.pidl;
+		}
+		else
+		{
+			HRESULT hr = SHParseDisplayName(loadedTab.directory.c_str(), nullptr,
+				PidlOutParam(directory), 0, nullptr);
+
+			if (FAILED(hr))
+			{
+				continue;
+			}
+		}
+
+		auto navigateParams = NavigateParams::Normal(directory.Raw());
+		navigateParams.itemsToSelect = loadedTab.itemsToSelect;
+		GetActivePane()->GetTabBar()->CreateNewTab(navigateParams, tabSettings,
+			&loadedTab.folderSettings, &validatedColumns);
+
+		index++;
+	}
+
+	if (storageData.selectedTab >= 0
+		&& storageData.selectedTab < GetActivePane()->GetTabBar()->GetNumTabs())
+	{
+		GetActivePane()->GetTabBar()->SelectTabAtIndex(storageData.selectedTab);
+	}
 }
 
 Tab *Explorerplusplus::CreateTabFromPreservedTab(const PreservedTab *tab)
@@ -298,6 +284,7 @@ WindowStorageData Explorerplusplus::GetStorageData() const
 	CHECK(res);
 
 	const auto *tabBar = GetActivePane()->GetTabBar();
+	const auto &panelSizes = m_view.GetPanelSizes();
 
 	return { .bounds = placement.rcNormalPosition,
 		.showState = NativeShowStateToShowState(placement.showCmd),
@@ -305,9 +292,9 @@ WindowStorageData Explorerplusplus::GetStorageData() const
 		.selectedTab = tabBar->GetSelectedTabIndex(),
 		.mainRebarInfo = m_view.GetMainRebarView()->GetStorageData(),
 		.mainToolbarLayout = m_mainToolbar->GetLayoutForStorage(),
-		.treeViewWidth = m_treeViewWidth,
-		.displayWindowWidth = m_displayWindowWidth,
-		.displayWindowHeight = m_displayWindowHeight };
+		.treeViewWidth = panelSizes.treeViewWidth,
+		.displayWindowWidth = panelSizes.displayWindowWidth,
+		.displayWindowHeight = panelSizes.displayWindowHeight };
 }
 
 void Explorerplusplus::TryClose()

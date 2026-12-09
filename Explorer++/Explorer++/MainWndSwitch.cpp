@@ -27,10 +27,6 @@ LRESULT Explorerplusplus::WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LP
 	{
 	case WM_COMMAND:
 		return CommandHandler(hwnd, reinterpret_cast<HWND>(lParam), LOWORD(wParam), HIWORD(wParam));
-
-	case WM_SIZE:
-		OnSize(static_cast<UINT>(wParam));
-		return 0;
 	}
 
 	return DefSubclassProc(hwnd, msg, wParam, lParam);

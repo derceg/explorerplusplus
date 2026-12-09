@@ -60,6 +60,7 @@ public:
 	const FolderColumns &GetAllColumnSets() const override;
 	bool IsAutoArrangeEnabled() const override;
 	void SetAutoArrangeEnabled(bool enabled) override;
+	void ArrangeIcons() override;
 	bool CanAutoSizeColumns() const override;
 	void AutoSizeColumns() override;
 	void SaveColumnLayoutAsDefault() override;

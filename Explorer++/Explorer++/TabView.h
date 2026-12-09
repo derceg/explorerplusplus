@@ -90,6 +90,10 @@ public:
 	void SetImageList(HIMAGELIST imageList);
 	void Scroll(ScrollDirection direction);
 
+	// Returns the height of the tab control above the display area (i.e. the height of the tab
+	// items themselves).
+	int GetTabStripHeight() const;
+
 	// Signals
 	SignalWrapper<TabView, void()> sizeUpdatedSignal;
 

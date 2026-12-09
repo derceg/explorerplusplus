@@ -873,6 +873,7 @@
     <ClCompile Include="UniqueThreadId.cpp" />
     <ClCompile Include="WilExtraTypes.cpp" />
     <ClCompile Include="WindowHelper.cpp" />
+    <ClCompile Include="WindowLayoutBatch.cpp" />
     <ClCompile Include="WindowSubclass.cpp" />
     <ClCompile Include="XMLSettings.cpp" />
   </ItemGroup>
@@ -965,6 +966,7 @@
     <ClInclude Include="WeakState.h" />
     <ClInclude Include="WilExtraTypes.h" />
     <ClInclude Include="WindowHelper.h" />
+    <ClInclude Include="WindowLayoutBatch.h" />
     <ClInclude Include="WindowSubclass.h" />
     <ClInclude Include="WinRTBaseWrapper.h" />
     <ClInclude Include="WinUserBackwardsCompatibility.h" />

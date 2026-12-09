@@ -196,6 +196,10 @@ void ShellBrowserFake::SetAutoArrangeEnabled(bool enabled)
 	m_folderSettings.autoArrangeEnabled = enabled;
 }
 
+void ShellBrowserFake::ArrangeIcons()
+{
+}
+
 bool ShellBrowserFake::CanAutoSizeColumns() const
 {
 	return false;

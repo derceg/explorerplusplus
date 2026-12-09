@@ -10,6 +10,7 @@ BrowserPaneView::BrowserPaneView(ViewBase *parent, const ThemeManager *themeMana
 	m_tabBarBackingView(parent, themeManager),
 	m_tabBarView(&m_tabBarBackingView, themeManager, config, resourceLoader)
 {
+	m_tabBarBackingView.SetTabBarView(&m_tabBarView);
 }
 
 TabBarBackingView *BrowserPaneView::GetTabBarBackingView()

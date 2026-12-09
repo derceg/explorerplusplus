@@ -256,6 +256,20 @@ void ShellBrowserImpl::SetAutoArrangeEnabled(bool enabled)
 	ListViewHelper::SetAutoArrange(m_listView, m_folderSettings.autoArrangeEnabled);
 }
 
+void ShellBrowserImpl::ArrangeIcons()
+{
+	auto viewType = ListView_GetView(m_listView);
+
+	// The arrange call below doesn't work in these view modes.
+	if (viewType == LV_VIEW_DETAILS || viewType == LV_VIEW_LIST)
+	{
+		return;
+	}
+
+	auto res = ListView_Arrange(m_listView, LVA_DEFAULT);
+	CHECK(res);
+}
+
 ViewMode ShellBrowserImpl::GetViewMode() const
 {
 	return m_folderSettings.viewMode;

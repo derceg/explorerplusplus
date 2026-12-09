@@ -211,6 +211,9 @@
     <ClCompile Include="WeakState.cpp">
       <Filter>Memory</Filter>
     </ClCompile>
+    <ClCompile Include="WindowLayoutBatch.cpp">
+      <Filter>Control Support</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="MessageForwarder.h">
@@ -488,6 +491,9 @@
     </ClInclude>
     <ClInclude Include="OleWindow.h">
       <Filter>COM</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowLayoutBatch.h">
+      <Filter>Control Support</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -239,6 +239,15 @@ void TabView::SetImageList(HIMAGELIST imageList)
 	DCHECK(!previousImageList);
 }
 
+int TabView::GetTabStripHeight() const
+{
+	// Since the display area is indicated to start at (0, 0), windowRect.top will contain the
+	// height of the tab control above the display area.
+	RECT windowRect = {};
+	TabCtrl_AdjustRect(GetHWND(), true, &windowRect);
+	return std::abs(windowRect.top);
+}
+
 TabViewItem *TabView::GetTabAtIndex(int index) const
 {
 	TCITEM tcItem = {};
@@ -921,7 +930,7 @@ TabView::TabContentLayout TabView::GetTabContentLayout(int index) const
 	auto itemRect = GetTabRectForPainting(index);
 	InflateRect(&itemRect, -m_horizontalPadding, 0);
 
-	HorizontalLayout row(itemRect);
+	LayoutRect layoutRect(itemRect);
 	TabContentLayout layout = {};
 
 	auto imageList = TabCtrl_GetImageList(GetHWND());
@@ -938,8 +947,8 @@ TabView::TabContentLayout TabView::GetTabContentLayout(int index) const
 		auto res = ImageList_GetIconSize(imageList, &iconWidth, &iconHeight);
 		CHECK(res);
 
-		layout.icon = CenterVertically(row.TakeLeft(iconWidth), iconHeight);
-		row.TakeLeft(m_horizontalPadding);
+		layout.icon = CenterVertically(layoutRect.TakeLeft(iconWidth), iconHeight);
+		layoutRect.TakeLeft(m_horizontalPadding);
 	}
 
 	int closeIconWidth;
@@ -947,10 +956,10 @@ TabView::TabContentLayout TabView::GetTabContentLayout(int index) const
 	auto res = ImageList_GetIconSize(m_closeIconImageList.get(), &closeIconWidth, &closeIconHeight);
 	CHECK(res);
 
-	layout.closeButton = CenterVertically(row.TakeRight(closeIconWidth), closeIconHeight);
-	row.TakeRight(m_horizontalPadding);
+	layout.closeButton = CenterVertically(layoutRect.TakeRight(closeIconWidth), closeIconHeight);
+	layoutRect.TakeRight(m_horizontalPadding);
 
-	layout.text = row.Remaining();
+	layout.text = layoutRect.GetRemaining();
 	return layout;
 }
 

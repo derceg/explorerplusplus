@@ -4,9 +4,6 @@
     <ClCompile Include="Bookmarks\BookmarkHelper.cpp">
       <Filter>Bookmarks</Filter>
     </ClCompile>
-    <ClCompile Include="TabHandler.cpp">
-      <Filter>Tabs</Filter>
-    </ClCompile>
     <ClCompile Include="DialogStorageHelper.cpp">
       <Filter>Dialog Support</Filter>
     </ClCompile>

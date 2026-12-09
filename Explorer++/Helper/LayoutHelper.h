@@ -4,14 +4,17 @@
 
 #pragma once
 
-class HorizontalLayout
+class LayoutRect
 {
 public:
-	HorizontalLayout(const RECT &bounds);
+	LayoutRect(const RECT &bounds);
 
 	RECT TakeLeft(int width);
+	RECT TakeTop(int height);
 	RECT TakeRight(int width);
-	RECT Remaining() const;
+	RECT TakeBottom(int height);
+
+	RECT GetRemaining() const;
 
 private:
 	RECT m_remaining;

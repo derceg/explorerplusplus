@@ -9,9 +9,6 @@
 #include "BrowserPane.h"
 #include "BrowserViewImpl.h"
 #include "BrowserWindow.h"
-#include "DisplayWindowView.h"
-#include "LayoutDefaults.h"
-#include "Literals.h"
 #include "Tab.h"
 #include "TaskbarTabManager.h"
 #include "WindowStorage.h"
@@ -20,7 +17,6 @@
 #include <boost/signals2.hpp>
 #include <concurrencpp/concurrencpp.h>
 #include <functional>
-#include <optional>
 
 class AcceleratorManager;
 class AddressBar;
@@ -30,17 +26,11 @@ class BrowserList;
 struct Config;
 class DisplayWindow;
 class DrivesToolbar;
-class FeatureList;
 class FoldersPane;
 class MainMenu;
 class MainRebar;
 class MainToolbar;
-class MainToolbarLayout;
-class MenuBase;
-class MenuView;
 class NavigationEvents;
-class NavigationRequest;
-struct RebarBandStorageData;
 class ResourceLoader;
 class Runtime;
 class ShellBrowserEvents;
@@ -104,12 +94,6 @@ public:
 	void SetMenuHelpText(const std::wstring &text) override;
 
 private:
-	static const int DISPLAY_WINDOW_MINIMUM_WIDTH = 70_px;
-	static const int DISPLAY_WINDOW_MINIMUM_HEIGHT = 70_px;
-
-	static constexpr int TREEVIEW_MINIMUM_WIDTH = 70_px;
-	static constexpr double TREEVIEW_MAXIMUM_WIDTH_PERCENTAGE = 0.8;
-
 	// Main rebar band IDs. These are used to load and save data, so the values shouldn't be
 	// changed.
 	static constexpr UINT REBAR_BAND_ID_MAIN_TOOLBAR = 0;
@@ -119,50 +103,24 @@ private:
 	static constexpr UINT REBAR_BAND_ID_APPLICATIONS_TOOLBAR = 4;
 
 	LRESULT WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-
-	void SetUpLayoutConfigListeners();
-
-	/* Main window message handlers. */
 	LRESULT CommandHandler(HWND hwnd, HWND control, UINT id, UINT notificationCode);
 	LRESULT HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT notificationCode);
 	LRESULT HandleControlNotification(HWND hwnd, UINT notificationCode);
+
 	void Initialize(const WindowStorageData &storageData, ShellBrowserFactory *shellBrowserFactory);
-	void InitializeMainMenu();
-	void CreateDisplayWindow();
-	void OnDisplayWindowResizeRequested(DisplayWindowView::ResizeDimension dimension,
-		int updatedSize);
 	void InitializeTabObservers();
+	void InitializeMainMenu();
+	void CreateMainRebarAndChildren(const WindowStorageData &storageData);
+	void CreateFolderControls();
 	void OnTabPreRemoval(const Tab &tab, int index);
 	void OnTabRemoved(const Tab &tab);
-	void CreateFolderControls();
-	void OnFoldersPaneResizeRequested(int updatedWidth);
-	void OnSize(UINT state);
-	static concurrencpp::null_result ScheduleUpdateLayout(WeakPtr<Explorerplusplus> self,
-		Runtime *runtime);
-	void UpdateLayout();
+	void CreateInitialTabs(const WindowStorageData &storageData);
+	void CreateTabsFromStorageData(const WindowStorageData &storageData);
 
 	/* Main menu handlers. */
 	void OnNewTab();
 	void OnCloneWindow();
 	void OnSelectColumns();
-
-	/* Tabs. */
-	void InitializeTabs(ShellBrowserFactory *shellBrowserFactory);
-	void MaybeUpdateTabBarVisibility();
-	void OnTabCreated(const Tab &tab);
-	void ShowTabBar();
-	void HideTabBar();
-	void CreateInitialTabs(const WindowStorageData &storageData);
-	void CreateTabsFromStorageData(const WindowStorageData &storageData);
-
-	// Main rebar
-	void CreateMainRebarAndChildren(const WindowStorageData &storageData);
-	void OnMainRebarHeightChanged();
-	void CreateMainToolbar(const std::optional<MainToolbarLayout> &initialLayout);
-	void CreateAddressBar();
-	void CreateBookmarksToolbar();
-	void CreateDrivesToolbar();
-	void CreateApplicationToolbar();
 
 	void OpenShortcutItem(PCIDLIST_ABSOLUTE pidlItem, OpenFolderDisposition openFolderDisposition);
 	void OpenFolderItem(PCIDLIST_ABSOLUTE pidlItem,
@@ -189,14 +147,9 @@ private:
 	BrowserViewImpl m_view;
 	BrowserCommandController m_commandController;
 	Applications::ApplicationExecutorImpl m_applicationExecutor;
-	bool m_bShowTabBar;
 	int m_numTopLevelMenusActive = 0;
 	std::unique_ptr<WindowSubclass> m_mainWindowSubclass;
 	std::vector<boost::signals2::scoped_connection> m_connections;
-
-#if DCHECK_IS_ON()
-	bool m_performingLayout = false;
-#endif
 
 	std::unique_ptr<MainMenu> m_mainMenu;
 
@@ -211,14 +164,9 @@ private:
 	// Treeview
 	std::unique_ptr<FoldersPane> m_foldersPane;
 	ShellTreeView *m_shellTreeView = nullptr;
-	int m_treeViewWidth = LayoutDefaults::DEFAULT_TREEVIEW_WIDTH;
 
 	std::unique_ptr<BrowserPane> m_browserPane;
-
 	std::unique_ptr<DisplayWindow> m_displayWindow;
-	int m_displayWindowWidth = LayoutDefaults::DEFAULT_DISPLAY_WINDOW_WIDTH;
-	int m_displayWindowHeight = LayoutDefaults::DEFAULT_DISPLAY_WINDOW_HEIGHT;
-
 	std::unique_ptr<StatusBar> m_statusBar;
 
 	TaskbarTabManager m_taskbarTabManager;

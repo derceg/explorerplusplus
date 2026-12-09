@@ -10,15 +10,16 @@
 #include "AppServices.h"
 #include "ApplicationToolbarView.h"
 #include "Bookmarks/UI/Views/BookmarksToolbarView.h"
+#include "BrowserPane.h"
 #include "BrowserPaneView.h"
 #include "Config.h"
-#include "DisplayWindowView.h"
 #include "DrivesToolbarView.h"
 #include "FoldersPaneView.h"
 #include "MainRebarView.h"
 #include "MainResource.h"
 #include "MainToolbarView.h"
 #include "ResourceLoader.h"
+#include "Runtime.h"
 #include "ShellBrowser/NavigationEvents.h"
 #include "ShellBrowser/ShellBrowserEvents.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
@@ -27,16 +28,22 @@
 #include "TabEvents.h"
 #include "ThemeWindowTracker.h"
 #include "WindowMenuView.h"
+#include "../Helper/DpiCompatibility.h"
 #include "../Helper/Helper.h"
+#include "../Helper/LayoutHelper.h"
 #include "../Helper/ProcessHelper.h"
 #include "../Helper/WindowHelper.h"
+#include "../Helper/WindowLayoutBatch.h"
+#include <ranges>
 
 BrowserViewImpl::BrowserViewImpl(BrowserWindow *browser, const RECT &bounds,
-	AppServices *appServices) :
+	const PanelSizes &layoutSizes, AppServices *appServices) :
 	BrowserView(CreateBrowserWindow(bounds)),
+	m_panelSizes(layoutSizes),
 	m_subclass(GetHWND(), std::bind_front(&BrowserViewImpl::WndProc, this)),
 	m_browser(browser),
 	m_appController(appServices->GetAppController()),
+	m_runtime(appServices->GetRuntime()),
 	m_config(appServices->GetConfig()),
 	m_windowThemeManager(appServices->GetWindowThemeManager()),
 	m_resourceLoader(appServices->GetResourceLoader())
@@ -44,29 +51,15 @@ BrowserViewImpl::BrowserViewImpl(BrowserWindow *browser, const RECT &bounds,
 	m_connections.push_back(m_browser->AddLifecycleStateChangedObserver(
 		std::bind_front(&BrowserViewImpl::OnBrowserLifecycleStateChanged, this)));
 
-	m_connections.push_back(appServices->GetTabEvents()->AddSelectedObserver(
-		std::bind(&BrowserViewImpl::UpdateWindowText, this),
-		TabEventScope::ForBrowser(*m_browser)));
-
+	auto *tabEvents = appServices->GetTabEvents();
 	m_connections.push_back(
-		appServices->GetShellBrowserEvents()->AddDirectoryPropertiesChangedObserver(
-			std::bind(&BrowserViewImpl::UpdateWindowText, this),
-			NavigationEventScope::ForActiveShellBrowser(*m_browser)));
+		tabEvents->AddSelectedObserver(std::bind_front(&BrowserViewImpl::OnTabSelected, this),
+			TabEventScope::ForBrowser(*m_browser), boost::signals2::at_front));
 
-	m_connections.push_back(appServices->GetNavigationEvents()->AddCommittedObserver(
-		std::bind(&BrowserViewImpl::UpdateWindowText, this),
-		NavigationEventScope::ForActiveShellBrowser(*m_browser)));
-
-	m_connections.push_back(m_config->showFullTitlePath.addObserver(
-		std::bind(&BrowserViewImpl::UpdateWindowText, this)));
-	m_connections.push_back(m_config->showUserNameInTitleBar.addObserver(
-		std::bind(&BrowserViewImpl::UpdateWindowText, this)));
-	m_connections.push_back(m_config->showPrivilegeLevelInTitleBar.addObserver(
-		std::bind(&BrowserViewImpl::UpdateWindowText, this)));
-
-	m_connections.push_back(appServices->GetTabEvents()->AddSelectedObserver(
-		std::bind_front(&BrowserViewImpl::OnTabSelected, this),
-		TabEventScope::ForBrowser(*m_browser), boost::signals2::at_front));
+	SetUpWindowTitleListeners(tabEvents, appServices->GetShellBrowserEvents(),
+		appServices->GetNavigationEvents());
+	SetUpTabBarVisibilityListeners(tabEvents);
+	SetUpLayoutListeners(tabEvents);
 
 	// The window is registered as a drop target only so that the drag image will be consistently
 	// shown when an item is being dragged. For the drag image to be shown, the relevant
@@ -78,19 +71,7 @@ BrowserViewImpl::BrowserViewImpl(BrowserWindow *browser, const RECT &bounds,
 	// registered.
 	EnableDropTarget(this);
 
-	m_mainMenuView = std::make_unique<WindowMenuView>(GetHWND(), m_browser);
-
-	CreateMainRebarAndChildren();
-
-	m_foldersPaneView = std::make_unique<FoldersPaneView>(this, m_browser,
-		appServices->GetThemeManager(), m_config, m_resourceLoader);
-
-	m_browserPaneView = std::make_unique<BrowserPaneView>(this, appServices->GetThemeManager(),
-		m_config, m_resourceLoader);
-
-	m_displayWindowView = std::make_unique<DisplayWindowView>(GetHWND(), m_config);
-
-	m_statusBarView = std::make_unique<StatusBarView>(this, m_config);
+	CreateViews(appServices->GetThemeManager());
 }
 
 BrowserViewImpl::~BrowserViewImpl() = default;
@@ -145,9 +126,91 @@ ATOM BrowserViewImpl::RegisterBrowserWindowClass(HINSTANCE instance)
 	return RegisterClassEx(&windowClass);
 }
 
+void BrowserViewImpl::SetUpWindowTitleListeners(TabEvents *tabEvents,
+	ShellBrowserEvents *shellBrowserEvents, NavigationEvents *navigationEvents)
+{
+	m_connections.push_back(
+		tabEvents->AddSelectedObserver(std::bind(&BrowserViewImpl::UpdateWindowText, this),
+			TabEventScope::ForBrowser(*m_browser)));
+
+	m_connections.push_back(shellBrowserEvents->AddDirectoryPropertiesChangedObserver(
+		std::bind(&BrowserViewImpl::UpdateWindowText, this),
+		NavigationEventScope::ForActiveShellBrowser(*m_browser)));
+
+	m_connections.push_back(
+		navigationEvents->AddCommittedObserver(std::bind(&BrowserViewImpl::UpdateWindowText, this),
+			NavigationEventScope::ForActiveShellBrowser(*m_browser)));
+
+	m_connections.push_back(m_config->showFullTitlePath.addObserver(
+		std::bind(&BrowserViewImpl::UpdateWindowText, this)));
+	m_connections.push_back(m_config->showUserNameInTitleBar.addObserver(
+		std::bind(&BrowserViewImpl::UpdateWindowText, this)));
+	m_connections.push_back(m_config->showPrivilegeLevelInTitleBar.addObserver(
+		std::bind(&BrowserViewImpl::UpdateWindowText, this)));
+}
+
+void BrowserViewImpl::SetUpTabBarVisibilityListeners(TabEvents *tabEvents)
+{
+	m_connections.push_back(m_config->alwaysShowTabBar.addObserver(
+		std::bind(&BrowserViewImpl::MaybeUpdateTabBarVisibility, this)));
+	m_connections.push_back(tabEvents->AddCreatedObserver(
+		std::bind(&BrowserViewImpl::MaybeUpdateTabBarVisibility, this),
+		TabEventScope::ForBrowser(*m_browser)));
+	m_connections.push_back(tabEvents->AddRemovedObserver(
+		std::bind(&BrowserViewImpl::MaybeUpdateTabBarVisibility, this),
+		TabEventScope::ForBrowser(*m_browser)));
+}
+
+void BrowserViewImpl::SetUpLayoutListeners(TabEvents *tabEvents)
+{
+	// When a tab is created, this call is needed in order to set the size and position of the tab's
+	// listview control.
+	m_connections.push_back(
+		tabEvents->AddCreatedObserver(std::bind(&BrowserViewImpl::UpdateLayout, this),
+			TabEventScope::ForBrowser(*m_browser), boost::signals2::at_front));
+
+	m_connections.push_back(
+		m_config->showStatusBar.addObserver(std::bind(&BrowserViewImpl::UpdateLayout, this)));
+	m_connections.push_back(
+		m_config->showFolders.addObserver(std::bind(&BrowserViewImpl::UpdateLayout, this)));
+	m_connections.push_back(
+		m_config->showDisplayWindow.addObserver(std::bind(&BrowserViewImpl::UpdateLayout, this)));
+	m_connections.push_back(m_config->displayWindowVertical.addObserver(
+		std::bind(&BrowserViewImpl::UpdateLayout, this)));
+	m_connections.push_back(
+		m_config->showTabBarAtBottom.addObserver(std::bind(&BrowserViewImpl::UpdateLayout, this)));
+	m_connections.push_back(
+		m_config->extendTabControl.addObserver(std::bind(&BrowserViewImpl::UpdateLayout, this)));
+}
+
+void BrowserViewImpl::CreateViews(const ThemeManager *themeManager)
+{
+	m_mainMenuView = std::make_unique<WindowMenuView>(GetHWND(), m_browser);
+
+	CreateMainRebarAndChildren();
+
+	m_foldersPaneView = std::make_unique<FoldersPaneView>(this, m_browser, themeManager, m_config,
+		m_resourceLoader);
+	m_foldersPaneView->SetResizeRequestedCallback(
+		std::bind_front(&BrowserViewImpl::OnFoldersPaneResizeRequested, this));
+
+	m_browserPaneView =
+		std::make_unique<BrowserPaneView>(this, themeManager, m_config, m_resourceLoader);
+	m_browserPaneView->GetTabBarView()->sizeUpdatedSignal.AddObserver([this] { UpdateLayout(); });
+
+	m_displayWindowView = std::make_unique<DisplayWindowView>(GetHWND(), m_config);
+	m_displayWindowView->SetResizeRequestedCallback(
+		std::bind_front(&BrowserViewImpl::OnDisplayWindowResizeRequested, this));
+
+	m_statusBarView = std::make_unique<StatusBarView>(this, m_config);
+}
+
 void BrowserViewImpl::CreateMainRebarAndChildren()
 {
 	m_mainRebarView = std::make_unique<MainRebarView>(this);
+	m_connections.push_back(
+		m_mainRebarView->heightChangedSignal.AddObserver([this] { OnMainRebarHeightChanged(); }));
+
 	m_mainToolbarView =
 		std::make_unique<MainToolbarView>(m_mainRebarView.get(), m_browser, m_config);
 	m_addressBarView = std::make_unique<AddressBarView>(m_mainRebarView.get(), m_config);
@@ -157,6 +220,61 @@ void BrowserViewImpl::CreateMainRebarAndChildren()
 		std::make_unique<DrivesToolbarView>(m_mainRebarView.get(), m_browser, m_config);
 	m_applicationToolbarView = std::make_unique<Applications::ApplicationToolbarView>(
 		m_mainRebarView.get(), m_browser, m_config);
+}
+
+void BrowserViewImpl::OnMainRebarHeightChanged()
+{
+	// This notification can be dispatched within the middle of an existing layout operation (if the
+	// height of the rebar is updated). To avoid making re-entrant layout calls, the layout update
+	// will be scheduled, instead of being immediately invoked.
+	ScheduleUpdateLayout(m_weakPtrFactory.GetWeakPtr());
+}
+
+void BrowserViewImpl::OnFoldersPaneResizeRequested(int updatedWidth)
+{
+	m_panelSizes.treeViewWidth = updatedWidth;
+
+	UpdateLayout();
+}
+
+void BrowserViewImpl::OnDisplayWindowResizeRequested(DisplayWindowView::ResizeDimension dimension,
+	int updatedSize)
+{
+	if (dimension == DisplayWindowView::ResizeDimension::Width)
+	{
+		m_panelSizes.displayWindowWidth = updatedSize;
+	}
+	else
+	{
+		m_panelSizes.displayWindowHeight = updatedSize;
+	}
+
+	UpdateLayout();
+}
+
+void BrowserViewImpl::MaybeUpdateTabBarVisibility()
+{
+	if (!m_config->alwaysShowTabBar.get()
+		&& (m_browser->GetActivePane()->GetTabBar()->GetNumTabs() == 1))
+	{
+		HideTabBar();
+	}
+	else
+	{
+		ShowTabBar();
+	}
+}
+
+void BrowserViewImpl::ShowTabBar()
+{
+	m_showTabBar = true;
+	UpdateLayout();
+}
+
+void BrowserViewImpl::HideTabBar()
+{
+	m_showTabBar = false;
+	UpdateLayout();
 }
 
 MenuView *BrowserViewImpl::GetMainMenuView() const
@@ -225,6 +343,10 @@ LRESULT BrowserViewImpl::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 		}
 		break;
 
+	case WM_SIZE:
+		OnSize(static_cast<UINT>(wParam));
+		return 0;
+
 	case WM_APPCOMMAND:
 		if (auto command = MaybeGetCommandForAppCommand(GET_APPCOMMAND_LPARAM(lParam)))
 		{
@@ -290,6 +412,157 @@ bool BrowserViewImpl::OnActivate(int activationState, bool minimized)
 	return false;
 }
 
+void BrowserViewImpl::OnSize(UINT state)
+{
+	if (state == SIZE_MINIMIZED)
+	{
+		// There's no need to update the layout when the window is being minimized.
+		return;
+	}
+
+	UpdateLayout();
+}
+
+concurrencpp::null_result BrowserViewImpl::ScheduleUpdateLayout(WeakPtr<BrowserViewImpl> weakSelf)
+{
+	auto *runtime = weakSelf->m_runtime;
+
+	// This function is designed to be called from the UI thread and the call here will also resume
+	// on the UI thread. Rather than immediately resuming, however, this call will result in a
+	// message being posted. Therefore, this function will only resume once the message has been
+	// processed.
+	co_await concurrencpp::resume_on(runtime->GetUiThreadExecutor());
+
+	if (!weakSelf)
+	{
+		co_return;
+	}
+
+	weakSelf->UpdateLayout();
+}
+
+void BrowserViewImpl::UpdateLayout()
+{
+	if (m_browser->GetLifecycleState() != BrowserWindow::LifecycleState::Main)
+	{
+		return;
+	}
+
+#if DCHECK_IS_ON()
+	// When updating the size of a control below (e.g. the main rebar control), it's possible that
+	// another layout may be requested. That layout, however, shouldn't occur in the middle of an
+	// existing layout operation, but should instead be scheduled to run at a future point.
+	DCHECK(!m_performingLayout);
+	m_performingLayout = true;
+	auto resetPerformingLayout = wil::scope_exit([this]() { m_performingLayout = false; });
+#endif
+
+	auto panelLayout = DeterminePanelLayout();
+
+	WindowLayoutBatch batch;
+
+	batch.SetBounds(m_mainRebarView->GetHWND(), panelLayout.mainRebar);
+	batch.SetVisible(m_mainRebarView->GetHWND(), true);
+
+	batch.PlaceOrHide(m_foldersPaneView->GetHWND(), panelLayout.foldersPane);
+	batch.PlaceOrHide(m_browserPaneView->GetTabBarBackingView()->GetHWND(),
+		panelLayout.tabBarBacking);
+	batch.PlaceOrHide(m_displayWindowView->GetHWND(), panelLayout.displayWindow);
+	batch.PlaceOrHide(m_statusBarView->GetHWND(), panelLayout.statusBar);
+
+	auto *tabBar = m_browser->GetActivePane()->GetTabBar();
+
+	for (auto &tab : tabBar->GetAllTabs() | std::views::values)
+	{
+		batch.SetBounds(tab->GetShellBrowser()->GetView()->GetHWND(), panelLayout.tabContent);
+	}
+
+	batch.Apply();
+
+	auto res = RedrawWindow(GetHWND(), nullptr, nullptr, RDW_ALLCHILDREN | RDW_UPDATENOW);
+	CHECK(res);
+}
+
+BrowserViewImpl::PanelLayout BrowserViewImpl::DeterminePanelLayout()
+{
+	RECT browserClientRect;
+	auto res = GetClientRect(GetHWND(), &browserClientRect);
+	CHECK(res);
+
+	LayoutRect layoutRect(browserClientRect);
+	PanelLayout layout = {};
+
+	auto &dpiCompatibility = DpiCompatibility::GetInstance();
+
+	int maxTreeWidth =
+		static_cast<int>(TREEVIEW_MAXIMUM_WIDTH_PERCENTAGE * GetRectWidth(&browserClientRect));
+	int minTreeWidth =
+		std::min(dpiCompatibility.ScaleValue(m_foldersPaneView->GetHWND(), TREEVIEW_MINIMUM_WIDTH),
+			maxTreeWidth);
+	m_panelSizes.treeViewWidth = std::clamp(m_panelSizes.treeViewWidth, minTreeWidth, maxTreeWidth);
+
+	m_panelSizes.displayWindowWidth = std::max(m_panelSizes.displayWindowWidth,
+		dpiCompatibility.ScaleValue(m_displayWindowView->GetHWND(), DISPLAY_WINDOW_MINIMUM_WIDTH));
+	m_panelSizes.displayWindowHeight = std::max(m_panelSizes.displayWindowHeight,
+		dpiCompatibility.ScaleValue(m_displayWindowView->GetHWND(), DISPLAY_WINDOW_MINIMUM_HEIGHT));
+
+	layout.mainRebar = layoutRect.TakeTop(m_mainRebarView->GetHeight());
+
+	if (m_config->showStatusBar.get())
+	{
+		RECT statusBarRect;
+		res = GetWindowRect(m_statusBarView->GetHWND(), &statusBarRect);
+		CHECK(res);
+
+		layout.statusBar = layoutRect.TakeBottom(GetRectHeight(&statusBarRect));
+	}
+
+	if (m_config->showDisplayWindow.get() && !m_config->displayWindowVertical.get())
+	{
+		layout.displayWindow = layoutRect.TakeBottom(m_panelSizes.displayWindowHeight);
+	}
+
+	int tabStripHeight = m_browserPaneView->GetTabBarView()->GetTabStripHeight();
+
+	if (m_showTabBar && m_config->extendTabControl.get())
+	{
+		if (m_config->showTabBarAtBottom.get())
+		{
+			layout.tabBarBacking = layoutRect.TakeBottom(tabStripHeight);
+		}
+		else
+		{
+			layout.tabBarBacking = layoutRect.TakeTop(tabStripHeight);
+		}
+	}
+
+	if (m_config->showFolders.get())
+	{
+		layout.foldersPane = layoutRect.TakeLeft(m_panelSizes.treeViewWidth);
+	}
+
+	if (m_config->showDisplayWindow.get() && m_config->displayWindowVertical.get())
+	{
+		layout.displayWindow = layoutRect.TakeRight(m_panelSizes.displayWindowWidth);
+	}
+
+	if (m_showTabBar && !m_config->extendTabControl.get())
+	{
+		if (m_config->showTabBarAtBottom.get())
+		{
+			layout.tabBarBacking = layoutRect.TakeBottom(tabStripHeight);
+		}
+		else
+		{
+			layout.tabBarBacking = layoutRect.TakeTop(tabStripHeight);
+		}
+	}
+
+	layout.tabContent = layoutRect.GetRemaining();
+
+	return layout;
+}
+
 std::optional<UINT> BrowserViewImpl::MaybeGetCommandForAppCommand(UINT appCommand)
 {
 	switch (appCommand)
@@ -352,6 +625,7 @@ void BrowserViewImpl::OnBrowserLifecycleStateChanged(BrowserWindow::LifecycleSta
 			std::make_unique<ThemeWindowTracker>(GetHWND(), m_windowThemeManager);
 
 		UpdateWindowText();
+		UpdateLayout();
 	}
 }
 
@@ -464,6 +738,11 @@ void BrowserViewImpl::RedrawMenuBar()
 {
 	auto res = DrawMenuBar(GetHWND());
 	CHECK(res);
+}
+
+const BrowserViewImpl::PanelSizes &BrowserViewImpl::GetPanelSizes() const
+{
+	return m_panelSizes;
 }
 
 // This is used for both Tab/Shift+Tab and F6/Shift+F6. While IsDialogMessage() could be used to

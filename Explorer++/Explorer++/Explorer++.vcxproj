@@ -1522,7 +1522,6 @@
     <ClCompile Include="Tab.cpp" />
     <ClCompile Include="TabBar.cpp" />
     <ClCompile Include="Plugins\TabsApi\Events\TabCreated.cpp" />
-    <ClCompile Include="TabHandler.cpp" />
     <ClCompile Include="Plugins\TabsApi\Events\TabMoved.cpp" />
     <ClCompile Include="Plugins\TabsApi\TabProperties.cpp" />
     <ClCompile Include="Plugins\TabsApi\Events\TabRemoved.cpp" />
