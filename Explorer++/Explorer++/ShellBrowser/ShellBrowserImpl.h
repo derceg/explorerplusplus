@@ -13,7 +13,8 @@
 #include "NavigationManager.h"
 #include "ScopedBrowserCommandTarget.h"
 #include "ServiceProvider.h"
-#include "ShellBrowser.h"
+#include "ShellBrowser/ShellBrowser.h"
+#include "ShellBrowser/ShellBrowserView.h"
 #include "SortModes.h"
 #include "ViewModes.h"
 #include "../Helper/ClipboardHelper.h"
@@ -78,6 +79,7 @@ public:
 	HWND GetListView() const;
 
 	// ShellBrowser
+	ShellBrowserView *GetView() override;
 	const FolderSettings &GetFolderSettings() const override;
 	ShellNavigationController *GetNavigationController() const override;
 	ViewMode GetViewMode() const override;
@@ -379,7 +381,6 @@ private:
 	ShellBrowserImpl(const FolderSettings &folderSettings, const FolderColumns *initialColumns,
 		BrowserWindow *browser, AppServices *appServices, HINSTANCE resourceInstance);
 
-	static HWND CreateListView(HWND parent);
 	void InitializeListView();
 	void ChangeToInitialFolder();
 	int GenerateUniqueItemId();
@@ -652,6 +653,7 @@ private:
 	std::optional<int> LocateItemByInternalIndex(int internalIndex) const;
 	void ApplyHeaderSortArrow();
 
+	ShellBrowserView m_view;
 	HWND m_listView;
 	HWND m_owner;
 

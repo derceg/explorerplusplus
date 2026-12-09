@@ -4,6 +4,8 @@
 
 #include "pch.h"
 #include "ShellBrowserFake.h"
+#include "BrowserView.h"
+#include "BrowserWindow.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/FolderSettings.h"
 #include "ShellBrowser/PreservedShellBrowser.h"
@@ -24,6 +26,7 @@ ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator
 ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator *shellEnumerator,
 	const ShellLinkResolver *shellLinkResolver, NavigationEvents *navigationEvents,
 	const FolderSettings &folderSettings, const FolderColumns &initialColumns) :
+	m_view(browser->GetView()),
 	m_folderSettings(folderSettings),
 	m_folderColumns(initialColumns),
 	m_inlineExecutor(std::make_shared<concurrencpp::inline_executor>()),
@@ -65,6 +68,11 @@ NavigationManager *ShellBrowserFake::GetNavigationManager()
 const NavigationManager *ShellBrowserFake::GetNavigationManager() const
 {
 	return &m_navigationManager;
+}
+
+ShellBrowserView *ShellBrowserFake::GetView()
+{
+	return &m_view;
 }
 
 const FolderSettings &ShellBrowserFake::GetFolderSettings() const

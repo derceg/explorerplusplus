@@ -347,8 +347,17 @@ void ListView::EnsureItemVisible(const ListViewItem *item)
 
 void ListView::StartRenamingItem(const ListViewItem *item)
 {
+	if (IsInTest())
+	{
+		// In tests, any windows that are created will be hidden. As the Focus() call below has a
+		// guard to stop focus being assigned if the window is hidden, this function returns early
+		// here. Without this, the Focus() call would have no effect and the CHECK below would then
+		// trigger.
+		return;
+	}
+
 	// For ListView_EditLabel() to succeed, the control needs to have focus.
-	SetFocus(GetHWND());
+	Focus();
 
 	auto res = ListView_EditLabel(GetHWND(), GetItemIndex(item));
 	CHECK(res);

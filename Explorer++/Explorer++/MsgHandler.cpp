@@ -449,8 +449,8 @@ void Explorerplusplus::UpdateLayout()
 			height -= tabWindowHeight;
 		}
 
-		SetWindowPos(tab->GetShellBrowserImpl()->GetListView(), NULL, indentLeft, indentTop, width,
-			height, showFlags);
+		SetWindowPos(tab->GetShellBrowser()->GetView()->GetHWND(), NULL, indentLeft, indentTop,
+			width, height, showFlags);
 	}
 
 	/* <---- Status bar ----> */
@@ -482,12 +482,6 @@ void Explorerplusplus::OnCloneWindow()
 ShellBrowserImpl *Explorerplusplus::GetActiveShellBrowserImpl() const
 {
 	return GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowserImpl();
-}
-
-void Explorerplusplus::FocusActiveTab()
-{
-	Tab &selectedTab = GetActivePane()->GetTabBar()->GetSelectedTab();
-	SetFocus(selectedTab.GetShellBrowserImpl()->GetListView());
 }
 
 void Explorerplusplus::OnSelectColumns()

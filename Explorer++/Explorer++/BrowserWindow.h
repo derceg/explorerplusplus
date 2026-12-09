@@ -67,7 +67,6 @@ public:
 	virtual BrowserPane *GetActivePane() const = 0;
 	virtual TabBar *GetActiveTabBar() = 0;
 	virtual const TabBar *GetActiveTabBar() const = 0;
-	virtual void FocusActiveTab() = 0;
 	virtual Tab *CreateTabFromPreservedTab(const PreservedTab *tab) = 0;
 
 	void OpenDefaultItem();

@@ -19,7 +19,10 @@ public:
 
 	HWND GetHWND() const;
 
+	void Show();
 	void Hide();
+
+	void Focus();
 
 	void EnableDropTarget(DropTargetDelegate *dropTargetDelegate);
 	void DisableDropTarget();

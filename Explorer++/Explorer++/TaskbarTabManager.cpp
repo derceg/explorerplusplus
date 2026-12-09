@@ -11,8 +11,9 @@
 #include "IconFetcher.h"
 #include "ResourceLoader.h"
 #include "ShellBrowser/NavigationEvents.h"
+#include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellBrowserEvents.h"
-#include "ShellBrowser/ShellBrowserImpl.h"
+#include "ShellBrowser/ShellBrowserView.h"
 #include "TabBar.h"
 #include "TabEvents.h"
 #include "TestHelper.h"
@@ -549,7 +550,7 @@ HRESULT TaskbarTabManager::TaskbarTabProxy::DrawWindowThumbnail(ID2D1RenderTarge
 		D2DHelper::PrintWindowTarget::Client, renderTarget));
 
 	RECT tabRect;
-	HWND listView = m_tab->GetShellBrowserImpl()->GetListView();
+	HWND listView = m_tab->GetShellBrowser()->GetView()->GetHWND();
 	auto res = GetWindowRect(listView, &tabRect);
 	CHECK(res);
 	MapWindowPoints(HWND_DESKTOP, browserWindow, reinterpret_cast<LPPOINT>(&tabRect), 2);
@@ -579,7 +580,7 @@ void TaskbarTabManager::TaskbarTabProxy::OnDwmSendIconicLivePreviewBitmap()
 	}
 
 	RECT tabRect;
-	auto res = GetWindowRect(m_tab->GetShellBrowserImpl()->GetListView(), &tabRect);
+	auto res = GetWindowRect(m_tab->GetShellBrowser()->GetView()->GetHWND(), &tabRect);
 	CHECK(res);
 	MapWindowPoints(HWND_DESKTOP, browserWindow, reinterpret_cast<LPPOINT>(&tabRect), 2);
 
@@ -616,7 +617,7 @@ HRESULT TaskbarTabManager::TaskbarTabProxy::CreateTabBitmap(
 	wil::com_ptr_nothrow<IWICBitmapSource> &output)
 {
 	RECT tabRect;
-	HWND listView = m_tab->GetShellBrowserImpl()->GetListView();
+	HWND listView = m_tab->GetShellBrowser()->GetView()->GetHWND();
 	auto res = GetWindowRect(listView, &tabRect);
 	CHECK(res);
 

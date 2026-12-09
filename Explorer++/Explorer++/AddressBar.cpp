@@ -11,6 +11,7 @@
 #include "ShellBrowser/NavigationEvents.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellBrowserEvents.h"
+#include "ShellBrowser/ShellBrowserView.h"
 #include "Tab.h"
 #include "TabEvents.h"
 #include "TestHelper.h"
@@ -109,7 +110,7 @@ void AddressBar::OnEnterPressed()
 
 	m_browser->OpenItem(*absolutePath,
 		DetermineOpenDisposition(false, IsKeyDown(VK_CONTROL), IsKeyDown(VK_SHIFT)));
-	m_browser->FocusActiveTab();
+	FocusActiveTab();
 }
 
 void AddressBar::OnEscapePressed()
@@ -121,8 +122,13 @@ void AddressBar::OnEscapePressed()
 	}
 	else
 	{
-		m_browser->FocusActiveTab();
+		FocusActiveTab();
 	}
+}
+
+void AddressBar::FocusActiveTab()
+{
+	m_browser->GetActiveShellBrowser()->GetView()->Focus();
 }
 
 void AddressBar::OnBeginDrag()

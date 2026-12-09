@@ -127,16 +127,6 @@ int AddressBarView::GetHeight() const
 	return GetRectHeight(&rect);
 }
 
-void AddressBarView::Focus()
-{
-	if (!IsWindowVisible(GetHWND()))
-	{
-		return;
-	}
-
-	SetFocus(GetHWND());
-}
-
 std::wstring AddressBarView::GetText() const
 {
 	return GetWindowString(GetHWND());

@@ -84,10 +84,6 @@ const TabBar *BrowserWindowFake::GetActiveTabBar() const
 	return &m_tabBar;
 }
 
-void BrowserWindowFake::FocusActiveTab()
-{
-}
-
 Tab *BrowserWindowFake::CreateTabFromPreservedTab(const PreservedTab *tab)
 {
 	return &GetActiveTabBar()->CreateNewTab(*tab);

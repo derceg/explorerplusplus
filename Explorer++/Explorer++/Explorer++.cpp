@@ -116,8 +116,6 @@ void Explorerplusplus::Initialize(const WindowStorageData &storageData,
 
 	CreateInitialTabs(storageData);
 
-	SetFocus(GetActiveShellBrowserImpl()->GetListView());
-
 	SetLifecycleState(LifecycleState::Main);
 }
 

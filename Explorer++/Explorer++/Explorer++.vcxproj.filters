@@ -988,6 +988,9 @@
     <ClCompile Include="ShellLinkResolverImpl.cpp">
       <Filter>Shell</Filter>
     </ClCompile>
+    <ClCompile Include="ShellBrowser\ShellBrowserView.cpp">
+      <Filter>ShellBrowser</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bookmarks\BookmarkHelper.h">
@@ -2174,6 +2177,9 @@
     </ClInclude>
     <ClInclude Include="ShellLinkResolverImpl.h">
       <Filter>Shell</Filter>
+    </ClInclude>
+    <ClInclude Include="ShellBrowser\ShellBrowserView.h">
+      <Filter>ShellBrowser</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

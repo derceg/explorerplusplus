@@ -81,7 +81,8 @@ ShellBrowserImpl::ShellBrowserImpl(const PidlAbsolute &initialPidl,
 ShellBrowserImpl::ShellBrowserImpl(const FolderSettings &folderSettings,
 	const FolderColumns *initialColumns, BrowserWindow *browser, AppServices *appServices,
 	HINSTANCE resourceInstance) :
-	m_listView(CreateListView(browser->GetView()->GetHWND())),
+	m_view(browser->GetView()),
+	m_listView(m_view.GetHWND()),
 	m_owner(browser->GetView()->GetHWND()),
 	m_browser(browser),
 	m_appServices(appServices),
@@ -166,18 +167,6 @@ ShellBrowserImpl::~ShellBrowserImpl()
 	m_columnThreadPool.clear_queue();
 	m_thumbnailThreadPool.clear_queue();
 	m_infoTipsThreadPool.clear_queue();
-}
-
-HWND ShellBrowserImpl::CreateListView(HWND parent)
-{
-	// Note that the only reason LVS_REPORT is specified here is so that the listview header theme
-	// can be set immediately when in dark mode. Without this style, ListView_GetHeader() will
-	// return NULL. The actual view mode set here doesn't matter, since it will be updated when
-	// navigating to a folder.
-	return ::CreateListView(parent,
-		WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | LVS_REPORT | LVS_EDITLABELS
-			| LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS | LVS_AUTOARRANGE | WS_TABSTOP
-			| LVS_ALIGNTOP);
 }
 
 void ShellBrowserImpl::InitializeListView()
@@ -935,6 +924,11 @@ BasicItemInfo_t ShellBrowserImpl::getBasicItemInfo(int internalIndex) const
 HWND ShellBrowserImpl::GetListView() const
 {
 	return m_listView;
+}
+
+ShellBrowserView *ShellBrowserImpl::GetView()
+{
+	return &m_view;
 }
 
 const FolderSettings &ShellBrowserImpl::GetFolderSettings() const

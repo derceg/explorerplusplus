@@ -64,6 +64,10 @@ BrowserViewImpl::BrowserViewImpl(BrowserWindow *browser, const RECT &bounds,
 	m_connections.push_back(m_config->showPrivilegeLevelInTitleBar.addObserver(
 		std::bind(&BrowserViewImpl::UpdateWindowText, this)));
 
+	m_connections.push_back(appServices->GetTabEvents()->AddSelectedObserver(
+		std::bind_front(&BrowserViewImpl::OnTabSelected, this),
+		TabEventScope::ForBrowser(*m_browser), boost::signals2::at_front));
+
 	// The window is registered as a drop target only so that the drag image will be consistently
 	// shown when an item is being dragged. For the drag image to be shown, the relevant
 	// IDropTargetHelper methods need to be called during the drag. To do that, the window under the
@@ -426,10 +430,24 @@ void BrowserViewImpl::UpdateWindowText()
 	SetWindowText(GetHWND(), title.c_str());
 }
 
+void BrowserViewImpl::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
+{
+	if (optPreviousTab)
+	{
+		optPreviousTab->GetShellBrowser()->GetView()->Hide();
+	}
+
+	auto *view = tab.GetShellBrowser()->GetView();
+	view->Show();
+	view->Focus();
+}
+
 void BrowserViewImpl::Show(WindowShowState showState)
 {
 	ShowWindow(GetHWND(), ShowStateToNativeShowState(showState));
 	UpdateWindow(GetHWND());
+
+	m_browser->GetActiveShellBrowser()->GetView()->Focus();
 }
 
 bool BrowserViewImpl::IsActive() const

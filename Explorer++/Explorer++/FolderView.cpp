@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "FolderView.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
+#include "ShellBrowser/ShellBrowserView.h"
 
 FolderView::FolderView(WeakPtr<ShellBrowserImpl> shellBrowserWeak) :
 	m_shellBrowserWeak(shellBrowserWeak)
@@ -436,7 +437,7 @@ IFACEMETHODIMP FolderView::SetRedraw(BOOL redrawOn) noexcept
 {
 	if (m_shellBrowserWeak)
 	{
-		SendMessage(m_shellBrowserWeak->GetListView(), WM_SETREDRAW, redrawOn, 0);
+		SendMessage(m_shellBrowserWeak->GetView()->GetHWND(), WM_SETREDRAW, redrawOn, 0);
 	}
 
 	return S_OK;

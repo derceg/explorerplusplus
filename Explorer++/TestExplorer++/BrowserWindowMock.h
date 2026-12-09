@@ -24,7 +24,6 @@ public:
 	MOCK_METHOD(BrowserPane *, GetActivePane, (), (const, override));
 	MOCK_METHOD(TabBar *, GetActiveTabBar, (), (override));
 	MOCK_METHOD(const TabBar *, GetActiveTabBar, (), (const, override));
-	MOCK_METHOD(void, FocusActiveTab, (), (override));
 	MOCK_METHOD(Tab *, CreateTabFromPreservedTab, (const PreservedTab *tab), (override));
 	MOCK_METHOD(void, OpenDefaultItem, (OpenFolderDisposition openFolderDisposition), (override));
 	MOCK_METHOD(void, OpenItem,

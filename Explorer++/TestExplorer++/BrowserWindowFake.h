@@ -34,7 +34,6 @@ public:
 	BrowserPane *GetActivePane() const override;
 	TabBar *GetActiveTabBar() override;
 	const TabBar *GetActiveTabBar() const override;
-	void FocusActiveTab() override;
 	Tab *CreateTabFromPreservedTab(const PreservedTab *tab) override;
 	void OpenDefaultItem(OpenFolderDisposition openFolderDisposition) override;
 	void OpenItem(const std::wstring &itemPath,

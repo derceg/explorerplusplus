@@ -34,19 +34,11 @@ void Explorerplusplus::InitializeTabs(ShellBrowserFactory *shellBrowserFactory)
 	m_connections.push_back(
 		m_tabEvents->AddCreatedObserver(std::bind_front(&Explorerplusplus::OnTabCreated, this),
 			TabEventScope::ForBrowser(*this), boost::signals2::at_front));
+
 	m_connections.push_back(
-		m_tabEvents->AddSelectedObserver(std::bind_front(&Explorerplusplus::OnTabSelected, this),
-			TabEventScope::ForBrowser(*this), boost::signals2::at_front));
-
-	auto updateLayoutObserverMethod = [this](BOOL newValue)
-	{
-		UNREFERENCED_PARAMETER(newValue);
-
-		UpdateLayout();
-	};
-
-	m_connections.push_back(m_config->showTabBarAtBottom.addObserver(updateLayoutObserverMethod));
-	m_connections.push_back(m_config->extendTabControl.addObserver(updateLayoutObserverMethod));
+		m_config->showTabBarAtBottom.addObserver(std::bind(&Explorerplusplus::UpdateLayout, this)));
+	m_connections.push_back(
+		m_config->extendTabControl.addObserver(std::bind(&Explorerplusplus::UpdateLayout, this)));
 }
 
 void Explorerplusplus::MaybeUpdateTabBarVisibility()
@@ -163,18 +155,6 @@ void Explorerplusplus::CreateTabsFromStorageData(const WindowStorageData &storag
 	{
 		GetActivePane()->GetTabBar()->SelectTabAtIndex(storageData.selectedTab);
 	}
-}
-
-void Explorerplusplus::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
-{
-	if (optPreviousTab)
-	{
-		ShowWindow(optPreviousTab->GetShellBrowserImpl()->GetListView(), SW_HIDE);
-	}
-
-	HWND activeListView = tab.GetShellBrowserImpl()->GetListView();
-	ShowWindow(activeListView, SW_SHOW);
-	SetFocus(activeListView);
 }
 
 void Explorerplusplus::ShowTabBar()

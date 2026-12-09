@@ -72,6 +72,7 @@ private:
 
 	void OnEnterPressed();
 	void OnEscapePressed();
+	void FocusActiveTab();
 	void OnTabSelected(const Tab &tab, const Tab *optPreviousTab);
 	void OnNavigationCommitted(const NavigationRequest *request);
 	void OnDirectoryPropertiesChanged(const ShellBrowser *shellBrowser);

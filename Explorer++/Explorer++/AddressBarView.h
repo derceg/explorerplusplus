@@ -32,7 +32,6 @@ public:
 	HWND GetHWND() const override;
 	int GetHeight() const override;
 
-	void Focus();
 	std::wstring GetText() const;
 	bool IsTextModified() const;
 	void SelectAllText();

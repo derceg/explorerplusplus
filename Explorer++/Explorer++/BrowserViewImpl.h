@@ -87,6 +87,8 @@ private:
 
 	void UpdateWindowText();
 
+	void OnTabSelected(const Tab &tab, const Tab *optPreviousTab);
+
 	// DropTargetDelegate
 	DWORD DragEnter(IDataObject *dataObject, DWORD keyState, POINT pt, DWORD effect) override;
 	DWORD DragOver(DWORD keyState, POINT pt, DWORD effect) override;

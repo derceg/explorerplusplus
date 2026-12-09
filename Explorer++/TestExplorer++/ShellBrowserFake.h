@@ -8,6 +8,7 @@
 #include "ShellBrowser/NavigateParams.h"
 #include "ShellBrowser/NavigationManager.h"
 #include "ShellBrowser/ShellBrowser.h"
+#include "ShellBrowser/ShellBrowserView.h"
 #include "../Helper/Pidl.h"
 #include <concurrencpp/concurrencpp.h>
 #include <memory>
@@ -36,6 +37,7 @@ public:
 		PidlAbsolute *outputPidl = nullptr);
 
 	// ShellBrowser
+	ShellBrowserView *GetView() override;
 	const FolderSettings &GetFolderSettings() const override;
 	ShellNavigationController *GetNavigationController() const override;
 	ViewMode GetViewMode() const override;
@@ -101,6 +103,7 @@ protected:
 	const NavigationManager *GetNavigationManager() const override;
 
 private:
+	ShellBrowserView m_view;
 	FolderSettings m_folderSettings;
 	FolderColumns m_folderColumns;
 	const std::shared_ptr<concurrencpp::inline_executor> m_inlineExecutor;

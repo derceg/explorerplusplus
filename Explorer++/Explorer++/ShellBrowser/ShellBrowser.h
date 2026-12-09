@@ -16,6 +16,7 @@ struct FolderColumns;
 struct FolderSettings;
 class NavigationManager;
 class NavigationRequest;
+class ShellBrowserView;
 class ShellNavigationController;
 class Tab;
 
@@ -34,6 +35,8 @@ public:
 	virtual ~ShellBrowser() = default;
 
 	int GetId() const;
+
+	virtual ShellBrowserView *GetView() = 0;
 
 	const Tab *GetTab() const;
 	void SetTab(const Tab *tab);

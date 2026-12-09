@@ -76,7 +76,6 @@ public:
 	BrowserPane *GetActivePane() const override;
 	TabBar *GetActiveTabBar() override;
 	const TabBar *GetActiveTabBar() const override;
-	void FocusActiveTab() override;
 	Tab *CreateTabFromPreservedTab(const PreservedTab *tab) override;
 	using BrowserWindow::OpenDefaultItem;
 	using BrowserWindow::OpenItem;
@@ -151,7 +150,6 @@ private:
 	void InitializeTabs(ShellBrowserFactory *shellBrowserFactory);
 	void MaybeUpdateTabBarVisibility();
 	void OnTabCreated(const Tab &tab);
-	void OnTabSelected(const Tab &tab, const Tab *optPreviousTab);
 	void ShowTabBar();
 	void HideTabBar();
 	void CreateInitialTabs(const WindowStorageData &storageData);
