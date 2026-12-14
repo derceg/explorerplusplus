@@ -166,12 +166,7 @@ void DrivesToolbar::ShowContextMenu(const std::wstring &drivePath, const POINT &
 	}
 
 	ShellItemContextMenu::Flags flags = ShellItemContextMenu::Flags::None;
-
-	if (showExtended)
-	{
-		WI_SetFlag(flags, ShellItemContextMenu::Flags::ExtendedVerbs);
-	}
-
+	WI_SetFlagIf(flags, ShellItemContextMenu::Flags::ExtendedVerbs, showExtended);
 	ShowShellContextMenuForItem(fullPidl, m_view->GetHWND(), ptScreen, flags, m_browser,
 		m_acceleratorManager, m_resourceLoader);
 }

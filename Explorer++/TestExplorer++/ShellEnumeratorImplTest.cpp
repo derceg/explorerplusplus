@@ -80,14 +80,7 @@ private:
 		auto attributes = GetFileAttributes(hiddenItemPath.c_str());
 		ASSERT_NE(attributes, INVALID_FILE_ATTRIBUTES);
 
-		if (set)
-		{
-			WI_SetFlag(attributes, FILE_ATTRIBUTE_HIDDEN);
-		}
-		else
-		{
-			WI_ClearFlag(attributes, FILE_ATTRIBUTE_HIDDEN);
-		}
+		WI_UpdateFlag(attributes, FILE_ATTRIBUTE_HIDDEN, set);
 
 		auto res = SetFileAttributes(hiddenItemPath.c_str(), attributes);
 		ASSERT_NE(res, 0);

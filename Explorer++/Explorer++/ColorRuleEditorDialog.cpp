@@ -147,40 +147,26 @@ void ColorRuleEditorDialog::OnOk()
 
 	DWORD attributes = 0;
 
-	if (IsDlgButtonChecked(m_hDlg, IDC_CHECK_COMPRESSED) == BST_CHECKED)
-	{
-		WI_SetFlag(attributes, FILE_ATTRIBUTE_COMPRESSED);
-	}
+	WI_SetFlagIf(attributes, FILE_ATTRIBUTE_COMPRESSED,
+		IsDlgButtonChecked(m_hDlg, IDC_CHECK_COMPRESSED) == BST_CHECKED);
 
-	if (IsDlgButtonChecked(m_hDlg, IDC_CHECK_ENCRYPTED) == BST_CHECKED)
-	{
-		WI_SetFlag(attributes, FILE_ATTRIBUTE_ENCRYPTED);
-	}
+	WI_SetFlagIf(attributes, FILE_ATTRIBUTE_ENCRYPTED,
+		IsDlgButtonChecked(m_hDlg, IDC_CHECK_ENCRYPTED) == BST_CHECKED);
 
-	if (IsDlgButtonChecked(m_hDlg, IDC_CHECK_ARCHIVE) == BST_CHECKED)
-	{
-		WI_SetFlag(attributes, FILE_ATTRIBUTE_ARCHIVE);
-	}
+	WI_SetFlagIf(attributes, FILE_ATTRIBUTE_ARCHIVE,
+		IsDlgButtonChecked(m_hDlg, IDC_CHECK_ARCHIVE) == BST_CHECKED);
 
-	if (IsDlgButtonChecked(m_hDlg, IDC_CHECK_HIDDEN) == BST_CHECKED)
-	{
-		WI_SetFlag(attributes, FILE_ATTRIBUTE_HIDDEN);
-	}
+	WI_SetFlagIf(attributes, FILE_ATTRIBUTE_HIDDEN,
+		IsDlgButtonChecked(m_hDlg, IDC_CHECK_HIDDEN) == BST_CHECKED);
 
-	if (IsDlgButtonChecked(m_hDlg, IDC_CHECK_NOT_INDEXED) == BST_CHECKED)
-	{
-		WI_SetFlag(attributes, FILE_ATTRIBUTE_NOT_CONTENT_INDEXED);
-	}
+	WI_SetFlagIf(attributes, FILE_ATTRIBUTE_NOT_CONTENT_INDEXED,
+		IsDlgButtonChecked(m_hDlg, IDC_CHECK_NOT_INDEXED) == BST_CHECKED);
 
-	if (IsDlgButtonChecked(m_hDlg, IDC_CHECK_READONLY) == BST_CHECKED)
-	{
-		WI_SetFlag(attributes, FILE_ATTRIBUTE_READONLY);
-	}
+	WI_SetFlagIf(attributes, FILE_ATTRIBUTE_READONLY,
+		IsDlgButtonChecked(m_hDlg, IDC_CHECK_READONLY) == BST_CHECKED);
 
-	if (IsDlgButtonChecked(m_hDlg, IDC_CHECK_SYSTEM) == BST_CHECKED)
-	{
-		WI_SetFlag(attributes, FILE_ATTRIBUTE_SYSTEM);
-	}
+	WI_SetFlagIf(attributes, FILE_ATTRIBUTE_SYSTEM,
+		IsDlgButtonChecked(m_hDlg, IDC_CHECK_SYSTEM) == BST_CHECKED);
 
 	ApplyEdits(description, filenamePattern, caseInsensitive, attributes, color);
 

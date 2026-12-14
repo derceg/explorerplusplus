@@ -1308,11 +1308,7 @@ void ShellTreeView::OnShowContextMenu(const POINT &ptScreen)
 	}
 
 	ShellItemContextMenu::Flags flags = ShellItemContextMenu::Flags::Rename;
-
-	if (IsKeyDown(VK_SHIFT))
-	{
-		WI_SetFlag(flags, ShellItemContextMenu::Flags::ExtendedVerbs);
-	}
+	WI_SetFlagIf(flags, ShellItemContextMenu::Flags::ExtendedVerbs, IsKeyDown(VK_SHIFT));
 
 	auto pidl = GetNodePidl(targetItem);
 	ShowShellContextMenuForItem(pidl.get(), m_hTreeView, finalPoint, flags, m_browser,

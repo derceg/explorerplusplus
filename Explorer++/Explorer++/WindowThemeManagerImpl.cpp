@@ -955,11 +955,8 @@ LRESULT WindowThemeManagerImpl::OnButtonCustomDraw(NMCUSTOMDRAW *customDraw)
 		SetTextColor(customDraw->hdc, textColor);
 
 		UINT textFormat = DT_LEFT;
-
-		if (!WI_IsFlagSet(customDraw->uItemState, CDIS_SHOWKEYBOARDCUES))
-		{
-			WI_SetFlag(textFormat, DT_HIDEPREFIX);
-		}
+		WI_SetFlagIf(textFormat, DT_HIDEPREFIX,
+			!WI_IsFlagSet(customDraw->uItemState, CDIS_SHOWKEYBOARDCUES));
 
 		RECT finalTextRect = textRect;
 		DrawText(customDraw->hdc, text.c_str(), static_cast<int>(text.size()), &finalTextRect,

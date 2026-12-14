@@ -84,45 +84,33 @@ LONG ShellWatcherManager::FiltersToShellChangeEvents(DirectoryWatcher::Filters f
 	// shell, so that notification should always be included.
 	LONG changeEvents = SHCNE_UPDATEDIR;
 
-	if (WI_IsFlagSet(filters, DirectoryWatcher::Filters::FileAdded))
-	{
-		WI_SetFlag(changeEvents, SHCNE_CREATE);
-	}
+	WI_SetFlagIf(changeEvents, SHCNE_CREATE,
+		WI_IsFlagSet(filters, DirectoryWatcher::Filters::FileAdded));
 
-	if (WI_IsFlagSet(filters, DirectoryWatcher::Filters::FileRenamed))
-	{
-		WI_SetFlag(changeEvents, SHCNE_RENAMEITEM);
-	}
+	WI_SetFlagIf(changeEvents, SHCNE_RENAMEITEM,
+		WI_IsFlagSet(filters, DirectoryWatcher::Filters::FileRenamed));
 
-	if (WI_IsFlagSet(filters, DirectoryWatcher::Filters::FileRemoved))
-	{
-		WI_SetFlag(changeEvents, SHCNE_DELETE);
-	}
+	WI_SetFlagIf(changeEvents, SHCNE_DELETE,
+		WI_IsFlagSet(filters, DirectoryWatcher::Filters::FileRemoved));
 
 	if (WI_IsFlagSet(filters, DirectoryWatcher::Filters::DirectoryAdded))
 	{
 		WI_SetAllFlags(changeEvents, SHCNE_MKDIR | SHCNE_DRIVEADD);
 	}
 
-	if (WI_IsFlagSet(filters, DirectoryWatcher::Filters::DirectoryRenamed))
-	{
-		WI_SetFlag(changeEvents, SHCNE_RENAMEFOLDER);
-	}
+	WI_SetFlagIf(changeEvents, SHCNE_RENAMEFOLDER,
+		WI_IsFlagSet(filters, DirectoryWatcher::Filters::DirectoryRenamed));
 
 	if (WI_IsFlagSet(filters, DirectoryWatcher::Filters::DirectoryRemoved))
 	{
 		WI_SetAllFlags(changeEvents, SHCNE_RMDIR | SHCNE_DRIVEREMOVED);
 	}
 
-	if (WI_IsFlagSet(filters, DirectoryWatcher::Filters::Modified))
-	{
-		WI_SetFlag(changeEvents, SHCNE_UPDATEITEM);
-	}
+	WI_SetFlagIf(changeEvents, SHCNE_UPDATEITEM,
+		WI_IsFlagSet(filters, DirectoryWatcher::Filters::Modified));
 
-	if (WI_IsFlagSet(filters, DirectoryWatcher::Filters::Attributes))
-	{
-		WI_SetFlag(changeEvents, SHCNE_ATTRIBUTES);
-	}
+	WI_SetFlagIf(changeEvents, SHCNE_ATTRIBUTES,
+		WI_IsFlagSet(filters, DirectoryWatcher::Filters::Attributes));
 
 	return changeEvents;
 }

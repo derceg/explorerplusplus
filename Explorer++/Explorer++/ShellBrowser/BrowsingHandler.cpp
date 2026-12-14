@@ -374,10 +374,8 @@ std::optional<ShellBrowserImpl::ItemInfo_t> ShellBrowserImpl::GetItemInformation
 		StringCchCopy(itemInfo.wfd.cFileName, std::size(itemInfo.wfd.cFileName),
 			displayName.c_str());
 
-		if (WI_IsFlagSet(attributes, SFGAO_FOLDER))
-		{
-			WI_SetFlag(itemInfo.wfd.dwFileAttributes, FILE_ATTRIBUTE_DIRECTORY);
-		}
+		WI_SetFlagIf(itemInfo.wfd.dwFileAttributes, FILE_ATTRIBUTE_DIRECTORY,
+			WI_IsFlagSet(attributes, SFGAO_FOLDER));
 	}
 
 	return itemInfo;

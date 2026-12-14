@@ -285,16 +285,8 @@ void ToolbarViewBase::AddButton(int id, const ToolbarButton *button, size_t inde
 TBBUTTON ToolbarViewBase::BuildNativeButtonStruct(int id, const ToolbarButton *button) const
 {
 	BYTE style = BTNS_AUTOSIZE | BTNS_NOPREFIX;
-
-	if (button->ShouldShowText())
-	{
-		WI_SetFlag(style, BTNS_SHOWTEXT);
-	}
-
-	if (button->IsDropDownButton())
-	{
-		WI_SetFlag(style, BTNS_DROPDOWN);
-	}
+	WI_SetFlagIf(style, BTNS_SHOWTEXT, button->ShouldShowText());
+	WI_SetFlagIf(style, BTNS_DROPDOWN, button->IsDropDownButton());
 
 	TBBUTTON tbButton = {};
 	tbButton.idCommand = id;
@@ -361,16 +353,8 @@ std::optional<size_t> ToolbarViewBase::MaybeGetButtonIndex(const ToolbarButton *
 BYTE ToolbarViewBase::GetToolbarButtonState(const ToolbarButton *button)
 {
 	BYTE state = 0;
-
-	if (button->IsEnabled())
-	{
-		WI_SetFlag(state, TBSTATE_ENABLED);
-	}
-
-	if (button->IsChecked())
-	{
-		WI_SetFlag(state, TBSTATE_CHECKED);
-	}
+	WI_SetFlagIf(state, TBSTATE_ENABLED, button->IsEnabled());
+	WI_SetFlagIf(state, TBSTATE_CHECKED, button->IsChecked());
 
 	return state;
 }

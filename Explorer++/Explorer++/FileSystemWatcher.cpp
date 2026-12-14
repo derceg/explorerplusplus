@@ -47,16 +47,12 @@ wil::FolderChangeEvents FileSystemWatcher::FiltersToWilChangeEvents(Filters filt
 {
 	wil::FolderChangeEvents changeEvents = wil::FolderChangeEvents::None;
 
-	if (WI_IsAnyFlagSet(filters, Filters::FileAdded | Filters::FileRenamed | Filters::FileRemoved))
-	{
-		WI_SetFlag(changeEvents, wil::FolderChangeEvents::FileName);
-	}
+	WI_SetFlagIf(changeEvents, wil::FolderChangeEvents::FileName,
+		WI_IsAnyFlagSet(filters, Filters::FileAdded | Filters::FileRenamed | Filters::FileRemoved));
 
-	if (WI_IsAnyFlagSet(filters,
-			Filters::DirectoryAdded | Filters::DirectoryRenamed | Filters::DirectoryRemoved))
-	{
-		WI_SetFlag(changeEvents, wil::FolderChangeEvents::DirectoryName);
-	}
+	WI_SetFlagIf(changeEvents, wil::FolderChangeEvents::DirectoryName,
+		WI_IsAnyFlagSet(filters,
+			Filters::DirectoryAdded | Filters::DirectoryRenamed | Filters::DirectoryRemoved));
 
 	if (WI_IsFlagSet(filters, Filters::Modified))
 	{
@@ -65,10 +61,8 @@ wil::FolderChangeEvents FileSystemWatcher::FiltersToWilChangeEvents(Filters filt
 				| wil::FolderChangeEvents::Security);
 	}
 
-	if (WI_IsFlagSet(filters, Filters::Attributes))
-	{
-		WI_SetFlag(changeEvents, wil::FolderChangeEvents::Attributes);
-	}
+	WI_SetFlagIf(changeEvents, wil::FolderChangeEvents::Attributes,
+		WI_IsFlagSet(filters, Filters::Attributes));
 
 	return changeEvents;
 }

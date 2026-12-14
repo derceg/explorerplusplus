@@ -382,12 +382,7 @@ void DisplayWindow::OnThumbnailImageClicked(const std::wstring &filePath)
 void DisplayWindow::OnShowIconContextMenu(const POINT &ptScreen)
 {
 	ShellItemContextMenu::Flags flags = ShellItemContextMenu::Flags::None;
-
-	if (IsKeyDown(VK_SHIFT))
-	{
-		WI_SetFlag(flags, ShellItemContextMenu::Flags::ExtendedVerbs);
-	}
-
+	WI_SetFlagIf(flags, ShellItemContextMenu::Flags::ExtendedVerbs, IsKeyDown(VK_SHIFT));
 	ShowShellContextMenuForItem(m_browser->GetActiveShellBrowser()->GetDirectory(),
 		m_view->GetHWND(), ptScreen, flags, m_browser, m_acceleratorManager, m_resourceLoader);
 }

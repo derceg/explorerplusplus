@@ -485,11 +485,7 @@ void ShellBrowserImpl::ShowBackgroundContextMenu(const POINT &pt)
 		winrt::make<ShellView>(m_weakPtrFactory.GetWeakPtr(), false));
 
 	ShellBackgroundContextMenu::Flags flags = ShellBackgroundContextMenu::Flags::None;
-
-	if (IsKeyDown(VK_SHIFT))
-	{
-		WI_SetFlag(flags, ShellBackgroundContextMenu::Flags::ExtendedVerbs);
-	}
+	WI_SetFlagIf(flags, ShellBackgroundContextMenu::Flags::ExtendedVerbs, IsKeyDown(VK_SHIFT));
 
 	PopupMenuView popupMenu(m_listView, m_browser);
 	ShellBackgroundContextMenu menu(&popupMenu, m_acceleratorManager,
@@ -515,11 +511,7 @@ void ShellBrowserImpl::ShowItemContextMenu(const POINT &pt)
 	}
 
 	ShellItemContextMenu::Flags flags = ShellItemContextMenu::Flags::Rename;
-
-	if (IsKeyDown(VK_SHIFT))
-	{
-		WI_SetFlag(flags, ShellItemContextMenu::Flags::ExtendedVerbs);
-	}
+	WI_SetFlagIf(flags, ShellItemContextMenu::Flags::ExtendedVerbs, IsKeyDown(VK_SHIFT));
 
 	PopupMenuView popupMenu(m_listView, m_browser);
 	ShellItemContextMenu menu(&popupMenu, m_acceleratorManager, m_directoryState.pidlDirectory,

@@ -107,11 +107,7 @@ void AddItemTypeFlags(HMENU menu, UINT item, ItemLookup lookupType, UINT typeFla
 void SetItemChecked(HMENU menu, UINT item, ItemLookup lookupType, bool check)
 {
 	UINT state = check ? MF_CHECKED : MF_UNCHECKED;
-
-	if (lookupType == ItemLookup::ByPosition)
-	{
-		WI_SetFlag(state, MF_BYPOSITION);
-	}
+	WI_SetFlagIf(state, MF_BYPOSITION, lookupType == ItemLookup::ByPosition);
 
 	auto res = CheckMenuItem(menu, item, state);
 	CHECK_NE(res, static_cast<DWORD>(-1));
@@ -120,11 +116,7 @@ void SetItemChecked(HMENU menu, UINT item, ItemLookup lookupType, bool check)
 void SetItemEnabled(HMENU menu, UINT item, ItemLookup lookupType, bool enable)
 {
 	UINT state = enable ? MF_ENABLED : MF_DISABLED;
-
-	if (lookupType == ItemLookup::ByPosition)
-	{
-		WI_SetFlag(state, MF_BYPOSITION);
-	}
+	WI_SetFlagIf(state, MF_BYPOSITION, lookupType == ItemLookup::ByPosition);
 
 	auto res = EnableMenuItem(menu, item, state);
 	CHECK_NE(res, -1);

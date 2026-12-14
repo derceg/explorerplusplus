@@ -622,11 +622,8 @@ INT_PTR SearchDialog::OnNotify(NMHDR *pnmhdr)
 						ptCursor.y = GET_Y_LPARAM(dwCursorPos);
 
 						ShellItemContextMenu::Flags flags = ShellItemContextMenu::Flags::None;
-
-						if (IsKeyDown(VK_SHIFT))
-						{
-							WI_SetFlag(flags, ShellItemContextMenu::Flags::ExtendedVerbs);
-						}
+						WI_SetFlagIf(flags, ShellItemContextMenu::Flags::ExtendedVerbs,
+							IsKeyDown(VK_SHIFT));
 
 						PopupMenuView popupMenu(m_hDlg, NoOpMenuHelpTextHost::GetInstance());
 						SearchResultsItemContextMenu menu(&popupMenu, m_acceleratorManager, parent,

@@ -131,15 +131,9 @@ void RebarView::AddBand(UINT id, RebarBandView *bandView, OverflowMenuPolicy ove
 	bandInfo.cxMinChild = 0;
 	bandInfo.cyMinChild = bandView->GetHeight();
 
-	if (m_locked)
-	{
-		WI_SetFlag(bandInfo.fStyle, RBBS_NOGRIPPER);
-	}
-
-	if (overflowMenuPolicy == OverflowMenuPolicy::Enabled)
-	{
-		WI_SetFlag(bandInfo.fStyle, RBBS_USECHEVRON);
-	}
+	WI_SetFlagIf(bandInfo.fStyle, RBBS_NOGRIPPER, m_locked);
+	WI_SetFlagIf(bandInfo.fStyle, RBBS_USECHEVRON,
+		overflowMenuPolicy == OverflowMenuPolicy::Enabled);
 
 	if (auto idealWidth = bandView->MaybeGetIdealWidth())
 	{
@@ -189,16 +183,7 @@ void RebarView::ShowBand(UINT id, bool show)
 void RebarView::SetBandOnNewLine(UINT id, bool newLine)
 {
 	UINT styles = GetBandStyles(id);
-
-	if (newLine)
-	{
-		WI_SetFlag(styles, RBBS_BREAK);
-	}
-	else
-	{
-		WI_ClearFlag(styles, RBBS_BREAK);
-	}
-
+	WI_UpdateFlag(styles, RBBS_BREAK, newLine);
 	SetBandStyles(id, styles);
 }
 
@@ -234,14 +219,7 @@ void RebarView::LockBands(bool lock)
 		SetBandInfo(id, bandInfo);
 		WI_ClearFlag(bandInfo.fStyle, RBBS_GRIPPERALWAYS);
 
-		if (lock)
-		{
-			WI_SetFlag(bandInfo.fStyle, RBBS_NOGRIPPER);
-		}
-		else
-		{
-			WI_ClearFlag(bandInfo.fStyle, RBBS_NOGRIPPER);
-		}
+		WI_UpdateFlag(bandInfo.fStyle, RBBS_NOGRIPPER, lock);
 
 		SetBandInfo(id, bandInfo);
 	}

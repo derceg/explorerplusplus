@@ -15,11 +15,8 @@ HRESULT ShellEnumeratorImpl::EnumerateDirectory(PCIDLIST_ABSOLUTE pidlDirectory,
 	RETURN_IF_FAILED(SHBindToObject(nullptr, pidlDirectory, nullptr, IID_PPV_ARGS(&shellFolder)));
 
 	SHCONTF enumFlags = SHCONTF_FOLDERS;
-
-	if (itemType == ShellItemFilter::ItemType::FoldersAndFiles)
-	{
-		WI_SetFlag(enumFlags, SHCONTF_NONFOLDERS);
-	}
+	WI_SetFlagIf(enumFlags, SHCONTF_NONFOLDERS,
+		itemType == ShellItemFilter::ItemType::FoldersAndFiles);
 
 	if (hiddenItemPolicy == ShellItemFilter::HiddenItemPolicy::Include)
 	{

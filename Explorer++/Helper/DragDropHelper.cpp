@@ -77,21 +77,9 @@ HRESULT StartDragForShellItems(const std::vector<PCIDLIST_ABSOLUTE> &items,
 	RETURN_IF_FAILED(CreateDataObjectForShellTransfer(items, &dataObject));
 
 	DWORD allowedEffects = 0;
-
-	if (WI_IsFlagSet(attributes, SFGAO_CANCOPY))
-	{
-		WI_SetFlag(allowedEffects, DROPEFFECT_COPY);
-	}
-
-	if (WI_IsFlagSet(attributes, SFGAO_CANMOVE))
-	{
-		WI_SetFlag(allowedEffects, DROPEFFECT_MOVE);
-	}
-
-	if (WI_IsFlagSet(attributes, SFGAO_CANLINK))
-	{
-		WI_SetFlag(allowedEffects, DROPEFFECT_LINK);
-	}
+	WI_SetFlagIf(allowedEffects, DROPEFFECT_COPY, WI_IsFlagSet(attributes, SFGAO_CANCOPY));
+	WI_SetFlagIf(allowedEffects, DROPEFFECT_MOVE, WI_IsFlagSet(attributes, SFGAO_CANMOVE));
+	WI_SetFlagIf(allowedEffects, DROPEFFECT_LINK, WI_IsFlagSet(attributes, SFGAO_CANLINK));
 
 	if (preferredDropEffect && WI_AreAllFlagsSet(allowedEffects, *preferredDropEffect))
 	{
