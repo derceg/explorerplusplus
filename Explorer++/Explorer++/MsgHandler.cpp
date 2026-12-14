@@ -205,16 +205,18 @@ void Explorerplusplus::OpenDirectoryInNewWindow(PCIDLIST_ABSOLUTE pidlDirectory)
 
 void Explorerplusplus::OpenFileItem(const std::wstring &itemPath, const std::wstring &parameters)
 {
-	auto shellBrowser = GetActiveShellBrowserImpl();
+	auto shellBrowser = GetActiveShellBrowser();
+	auto workingDirectory = MaybeGetWorkingDirectoryForFolder(shellBrowser->GetDirectory());
 	ExecuteFileAction(m_view.GetHWND(), itemPath, L"", parameters,
-		shellBrowser->InVirtualFolder() ? L"" : shellBrowser->GetDirectoryPath().c_str());
+		workingDirectory ? *workingDirectory : L"");
 }
 
 void Explorerplusplus::OpenFileItem(PCIDLIST_ABSOLUTE pidlItem, const std::wstring &parameters)
 {
-	auto shellBrowser = GetActiveShellBrowserImpl();
+	auto shellBrowser = GetActiveShellBrowser();
+	auto workingDirectory = MaybeGetWorkingDirectoryForFolder(shellBrowser->GetDirectory());
 	ExecuteFileAction(m_view.GetHWND(), pidlItem, L"", parameters,
-		shellBrowser->InVirtualFolder() ? L"" : shellBrowser->GetDirectoryPath().c_str());
+		workingDirectory ? *workingDirectory : L"");
 }
 
 void Explorerplusplus::OnCloneWindow()
@@ -226,11 +228,6 @@ void Explorerplusplus::OnCloneWindow()
 		currentDirectory.c_str());
 
 	LaunchCurrentProcess(m_view.GetHWND(), szQuotedCurrentDirectory);
-}
-
-ShellBrowserImpl *Explorerplusplus::GetActiveShellBrowserImpl() const
-{
-	return GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowserImpl();
 }
 
 void Explorerplusplus::OnSelectColumns()

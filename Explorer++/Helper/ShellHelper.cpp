@@ -234,6 +234,72 @@ BOOL ExecuteFileAction(HWND hwnd, const void *item, bool isPidl, const std::wstr
 	return ShellExecuteEx(&executeInfo);
 }
 
+std::optional<std::wstring> MaybeGetWorkingDirectoryForFolder(const PidlAbsolute &folder)
+{
+	wil::com_ptr_nothrow<IShellItem> shellItem;
+	HRESULT hr = SHCreateItemFromIDList(folder.Raw(), IID_PPV_ARGS(&shellItem));
+
+	if (FAILED(hr))
+	{
+		return std::nullopt;
+	}
+
+	SFGAOF attributes = SFGAO_FILESYSTEM | SFGAO_STREAM;
+	hr = shellItem->GetAttributes(attributes, &attributes);
+
+	if (FAILED(hr))
+	{
+		return std::nullopt;
+	}
+
+	if (WI_AreAllFlagsSet(attributes, SFGAO_FILESYSTEM | SFGAO_STREAM))
+	{
+		// In this case, the folder is a container file, so it's not possible for it to act as the
+		// working directory.
+		return std::nullopt;
+	}
+
+	wil::unique_cotaskmem_string parsingPath;
+	hr = shellItem->GetDisplayName(SIGDN_FILESYSPATH, &parsingPath);
+
+	if (SUCCEEDED(hr))
+	{
+		return parsingPath.get();
+	}
+
+	// In Windows Explorer, it appears that when an item is opened or a command is launched in a
+	// library folder, the working directory that's used is the default directory for that library.
+	// The functionality here tries to mimic that behavior.
+	//
+	// Without this, menu items like "Git Bash Here" wouldn't work when invoked from a library
+	// directory (since a library doesn't have a filesystem path, even though it may be filesystem
+	// backed).
+	wil::com_ptr_nothrow<IShellLibrary> shellLibrary;
+	hr = SHLoadLibraryFromItem(shellItem.get(), STGM_READ, IID_PPV_ARGS(&shellLibrary));
+
+	if (FAILED(hr))
+	{
+		return std::nullopt;
+	}
+
+	wil::com_ptr_nothrow<IShellItem> defaultLocation;
+	hr = shellLibrary->GetDefaultSaveFolder(DSFT_DETECT, IID_PPV_ARGS(&defaultLocation));
+
+	if (FAILED(hr))
+	{
+		return std::nullopt;
+	}
+
+	hr = defaultLocation->GetDisplayName(SIGDN_FILESYSPATH, &parsingPath);
+
+	if (FAILED(hr))
+	{
+		return std::nullopt;
+	}
+
+	return parsingPath.get();
+}
+
 HRESULT GetVirtualParentPath(PCIDLIST_ABSOLUTE pidlDirectory, PIDLIST_ABSOLUTE *pidlParent)
 {
 	if (IsNamespaceRoot(pidlDirectory))

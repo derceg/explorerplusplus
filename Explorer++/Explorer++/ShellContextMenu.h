@@ -45,7 +45,6 @@ private:
 	void OnExternalItemSelected(UINT id) override final;
 
 	virtual bool MaybeHandleShellMenuItem(const std::wstring &verb);
-	std::optional<std::wstring> MaybeGetFilesystemDirectory() const;
 
 	wil::com_ptr_nothrow<IContextMenu> m_contextMenu;
 	wil::unique_set_site_null_call m_resetSite;

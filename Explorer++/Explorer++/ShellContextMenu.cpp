@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "ShellContextMenu.h"
 #include "../Helper/MenuHelper.h"
+#include "../Helper/ShellHelper.h"
 #include "../Helper/StringHelper.h"
 #include <boost/algorithm/string/predicate.hpp>
 
@@ -187,18 +188,24 @@ void ShellContextMenu::OnExternalItemSelected(UINT id)
 		return;
 	}
 
-	auto parsingPath = MaybeGetFilesystemDirectory();
+	std::optional<std::wstring> workingDirectory;
 
-	std::optional<std::string> narrowParsingPath;
+	// The directory can be empty in tests.
+	if (m_directory.HasValue())
+	{
+		workingDirectory = MaybeGetWorkingDirectoryForFolder(m_directory);
+	}
 
-	if (parsingPath)
+	std::optional<std::string> workingDirectoryAnsi;
+
+	if (workingDirectory)
 	{
 		// The documentation for CMIC_MASK_UNICODE (see
 		// https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/ns-shobjidl_core-cminvokecommandinfoex#cmic_mask_unicode)
 		// explicitly notes that ANSI strings should still be passed even when the CMIC_MASK_UNICODE
 		// flag is supplied, which is the reason for the conversion here. Depending on the current
 		// code page, the path may not be representable as a narrow string.
-		narrowParsingPath = WideToAnsi(*parsingPath);
+		workingDirectoryAnsi = WideToAnsi(*workingDirectory);
 	}
 
 	UINT commandOffset = id - MenuView::EXTERNAL_ID_MIN;
@@ -211,8 +218,8 @@ void ShellContextMenu::OnExternalItemSelected(UINT id)
 	commandInfo.hwnd = m_rootMenuView->GetOwnerWindow();
 	commandInfo.lpVerb = MAKEINTRESOURCEA(commandOffset);
 	commandInfo.lpVerbW = MAKEINTRESOURCEW(commandOffset);
-	commandInfo.lpDirectoryW = parsingPath ? parsingPath->c_str() : nullptr;
-	commandInfo.lpDirectory = narrowParsingPath ? narrowParsingPath->c_str() : nullptr;
+	commandInfo.lpDirectoryW = workingDirectory ? workingDirectory->c_str() : nullptr;
+	commandInfo.lpDirectory = workingDirectoryAnsi ? workingDirectoryAnsi->c_str() : nullptr;
 	commandInfo.nShow = SW_SHOWNORMAL;
 	hr = m_contextMenu->InvokeCommand(reinterpret_cast<CMINVOKECOMMANDINFO *>(&commandInfo));
 	DCHECK(SUCCEEDED(hr));
@@ -223,62 +230,4 @@ bool ShellContextMenu::MaybeHandleShellMenuItem(const std::wstring &verb)
 	UNREFERENCED_PARAMETER(verb);
 
 	return false;
-}
-
-// Returns the parsing path for the current directory, but only if it's a filesystem path.
-std::optional<std::wstring> ShellContextMenu::MaybeGetFilesystemDirectory() const
-{
-	if (!m_directory.HasValue())
-	{
-		// The directory can be empty in tests.
-		return std::nullopt;
-	}
-
-	wil::com_ptr_nothrow<IShellItem> shellItem;
-	HRESULT hr = SHCreateItemFromIDList(m_directory.Raw(), IID_PPV_ARGS(&shellItem));
-
-	if (FAILED(hr))
-	{
-		return std::nullopt;
-	}
-
-	wil::unique_cotaskmem_string parsingPath;
-	hr = shellItem->GetDisplayName(SIGDN_FILESYSPATH, &parsingPath);
-
-	if (SUCCEEDED(hr))
-	{
-		return parsingPath.get();
-	}
-
-	// In Windows Explorer, it appears that when a menu item is invoked from the background context
-	// menu in a library folder, the directory that's used is the default directory for that
-	// library. The functionality here tries to mimic that behavior.
-	//
-	// Without this, menu items like "Git Bash Here" wouldn't work when invoked from a library
-	// directory (since a library doesn't have a filesystem path, even though it may be filesystem
-	// backed).
-	wil::com_ptr_nothrow<IShellLibrary> shellLibrary;
-	hr = SHLoadLibraryFromItem(shellItem.get(), STGM_READ, IID_PPV_ARGS(&shellLibrary));
-
-	if (FAILED(hr))
-	{
-		return std::nullopt;
-	}
-
-	wil::com_ptr_nothrow<IShellItem> defaultLocation;
-	hr = shellLibrary->GetDefaultSaveFolder(DSFT_DETECT, IID_PPV_ARGS(&defaultLocation));
-
-	if (FAILED(hr))
-	{
-		return std::nullopt;
-	}
-
-	hr = defaultLocation->GetDisplayName(SIGDN_FILESYSPATH, &parsingPath);
-
-	if (FAILED(hr))
-	{
-		return std::nullopt;
-	}
-
-	return parsingPath.get();
 }

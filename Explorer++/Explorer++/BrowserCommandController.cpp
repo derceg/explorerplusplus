@@ -146,27 +146,7 @@ bool BrowserCommandController::IsCommandEnabled(int command) const
 bool BrowserCommandController::CanStartCommandPrompt() const
 {
 	const auto *shellBrowser = GetActiveShellBrowser();
-
-	SFGAOF attributes = SFGAO_FILESYSTEM | SFGAO_STREAM;
-	HRESULT hr = GetItemAttributes(shellBrowser->GetDirectory().Raw(), &attributes);
-
-	if (FAILED(hr))
-	{
-		return false;
-	}
-
-	// SFGAO_STREAM will be set if the item is a container file (e.g. a .zip file). It's not
-	// possible to show a command prompt in that case.
-	//
-	// Note that if the item is a nested folder within a container file, the SFGAO_FILESYSTEM
-	// attribute won't be set, so checking SFGAO_STREAM is only necessary for the top-level folder
-	// within a container file.
-	if (WI_IsFlagClear(attributes, SFGAO_FILESYSTEM) || WI_IsFlagSet(attributes, SFGAO_STREAM))
-	{
-		return false;
-	}
-
-	return true;
+	return !!MaybeGetWorkingDirectoryForFolder(shellBrowser->GetDirectory());
 }
 
 bool BrowserCommandController::CanChangeMainFontSize(FontSizeType sizeType) const
@@ -577,11 +557,9 @@ void BrowserCommandController::StartCommandPrompt(LaunchProcessFlags flags)
 	fullPath /= L"cmd.exe";
 
 	const auto *shellBrowser = GetActiveShellBrowser();
+	auto workingDirectory = MaybeGetWorkingDirectoryForFolder(shellBrowser->GetDirectory());
 
-	wil::unique_cotaskmem_string directoryPath;
-	hr = SHGetNameFromIDList(shellBrowser->GetDirectory().Raw(), SIGDN_FILESYSPATH, &directoryPath);
-
-	if (FAILED(hr))
+	if (!workingDirectory)
 	{
 		return;
 	}
@@ -590,10 +568,10 @@ void BrowserCommandController::StartCommandPrompt(LaunchProcessFlags flags)
 
 	if (WI_IsFlagSet(flags, LaunchProcessFlags::Elevated))
 	{
-		parameters = L"/K cd /d "s + directoryPath.get();
+		parameters = L"/K cd /d "s + *workingDirectory;
 	}
 
-	LaunchProcess(nullptr, fullPath.c_str(), parameters, directoryPath.get(), flags);
+	LaunchProcess(nullptr, fullPath.c_str(), parameters, *workingDirectory, flags);
 }
 
 void BrowserCommandController::CopyFolderPath() const
