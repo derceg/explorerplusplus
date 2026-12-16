@@ -49,6 +49,17 @@ void ShellBrowserImpl::ChangeFolders(const PidlAbsolute &directory)
 	m_directoryState.directory = GetDisplayNameWithFallback(directory.Raw(), SHGDN_FORPARSING);
 	m_directoryState.virtualFolder = isVirtualFolder;
 
+	// When opening an item in a zip folder, the shell will extract the item to a temporary
+	// directory, then open it. The shell appears to clean the item up when:
+	//
+	// - There are no references to the folder containing the item, or
+	// - zipfldr.dll is unloaded on process exit.
+	//
+	// Therefore, holding a reference to the folder here stops the item from being immediately
+	// cleaned up. Without this, opening an item in a zip folder would fail, as the extracted item
+	// would be cleaned up immediately, before it could even be opened.
+	SHBindToObject(nullptr, directory.Raw(), nullptr, IID_PPV_ARGS(&m_directoryState.shellFolder));
+
 	SetActiveColumnSet();
 	VerifySortMode();
 	SetViewModeInternal(m_folderSettings.viewMode);
@@ -481,11 +492,7 @@ void ShellBrowserImpl::AddNavigationItems(const NavigationRequest *request,
 std::vector<ShellBrowserImpl::ItemInfo_t> ShellBrowserImpl::GetItemInformationFromPidls(
 	const NavigationRequest *request, const std::vector<PidlChild> &itemPidls)
 {
-	wil::com_ptr_nothrow<IShellFolder> shellFolder;
-	HRESULT hr = SHBindToObject(nullptr, request->GetNavigateParams().pidl.Raw(), nullptr,
-		IID_PPV_ARGS(&shellFolder));
-
-	if (FAILED(hr))
+	if (!m_directoryState.shellFolder)
 	{
 		return {};
 	}
@@ -494,8 +501,8 @@ std::vector<ShellBrowserImpl::ItemInfo_t> ShellBrowserImpl::GetItemInformationFr
 
 	for (const auto &pidl : itemPidls)
 	{
-		auto item = GetItemInformation(shellFolder.get(), request->GetNavigateParams().pidl.Raw(),
-			pidl.Raw());
+		auto item = GetItemInformation(m_directoryState.shellFolder.get(),
+			request->GetNavigateParams().pidl.Raw(), pidl.Raw());
 
 		if (item)
 		{

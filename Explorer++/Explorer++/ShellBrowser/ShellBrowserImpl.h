@@ -305,6 +305,7 @@ private:
 	{
 		PidlAbsolute pidlDirectory;
 		std::wstring directory;
+		wil::com_ptr_nothrow<IShellFolder> shellFolder;
 		bool virtualFolder = false;
 		int itemIDCounter = 0;
 
