@@ -30,9 +30,10 @@
 #include "PlatformContext.h"
 #include "ResourceLoader.h"
 #include "Runtime.h"
+#include "ServiceProvider.h"
 #include "ShellBrowser/NavigateParams.h"
 #include "ShellBrowser/NavigationEvents.h"
-#include "ShellBrowser/ShellBrowserImpl.h"
+#include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellNavigationController.h"
 #include "ShellItemContextMenuHelper.h"
 #include "ShellTreeNode.h"
@@ -1667,9 +1668,9 @@ void ShellTreeView::UpdateItemState(HTREEITEM item, UINT stateMask, UINT state)
 	assert(res);
 }
 
-ShellBrowserImpl *ShellTreeView::GetSelectedShellBrowser() const
+ShellBrowser *ShellTreeView::GetSelectedShellBrowser() const
 {
-	return m_browser->GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowserImpl();
+	return m_browser->GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowser();
 }
 
 void ShellTreeView::CutCopiedItemManager::SetCopiedItem(IDataObject *clipboardDataObject)

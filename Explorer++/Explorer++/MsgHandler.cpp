@@ -155,7 +155,7 @@ void Explorerplusplus::OpenFolderItem(PCIDLIST_ABSOLUTE pidlItem,
 	{
 		Tab &tab = GetActivePane()->GetTabBar()->GetSelectedTab();
 		auto navigateParams = NavigateParams::Normal(pidlItem);
-		tab.GetShellBrowserImpl()->GetNavigationController()->Navigate(navigateParams);
+		tab.GetShellBrowser()->GetNavigationController()->Navigate(navigateParams);
 	}
 	break;
 

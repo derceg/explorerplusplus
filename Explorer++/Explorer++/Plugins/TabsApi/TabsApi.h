@@ -14,7 +14,7 @@
 class BrowserList;
 struct Config;
 struct FolderSettings;
-class ShellBrowserImpl;
+class ShellBrowser;
 class TabList;
 struct TabSettings;
 
@@ -35,7 +35,7 @@ public:
 		bool showInGroups;
 		bool showHidden;
 
-		FolderSettings(const ShellBrowserImpl &shellBrowser);
+		FolderSettings(const ShellBrowser &shellBrowser);
 		std::wstring ToString();
 	};
 

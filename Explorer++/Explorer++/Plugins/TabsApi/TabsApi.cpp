@@ -10,7 +10,7 @@
 #include "Plugins/TabsApi/TabProperties.h"
 #include "ShellBrowser/FolderSettings.h"
 #include "ShellBrowser/NavigateParams.h"
-#include "ShellBrowser/ShellBrowserImpl.h"
+#include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellNavigationController.h"
 #include "ShellBrowser/SortModes.h"
 #include "TabBar.h"
@@ -18,7 +18,7 @@
 #include <magic_enum/magic_enum.hpp>
 #include <sol/sol.hpp>
 
-Plugins::TabsApi::FolderSettings::FolderSettings(const ShellBrowserImpl &shellBrowser)
+Plugins::TabsApi::FolderSettings::FolderSettings(const ShellBrowser &shellBrowser)
 {
 	sortMode = shellBrowser.GetSortMode();
 	groupMode = shellBrowser.GetGroupMode();
@@ -45,7 +45,7 @@ std::wstring Plugins::TabsApi::FolderSettings::ToString()
 }
 
 Plugins::TabsApi::Tab::Tab(const ::Tab &tabInternal) :
-	folderSettings(*tabInternal.GetShellBrowserImpl())
+	folderSettings(*tabInternal.GetShellBrowser())
 {
 	id = tabInternal.GetId();
 	location = tabInternal.GetShellBrowser()->GetDirectoryPath();

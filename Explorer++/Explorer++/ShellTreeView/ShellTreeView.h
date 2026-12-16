@@ -27,7 +27,7 @@ class BrowserWindow;
 class CachedIcons;
 class ClipboardStore;
 struct Config;
-class ShellBrowserImpl;
+class ShellBrowser;
 class ShellTreeNode;
 
 class ShellTreeView : public BrowserCommandTarget, private ShellDropTargetDelegate<HTREEITEM>
@@ -211,7 +211,7 @@ private:
 	bool TestItemAttributes(ShellTreeNode *node, SFGAOF attributes) const;
 	void UpdateItemState(HTREEITEM item, UINT stateMask, UINT state);
 
-	ShellBrowserImpl *GetSelectedShellBrowser() const;
+	ShellBrowser *GetSelectedShellBrowser() const;
 
 	HWND m_hTreeView;
 	BrowserWindow *const m_browser;
