@@ -216,7 +216,7 @@ private:
 	bool OnLeftButtonDown(const POINT &ptClient);
 	void OnMouseMove(int keys, const POINT &ptClient);
 	void OnLeftButtonUp();
-	bool OnClick(const NMMOUSE *mouseInfo);
+	void OnClick();
 	bool OnMiddleButtonUp(int keys, const POINT &ptClient);
 	bool OnRightClick(const NMMOUSE *mouseInfo);
 	bool OnGetInfoTip(NMTBGETINFOTIP *infoTip);

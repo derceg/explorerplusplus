@@ -398,18 +398,23 @@ LRESULT ToolbarViewBase::ParentWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARA
 {
 	switch (msg)
 	{
+	case WM_COMMAND:
+		if (reinterpret_cast<HWND>(lParam) == GetHWND())
+		{
+			switch (HIWORD(wParam))
+			{
+			case BN_CLICKED:
+				OnClick();
+				return 0;
+			}
+		}
+		break;
+
 	case WM_NOTIFY:
 		if (reinterpret_cast<LPNMHDR>(lParam)->hwndFrom == GetHWND())
 		{
 			switch (reinterpret_cast<LPNMHDR>(lParam)->code)
 			{
-			case NM_CLICK:
-				if (OnClick(reinterpret_cast<NMMOUSE *>(lParam)))
-				{
-					return TRUE;
-				}
-				break;
-
 			case NM_RCLICK:
 				if (OnRightClick(reinterpret_cast<NMMOUSE *>(lParam)))
 				{
@@ -448,7 +453,7 @@ std::optional<LRESULT> ToolbarViewBase::MaybeHandleNotification(NMHDR *notificat
 
 bool ToolbarViewBase::OnLeftButtonDown(const POINT &ptClient)
 {
-	auto button = MaybeGetButtonAtPoint(ptClient);
+	auto *button = MaybeGetButtonAtPoint(ptClient);
 
 	if (!button)
 	{
@@ -495,7 +500,7 @@ void ToolbarViewBase::OnMouseMove(int keys, const POINT &ptClient)
 	{
 		// m_leftButtonDownPoint will only be set if the mouse was on a button, so retrieving the
 		// button here should succeed.
-		auto button = MaybeGetButtonAtPoint(*m_leftButtonDownPoint);
+		auto *button = MaybeGetButtonAtPoint(*m_leftButtonDownPoint);
 		CHECK(button);
 
 		m_leftButtonDownPoint.reset();
@@ -508,32 +513,38 @@ void ToolbarViewBase::OnLeftButtonUp()
 	m_leftButtonDownPoint.reset();
 }
 
-bool ToolbarViewBase::OnClick(const NMMOUSE *mouseInfo)
+void ToolbarViewBase::OnClick()
 {
-	if (mouseInfo->dwItemSpec == static_cast<DWORD_PTR>(-1))
-	{
-		return false;
-	}
+	DWORD messagePos = GetMessagePos();
+	POINT ptScreen = { GET_X_LPARAM(messagePos), GET_Y_LPARAM(messagePos) };
 
-	auto *button = GetButtonById(static_cast<int>(mouseInfo->dwItemSpec));
+	POINT ptClient = ptScreen;
+	auto res = ScreenToClient(GetHWND(), &ptClient);
+	CHECK(res);
+
+	// Although BN_CLICKED provides the button ID, it stores it in the LOWORD of wParam, so it's
+	// truncated to a 16-bit value. As IDs here are represented using ints, the clicked button will
+	// be retrieved by location instead.
+	auto *button = MaybeGetButtonAtPoint(ptClient);
+
+	if (!button)
+	{
+		// There should be a button at the above position, given that a button was clicked.
+		DCHECK(false);
+		return;
+	}
 
 	if (button->ShouldSuppressClick())
 	{
-		return false;
+		return;
 	}
 
-	POINT ptScreen = mouseInfo->pt;
-	auto res = ClientToScreen(GetHWND(), &ptScreen);
-	CHECK(res);
-
 	button->OnClicked({ ptScreen, IsKeyDown(VK_SHIFT), IsKeyDown(VK_CONTROL) });
-
-	return true;
 }
 
 bool ToolbarViewBase::OnMiddleButtonUp(int keys, const POINT &ptClient)
 {
-	auto button = MaybeGetButtonAtPoint(ptClient);
+	auto *button = MaybeGetButtonAtPoint(ptClient);
 
 	if (!button || !button->IsEnabled())
 	{
