@@ -7,6 +7,7 @@
 #include "ShellBrowser/FolderSettings.h"
 #include "TabBar.h"
 #include "../Helper/Pidl.h"
+#include <optional>
 #include <vector>
 
 struct TabStorageData
@@ -17,8 +18,8 @@ struct TabStorageData
 	std::wstring directory;
 
 	TabSettings tabSettings;
-	FolderSettings folderSettings;
-	FolderColumns columns;
+	std::optional<FolderSettings> folderSettings;
+	std::optional<FolderColumns> columns;
 
 	// Contains a set of items to select once navigation to the target directory has occurred.
 	std::vector<PidlAbsolute> itemsToSelect;

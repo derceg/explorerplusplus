@@ -207,6 +207,32 @@ TEST_F(SessionRestorerTest, CommandLineDirectoriesWithDefaultFolder)
 	VerifyTabs(restoredBrowser, m_commandLineSettings.directories);
 }
 
+TEST_F(SessionRestorerTest, CommandLineTabsUseDefaultSettings)
+{
+	m_config.defaultFolderSettings.viewMode = ViewMode::ExtraLargeThumbnails;
+	m_config.defaultFolderSettings.groupMode = SortMode::Created;
+	m_config.defaultFolderSettings.showHidden = false;
+	m_config.defaultFolderSettings.showInGroups = true;
+
+	m_config.globalFolderSettings.folderColumns.realFolderColumns = { { ColumnType::Type, true,
+		200 } };
+
+	m_commandLineSettings.directories = { L"d:\\" };
+
+	m_sessionRestorer.Restore({});
+	ASSERT_EQ(m_browserList.GetSize(), 1u);
+
+	auto *restoredBrowser = m_browserList.GetLastActive();
+	ASSERT_NE(restoredBrowser, nullptr);
+
+	auto windowStorageData = restoredBrowser->GetStorageData();
+	ASSERT_EQ(windowStorageData.tabs.size(), 1u);
+
+	const auto &tabStorageData = windowStorageData.tabs[0];
+	EXPECT_EQ(tabStorageData.folderSettings, m_config.defaultFolderSettings);
+	EXPECT_EQ(tabStorageData.columns, m_config.globalFolderSettings.folderColumns);
+}
+
 TEST_F(SessionRestorerTest, CommandLineFilesToSelect)
 {
 	m_commandLineSettings.filesToSelect = { L"c:\\users", L"h:\\project\\documents" };

@@ -6,17 +6,19 @@
 #include "ShellBrowserFake.h"
 #include "BrowserView.h"
 #include "BrowserWindow.h"
+#include "Config.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/FolderSettings.h"
 #include "ShellBrowser/PreservedShellBrowser.h"
 #include "ShellBrowser/ShellNavigationController.h"
 #include "ViewModeHelper.h"
 
-ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator *shellEnumerator,
+ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser,
+	const PreservedShellBrowser &preservedShellBrowser, const ShellEnumerator *shellEnumerator,
 	const ShellLinkResolver *shellLinkResolver, NavigationEvents *navigationEvents,
-	const PreservedShellBrowser &preservedShellBrowser) :
-	ShellBrowserFake(browser, shellEnumerator, shellLinkResolver, navigationEvents,
-		preservedShellBrowser.folderSettings, preservedShellBrowser.folderColumns)
+	const Config *config) :
+	ShellBrowserFake(browser, shellEnumerator, shellLinkResolver, navigationEvents, config,
+		preservedShellBrowser.folderSettings, &preservedShellBrowser.folderColumns)
 {
 	m_navigationController =
 		std::make_unique<ShellNavigationController>(this, browser, &m_navigationManager,
@@ -25,10 +27,11 @@ ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator
 
 ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator *shellEnumerator,
 	const ShellLinkResolver *shellLinkResolver, NavigationEvents *navigationEvents,
-	const FolderSettings &folderSettings, const FolderColumns &initialColumns) :
+	const Config *config, const FolderSettings &folderSettings,
+	const FolderColumns *initialColumns) :
 	m_view(browser->GetView()),
 	m_folderSettings(folderSettings),
-	m_folderColumns(initialColumns),
+	m_folderColumns(initialColumns ? *initialColumns : config->globalFolderSettings.folderColumns),
 	m_inlineExecutor(std::make_shared<concurrencpp::inline_executor>()),
 	m_navigationManager(this, navigationEvents, shellEnumerator, nullptr, shellLinkResolver,
 		m_inlineExecutor, m_inlineExecutor),

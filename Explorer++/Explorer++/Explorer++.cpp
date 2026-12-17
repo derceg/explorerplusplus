@@ -227,7 +227,11 @@ void Explorerplusplus::CreateTabsFromStorageData(const WindowStorageData &storag
 		tabSettings.index = index;
 
 		auto validatedColumns = loadedTab.columns;
-		ValidateColumns(validatedColumns);
+
+		if (validatedColumns)
+		{
+			ValidateColumns(*validatedColumns);
+		}
 
 		PidlAbsolute directory;
 
@@ -249,7 +253,8 @@ void Explorerplusplus::CreateTabsFromStorageData(const WindowStorageData &storag
 		auto navigateParams = NavigateParams::Normal(directory.Raw());
 		navigateParams.itemsToSelect = loadedTab.itemsToSelect;
 		GetActivePane()->GetTabBar()->CreateNewTab(navigateParams, tabSettings,
-			&loadedTab.folderSettings, &validatedColumns);
+			loadedTab.folderSettings ? &*loadedTab.folderSettings : nullptr,
+			validatedColumns ? &*validatedColumns : nullptr);
 
 		index++;
 	}

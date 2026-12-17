@@ -213,8 +213,12 @@ void SaveTabInfo(HKEY key, const TabStorageData &tab)
 		return;
 	}
 
-	SaveFolderSettings(key, tab.folderSettings);
-	SaveColumns(key, tab.columns);
+	CHECK(tab.folderSettings);
+	SaveFolderSettings(key, *tab.folderSettings);
+
+	CHECK(tab.columns);
+	SaveColumns(key, *tab.columns);
+
 	SaveTabSettings(key, tab.tabSettings);
 }
 

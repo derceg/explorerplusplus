@@ -24,7 +24,7 @@ BrowserTestBase::BrowserTestBase() :
 	m_frequentLocationsModel(m_platformContext.GetSystemClock()),
 	m_frequentLocationsTracker(&m_frequentLocationsModel, &m_navigationEvents),
 	m_shellBrowserFactory(m_shellContext.GetShellEnumerator(),
-		m_shellContext.GetShellLinkResolver(), &m_navigationEvents),
+		m_shellContext.GetShellLinkResolver(), &m_navigationEvents, &m_config),
 	m_browserWindowFactory(&m_shellBrowserFactory, &m_appServices),
 	m_tabRestorer(&m_tabEvents, &m_browserList),
 	m_driveModel(std::make_unique<DriveEnumeratorFake>(), &m_driveWatcher),

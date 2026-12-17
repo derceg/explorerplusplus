@@ -5,6 +5,7 @@
 #include "pch.h"
 #include "Tab.h"
 #include "BrowserWindowMock.h"
+#include "Config.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/NavigationEvents.h"
 #include "ShellBrowser/ShellNavigationController.h"
@@ -23,10 +24,11 @@ protected:
 	Tab BuildTab(const Tab::InitialData &initialData = {})
 	{
 		return Tab(std::make_unique<ShellBrowserFake>(&m_browser, &m_shellEnumerator,
-					   &m_shellLinkResolver, &m_navigationEvents),
+					   &m_shellLinkResolver, &m_navigationEvents, &m_config),
 			&m_browser, nullptr, &m_tabEvents, initialData);
 	}
 
+	Config m_config;
 	ShellEnumeratorFake m_shellEnumerator;
 	ShellLinkResolverFake m_shellLinkResolver;
 	NavigationEvents m_navigationEvents;

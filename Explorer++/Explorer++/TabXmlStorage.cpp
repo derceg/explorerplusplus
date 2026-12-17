@@ -250,8 +250,12 @@ void SaveTabInfo(IXMLDOMDocument *xmlDocument, IXMLDOMElement *tabNode, const Ta
 {
 	XMLSettings::AddAttributeToNode(xmlDocument, tabNode, SETTING_DIRECTORY, tab.directory.c_str());
 
-	SaveFolderSettings(xmlDocument, tabNode, tab.folderSettings);
-	SaveColumns(xmlDocument, tabNode, tab.columns);
+	CHECK(tab.folderSettings);
+	SaveFolderSettings(xmlDocument, tabNode, *tab.folderSettings);
+
+	CHECK(tab.columns);
+	SaveColumns(xmlDocument, tabNode, *tab.columns);
+
 	SaveTabSettings(xmlDocument, tabNode, tab.tabSettings);
 }
 
