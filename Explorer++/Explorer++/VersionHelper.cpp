@@ -5,7 +5,6 @@
 #include "stdafx.h"
 #include "VersionHelper.h"
 #include "Version.h"
-#include "VersionConstants.h"
 
 namespace VersionHelper
 {
@@ -18,7 +17,11 @@ const Version &GetVersion()
 
 std::wstring GetBuildDate()
 {
-	return BUILD_DATE_STRING;
+#ifdef BUILD_DATE
+	return BUILD_DATE;
+#else
+	return L"Unknown";
+#endif
 }
 
 Channel GetChannel()
