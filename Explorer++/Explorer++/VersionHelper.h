@@ -11,7 +11,7 @@ class Version;
 namespace VersionHelper
 {
 
-enum class Channel
+enum class ReleaseChannel
 {
 	Stable,
 	Beta,
@@ -27,7 +27,7 @@ enum class Platform
 
 const Version &GetVersion();
 std::wstring GetBuildDate();
-Channel GetChannel();
+ReleaseChannel GetReleaseChannel();
 Platform GetPlatform();
 
 }

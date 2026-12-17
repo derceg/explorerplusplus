@@ -24,14 +24,16 @@ std::wstring GetBuildDate()
 #endif
 }
 
-Channel GetChannel()
+ReleaseChannel GetReleaseChannel()
 {
-#if defined(ENVIRONMENT_RELEASE_STABLE)
-	return Channel::Stable;
-#elif defined(ENVIRONMENT_RELEASE_BETA)
-	return Channel::Beta;
+#if defined(RELEASE_CHANNEL_STABLE)
+	return ReleaseChannel::Stable;
+#elif defined(RELEASE_CHANNEL_BETA)
+	return ReleaseChannel::Beta;
+#elif defined(RELEASE_CHANNEL_DEV)
+	return ReleaseChannel::Dev;
 #else
-	return Channel::Dev;
+	#error Unknown release channel
 #endif
 }
 

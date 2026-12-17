@@ -21,7 +21,8 @@ jobs:
     runs-on: ubuntu-slim
 
     outputs:
-      deployment-environment: ${{ steps.classify.outputs.environment }}
+      deployment-environment: ${{ steps.classify.outputs.deployment-environment }}
+      release-channel: ${{ steps.classify.outputs.release-channel }}
       build-number: ${{ steps.build-number.outputs.build-number }}
       build-date: ${{ steps.build-date.outputs.build-date }}
 
@@ -32,23 +33,29 @@ jobs:
         id: classify
         shell: pwsh
         run: |
-          $environment = switch -Regex ($env:GITHUB_REF) {
+          $deploymentEnvironment = ''
+          $releaseChannel = 'dev'
+
+          switch -Regex ($env:GITHUB_REF) {
             '^refs/heads/master$' {
-              'dev'
+              $deploymentEnvironment = 'dev'
+              break
+            }
+
+            '^refs/tags/version-[0-9]+\.[0-9]+\.[0-9]+-beta(-[0-9]+)?$' {
+              $releaseChannel = 'beta'
               break
             }
 
             '^refs/tags/version-[0-9]+\.[0-9]+\.[0-9]+$' {
-              'stable'
+              $deploymentEnvironment = 'stable'
+              $releaseChannel = 'stable'
               break
-            }
-
-            default {
-              ''
             }
           }
 
-          "environment=$environment" >> $env:GITHUB_OUTPUT
+          "deployment-environment=$deploymentEnvironment" >> $env:GITHUB_OUTPUT
+          "release-channel=$releaseChannel" >> $env:GITHUB_OUTPUT
 
       # Note that the offset below brings the build number in line with the previous AppVeyor build number. Unofficial
       # builds always use a build number of 0.
@@ -56,7 +63,7 @@ jobs:
         id: build-number
         shell: pwsh
         env:
-          DEPLOYMENT_ENVIRONMENT: ${{ steps.classify.outputs.environment }}
+          DEPLOYMENT_ENVIRONMENT: ${{ steps.classify.outputs.deployment-environment }}
         run: |
           if ($env:DEPLOYMENT_ENVIRONMENT) {
             $buildNumber = [int] $env:GITHUB_RUN_NUMBER + 2809
@@ -148,6 +155,7 @@ jobs:
             Explorer++/Explorer++.sln `
             /p:Configuration=${{ matrix.configuration }} `
             /p:Platform=${{ matrix.platform }} `
+            /p:ExplorerPlusPlusReleaseChannel=${{ needs.before-build.outputs.release-channel }} `
             /p:ExplorerPlusPlusBuildVersion=${{ needs.before-build.outputs.build-number }} `
             /p:ExplorerPlusPlusBuildDate=${{ needs.before-build.outputs.build-date }} `
             /v:minimal

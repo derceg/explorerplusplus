@@ -52,17 +52,17 @@ INT_PTR AboutDialog::OnInitDialog()
 	std::wstring versionAndReleaseMode = VersionHelper::GetVersion().GetString();
 	std::wstring releaseMode;
 
-	switch (VersionHelper::GetChannel())
+	switch (VersionHelper::GetReleaseChannel())
 	{
-	case VersionHelper::Channel::Stable:
+	case VersionHelper::ReleaseChannel::Stable:
 		// There is no release mode shown when building a stable release.
 		break;
 
-	case VersionHelper::Channel::Beta:
+	case VersionHelper::ReleaseChannel::Beta:
 		releaseMode = m_resourceLoader->LoadString(IDS_RELEASE_MODE_BETA);
 		break;
 
-	case VersionHelper::Channel::Dev:
+	case VersionHelper::ReleaseChannel::Dev:
 		releaseMode = m_resourceLoader->LoadString(IDS_RELEASE_MODE_DEV);
 		break;
 	}
