@@ -17,6 +17,8 @@
 #include "MainToolbar.h"
 #include "MenuRanges.h"
 #include "Plugins/PluginCommandManager.h"
+#include "SelectColumnsDialog.h"
+#include "ShellBrowser/NavigateParams.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
 #include "TabBar.h"
 #include "../Helper/Controls.h"
@@ -202,4 +204,53 @@ LRESULT Explorerplusplus::HandleControlNotification(HWND hwnd, UINT notification
 	}
 
 	return 1;
+}
+
+void Explorerplusplus::OnCloneWindow()
+{
+	std::wstring currentDirectory = GetActiveShellBrowser()->GetDirectoryPath();
+
+	TCHAR szQuotedCurrentDirectory[MAX_PATH];
+	StringCchPrintf(szQuotedCurrentDirectory, std::size(szQuotedCurrentDirectory), _T("\"%s\""),
+		currentDirectory.c_str());
+
+	LaunchCurrentProcess(m_view.GetHWND(), szQuotedCurrentDirectory);
+}
+
+void Explorerplusplus::OnSelectColumns()
+{
+	auto *selectColumnsDialog = SelectColumnsDialog::Create(m_resourceLoader, m_view.GetHWND(),
+		GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowserImpl());
+	selectColumnsDialog->ShowModalDialog();
+}
+
+/* Creates a new tab. If a folder is selected, that folder is opened in a new
+ * tab, else the default directory is opened. */
+void Explorerplusplus::OnNewTab()
+{
+	const Tab &selectedTab = GetActivePane()->GetTabBar()->GetSelectedTab();
+	int selectionIndex = ListView_GetNextItem(selectedTab.GetShellBrowserImpl()->GetListView(), -1,
+		LVNI_FOCUSED | LVNI_SELECTED);
+
+	if (selectionIndex != -1)
+	{
+		auto fileFindData = selectedTab.GetShellBrowserImpl()->GetItemFileFindData(selectionIndex);
+
+		/* If the selected item is a folder, open that folder in a new tab, else
+		 * just use the default new tab directory. */
+		if (WI_IsFlagSet(fileFindData.dwFileAttributes, FILE_ATTRIBUTE_DIRECTORY))
+		{
+			auto pidl = selectedTab.GetShellBrowserImpl()->GetItemCompleteIdl(selectionIndex);
+			const auto &cols = selectedTab.GetShellBrowserImpl()->GetAllColumnSets();
+
+			auto navigateParams = NavigateParams::Normal(pidl.get());
+			GetActivePane()->GetTabBar()->CreateNewTab(navigateParams, { .selected = true },
+				nullptr, &cols);
+			return;
+		}
+	}
+
+	/* Either no items are selected, or the focused + selected item was not a
+	 * folder; open the default tab directory. */
+	GetActivePane()->GetTabBar()->CreateNewTabInDefaultDirectory({ .selected = true });
 }

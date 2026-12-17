@@ -1460,7 +1460,6 @@
     <ClCompile Include="MassRenameDialog.cpp" />
     <ClCompile Include="Plugins\MenuApi.cpp" />
     <ClCompile Include="MergeFilesDialog.cpp" />
-    <ClCompile Include="MsgHandler.cpp" />
     <ClCompile Include="OptionsDialog.cpp" />
     <ClCompile Include="Plugins\PluginCommandManager.cpp" />
     <ClCompile Include="Plugins\PluginManager.cpp" />

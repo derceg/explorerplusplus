@@ -52,9 +52,6 @@
     <ClCompile Include="MainWndSwitch.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="MsgHandler.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
     <ClCompile Include="stdafx.cpp">
       <Filter>Core</Filter>
     </ClCompile>

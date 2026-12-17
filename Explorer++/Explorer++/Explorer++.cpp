@@ -9,12 +9,14 @@
 #include "AppServices.h"
 #include "ApplicationToolbar.h"
 #include "Bookmarks/UI/BookmarksToolbar.h"
+#include "BrowserCommands.h"
 #include "BrowserList.h"
 #include "ColumnStorage.h"
 #include "Config.h"
 #include "DisplayWindow.h"
 #include "DrivesToolbar.h"
 #include "EventScope.h"
+#include "FeatureList.h"
 #include "FmtWrapper.h"
 #include "FoldersPane.h"
 #include "FoldersPaneView.h"
@@ -28,6 +30,7 @@
 #include "Runtime.h"
 #include "ShellBrowser/NavigateParams.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
+#include "ShellBrowser/ShellNavigationController.h"
 #include "ShellTreeView/ShellTreeView.h"
 #include "StatusBar.h"
 #include "TabEvents.h"
@@ -269,6 +272,209 @@ void Explorerplusplus::CreateTabsFromStorageData(const WindowStorageData &storag
 Tab *Explorerplusplus::CreateTabFromPreservedTab(const PreservedTab *tab)
 {
 	return &GetActivePane()->GetTabBar()->CreateNewTab(*tab);
+}
+
+void Explorerplusplus::OpenDefaultItem(OpenFolderDisposition openFolderDisposition)
+{
+	OpenItem(m_config->defaultTabDirectory, openFolderDisposition);
+}
+
+void Explorerplusplus::OpenItem(const std::wstring &itemPath,
+	OpenFolderDisposition openFolderDisposition)
+{
+	unique_pidl_absolute pidlItem;
+	HRESULT hr = ParseDisplayNameForNavigation(itemPath, pidlItem);
+
+	if (SUCCEEDED(hr))
+	{
+		OpenItem(pidlItem.get(), openFolderDisposition);
+	}
+}
+
+void Explorerplusplus::OpenItem(PCIDLIST_ABSOLUTE pidlItem,
+	OpenFolderDisposition openFolderDisposition)
+{
+	SFGAOF attributes = SFGAO_FOLDER | SFGAO_STREAM | SFGAO_LINK;
+	HRESULT hr = GetItemAttributes(pidlItem, &attributes);
+
+	if (FAILED(hr))
+	{
+		return;
+	}
+
+	if (WI_AreAllFlagsSet(attributes, SFGAO_FOLDER | SFGAO_STREAM))
+	{
+		// This is container file. Examples of these files include:
+		//
+		// - .7z
+		// - .cab
+		// - .search-ms
+		// - .zip
+
+		if (m_config->openContainerFiles)
+		{
+			OpenFolderItem(pidlItem, openFolderDisposition);
+		}
+		else
+		{
+			OpenFileItem(pidlItem, L"");
+		}
+	}
+	else if (WI_IsFlagSet(attributes, SFGAO_FOLDER))
+	{
+		OpenFolderItem(pidlItem, openFolderDisposition);
+	}
+	else if (WI_IsFlagSet(attributes, SFGAO_LINK))
+	{
+		OpenShortcutItem(pidlItem, openFolderDisposition);
+	}
+	else
+	{
+		OpenFileItem(pidlItem, L"");
+	}
+}
+
+void Explorerplusplus::OpenShortcutItem(PCIDLIST_ABSOLUTE pidlItem,
+	OpenFolderDisposition openFolderDisposition)
+{
+	PidlAbsolute target;
+	HRESULT hr = MaybeResolveLinkTarget(m_view.GetHWND(), pidlItem, target);
+
+	if (FAILED(hr))
+	{
+		// If the target doesn't exist, MaybeResolveLinkTarget() will show an error message to the
+		// user. So, that case doesn't need to be handled at all here.
+		return;
+	}
+
+	bool openAsFolder = false;
+
+	SFGAOF targetAttributes = SFGAO_FOLDER | SFGAO_STREAM;
+	hr = GetItemAttributes(target.Raw(), &targetAttributes);
+
+	if (SUCCEEDED(hr))
+	{
+		bool isFolder = WI_IsFlagSet(targetAttributes, SFGAO_FOLDER)
+			&& WI_IsFlagClear(targetAttributes, SFGAO_STREAM);
+		bool isContainerFile = WI_IsFlagSet(targetAttributes, SFGAO_FOLDER)
+			&& WI_IsFlagSet(targetAttributes, SFGAO_STREAM);
+
+		openAsFolder = isFolder || (isContainerFile && m_config->openContainerFiles);
+	}
+
+	if (openAsFolder)
+	{
+		// This is a shortcut to a folder item or container file. In either case, it should be
+		// opened here, rather than being opened via the shell (since opening the shortcut via the
+		// shell will result in the item being opened in the default file manager).
+		OpenFolderItem(target.Raw(), openFolderDisposition);
+	}
+	else
+	{
+		// If the shortcut file points to something other than a folder/container file, the shortcut
+		// should be opened via the shell. It's important to do that, rather than executing the
+		// target directly, since the shortcut can have various start options defined (e.g.
+		// parameters, initial directory, window state). Those options won't be applied if the
+		// target is simply executed.
+		// This branch wil also be taken if the shortcut points to a .zip file and .zip file
+		// handling is turned off. In that situation, the shortcut should still be opened via the
+		// shell. That's because at least one of the shortcut options (window state) will be applied
+		// when opening the shortcut. That won't be the case if the target is executed directly.
+		OpenFileItem(pidlItem, L"");
+	}
+}
+
+void Explorerplusplus::OpenFolderItem(PCIDLIST_ABSOLUTE pidlItem,
+	OpenFolderDisposition openFolderDisposition)
+{
+	if (openFolderDisposition == OpenFolderDisposition::CurrentTab)
+	{
+		if (m_config->alwaysOpenNewTab)
+		{
+			openFolderDisposition = OpenFolderDisposition::ForegroundTab;
+		}
+	}
+	else if (openFolderDisposition == OpenFolderDisposition::NewTabDefault)
+	{
+		openFolderDisposition = m_config->openTabsInForeground
+			? OpenFolderDisposition::ForegroundTab
+			: OpenFolderDisposition::BackgroundTab;
+	}
+	else if (openFolderDisposition == OpenFolderDisposition::NewTabAlternate)
+	{
+		openFolderDisposition = m_config->openTabsInForeground
+			? OpenFolderDisposition::BackgroundTab
+			: OpenFolderDisposition::ForegroundTab;
+	}
+
+	switch (openFolderDisposition)
+	{
+	case OpenFolderDisposition::CurrentTab:
+	{
+		Tab &tab = GetActivePane()->GetTabBar()->GetSelectedTab();
+		auto navigateParams = NavigateParams::Normal(pidlItem);
+		tab.GetShellBrowser()->GetNavigationController()->Navigate(navigateParams);
+	}
+	break;
+
+	case OpenFolderDisposition::BackgroundTab:
+	{
+		auto navigateParams = NavigateParams::Normal(pidlItem);
+		GetActivePane()->GetTabBar()->CreateNewTab(navigateParams);
+	}
+	break;
+
+	case OpenFolderDisposition::ForegroundTab:
+	{
+		auto navigateParams = NavigateParams::Normal(pidlItem);
+		GetActivePane()->GetTabBar()->CreateNewTab(navigateParams, { .selected = true });
+	}
+	break;
+
+	case OpenFolderDisposition::NewWindow:
+		OpenDirectoryInNewWindow(pidlItem);
+		break;
+
+	default:
+		DCHECK(false) << "Unhandled disposition";
+		break;
+	}
+}
+
+void Explorerplusplus::OpenDirectoryInNewWindow(PCIDLIST_ABSOLUTE pidlDirectory)
+{
+	if (m_appServices->GetFeatureList()->IsEnabled(Feature::MultipleWindowsPerSession))
+	{
+		BrowserCommands::NewWindow(this, m_appServices->GetBrowserWindowFactory(),
+			{ { .pidl = pidlDirectory } });
+	}
+	else
+	{
+		// Create a new instance of this program, with the specified path as an argument.
+		std::wstring path;
+		GetDisplayName(pidlDirectory, SHGDN_FORPARSING, path);
+
+		TCHAR szParameters[512];
+		StringCchPrintf(szParameters, std::size(szParameters), _T("\"%s\""), path.c_str());
+
+		LaunchCurrentProcess(m_view.GetHWND(), szParameters);
+	}
+}
+
+void Explorerplusplus::OpenFileItem(const std::wstring &itemPath, const std::wstring &parameters)
+{
+	auto shellBrowser = GetActiveShellBrowser();
+	auto workingDirectory = MaybeGetWorkingDirectoryForFolder(shellBrowser->GetDirectory());
+	ExecuteFileAction(m_view.GetHWND(), itemPath, L"", parameters,
+		workingDirectory ? *workingDirectory : L"");
+}
+
+void Explorerplusplus::OpenFileItem(PCIDLIST_ABSOLUTE pidlItem, const std::wstring &parameters)
+{
+	auto shellBrowser = GetActiveShellBrowser();
+	auto workingDirectory = MaybeGetWorkingDirectoryForFolder(shellBrowser->GetDirectory());
+	ExecuteFileAction(m_view.GetHWND(), pidlItem, L"", parameters,
+		workingDirectory ? *workingDirectory : L"");
 }
 
 BrowserView *Explorerplusplus::GetView()
