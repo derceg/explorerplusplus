@@ -5,7 +5,6 @@
 #pragma once
 
 #include "ViewBase.h"
-#include "../Helper/SignalWrapper.h"
 #include <boost/core/noncopyable.hpp>
 #include <boost/signals2.hpp>
 #include <optional>
@@ -37,9 +36,6 @@ public:
 	void LockBands(bool lock);
 
 	std::vector<RebarBandStorageData> GetStorageData() const;
-
-	// Signals
-	SignalWrapper<RebarView, void()> heightChangedSignal;
 
 private:
 	friend class RebarViewTestApi;

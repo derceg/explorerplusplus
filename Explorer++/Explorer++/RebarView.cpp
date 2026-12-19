@@ -87,7 +87,7 @@ LRESULT RebarView::ParentWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 				return 0;
 
 			case RBN_HEIGHTCHANGE:
-				heightChangedSignal.m_signal();
+				InvalidateLayout();
 				return 0;
 			}
 		}

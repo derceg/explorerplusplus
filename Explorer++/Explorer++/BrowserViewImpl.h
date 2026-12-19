@@ -120,7 +120,6 @@ private:
 
 	void CreateViews(const ThemeManager *themeManager);
 	void CreateMainRebarAndChildren();
-	void OnMainRebarHeightChanged();
 	void OnFoldersPaneResizeRequested(int updatedWidth);
 	void OnDisplayWindowResizeRequested(DisplayWindowView::ResizeDimension dimension,
 		int updatedSize);

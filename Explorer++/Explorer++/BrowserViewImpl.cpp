@@ -204,9 +204,6 @@ void BrowserViewImpl::CreateViews(const ThemeManager *themeManager)
 void BrowserViewImpl::CreateMainRebarAndChildren()
 {
 	m_mainRebarView = std::make_unique<MainRebarView>(this);
-	m_connections.push_back(
-		m_mainRebarView->heightChangedSignal.AddObserver([this] { OnMainRebarHeightChanged(); }));
-
 	m_mainToolbarView =
 		std::make_unique<MainToolbarView>(m_mainRebarView.get(), m_browser, m_config);
 	m_addressBarView = std::make_unique<AddressBarView>(m_mainRebarView.get(), m_config);
@@ -216,14 +213,6 @@ void BrowserViewImpl::CreateMainRebarAndChildren()
 		std::make_unique<DrivesToolbarView>(m_mainRebarView.get(), m_browser, m_config);
 	m_applicationToolbarView = std::make_unique<Applications::ApplicationToolbarView>(
 		m_mainRebarView.get(), m_browser, m_config);
-}
-
-void BrowserViewImpl::OnMainRebarHeightChanged()
-{
-	// This notification can be dispatched within the middle of an existing layout operation (if the
-	// height of the rebar is updated). To avoid making re-entrant layout calls, the layout update
-	// will be scheduled, instead of being immediately invoked.
-	InvalidateLayout();
 }
 
 void BrowserViewImpl::OnFoldersPaneResizeRequested(int updatedWidth)
