@@ -376,7 +376,8 @@ void Explorerplusplus::OpenShortcutItem(PCIDLIST_ABSOLUTE pidlItem,
 		// target directly, since the shortcut can have various start options defined (e.g.
 		// parameters, initial directory, window state). Those options won't be applied if the
 		// target is simply executed.
-		// This branch wil also be taken if the shortcut points to a .zip file and .zip file
+		//
+		// This branch will also be taken if the shortcut points to a .zip file and .zip file
 		// handling is turned off. In that situation, the shortcut should still be opened via the
 		// shell. That's because at least one of the shortcut options (window state) will be applied
 		// when opening the shortcut. That won't be the case if the target is executed directly.
