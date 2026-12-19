@@ -10,6 +10,7 @@
 #include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellBrowserView.h"
 #include "../Helper/Pidl.h"
+#include "../Helper/WeakPtrFactory.h"
 #include <concurrencpp/concurrencpp.h>
 #include <memory>
 #include <vector>
@@ -60,6 +61,10 @@ public:
 	void SetShowHidden(bool showHidden) override;
 	void SetAllColumnSets(const FolderColumns &folderColumns) override;
 	const FolderColumns &GetAllColumnSets() const override;
+	FolderColumnSetType GetCurrentColumnSetType() const override;
+	void SetColumnSet(FolderColumnSetType columnSetType,
+		const std::vector<Column_t> &columns) override;
+	const std::vector<Column_t> &GetColumnSet(FolderColumnSetType columnSetType) const override;
 	bool IsAutoArrangeEnabled() const override;
 	void SetAutoArrangeEnabled(bool enabled) override;
 	void ArrangeIcons() override;
@@ -96,6 +101,7 @@ public:
 	void SaveDirectoryListing() override;
 	bool CanCopyColumnTextToClipboard() const override;
 	void CopyColumnTextToClipboard() override;
+	WeakPtr<ShellBrowser> GetWeakPtr() override;
 	boost::signals2::connection AddDestroyedObserver(
 		const DestroyedSignal::slot_type &observer) override;
 
@@ -114,4 +120,6 @@ private:
 	std::unique_ptr<ShellNavigationController> m_navigationController;
 	std::vector<SortMode> m_availableSortModes;
 	DestroyedSignal m_destroyedSignal;
+
+	WeakPtrFactory<ShellBrowserFake> m_weakPtrFactory{ this };
 };

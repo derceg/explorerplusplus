@@ -8,7 +8,7 @@
 #include "ResourceLoader.h"
 #include "ShellBrowser/ColumnHelper.h"
 #include "ShellBrowser/Columns.h"
-#include "ShellBrowser/ShellBrowserImpl.h"
+#include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellNavigationController.h"
 #include "../Helper/ListViewHelper.h"
 #include <magic_enum/magic_enum.hpp>
@@ -19,17 +19,18 @@
 const TCHAR SelectColumnsDialogPersistentSettings::SETTINGS_KEY[] = _T("SelectColumns");
 
 SelectColumnsDialog *SelectColumnsDialog::Create(const ResourceLoader *resourceLoader, HWND hParent,
-	ShellBrowserImpl *shellBrowser)
+	WeakPtr<ShellBrowser> shellBrowser)
 {
-	return new SelectColumnsDialog(resourceLoader, hParent, shellBrowser);
+	return new SelectColumnsDialog(resourceLoader, hParent, std::move(shellBrowser));
 }
 
 SelectColumnsDialog::SelectColumnsDialog(const ResourceLoader *resourceLoader, HWND hParent,
-	ShellBrowserImpl *shellBrowser) :
+	WeakPtr<ShellBrowser> shellBrowser) :
 	BaseDialog(resourceLoader, IDD_SELECTCOLUMNS, hParent, DialogSizingType::Both,
 		Icon::SelectColumns),
 	m_shellBrowser(shellBrowser),
-	m_bColumnsSwapped(FALSE)
+	m_columnSetType(shellBrowser->GetCurrentColumnSetType()),
+	m_columns(shellBrowser->GetColumnSet(m_columnSetType))
 {
 	m_persistentSettings = &SelectColumnsDialogPersistentSettings::GetInstance();
 }
@@ -43,14 +44,11 @@ INT_PTR SelectColumnsDialog::OnInitDialog()
 	lvColumn.mask = 0;
 	ListView_InsertColumn(hListView, 0, &lvColumn);
 
-	auto currentColumns = m_shellBrowser->GetCurrentColumnSet();
-
-	std::sort(currentColumns.begin(), currentColumns.end(),
-		std::bind_front(&SelectColumnsDialog::CompareColumns, this));
+	std::ranges::sort(m_columns, std::bind_front(&SelectColumnsDialog::CompareColumns, this));
 
 	int iItem = 0;
 
-	for (const auto &column : currentColumns)
+	for (const auto &column : m_columns)
 	{
 		std::wstring name = GetColumnName(m_resourceLoader, column.type);
 
@@ -189,10 +187,20 @@ void SelectColumnsDialog::SaveState()
 
 void SelectColumnsDialog::OnOk()
 {
+	UpdateColumns();
+
+	EndDialog(m_hDlg, 1);
+}
+
+void SelectColumnsDialog::UpdateColumns()
+{
+	if (!m_shellBrowser)
+	{
+		return;
+	}
+
 	HWND hListView = GetDlgItem(m_hDlg, IDC_COLUMNS_LISTVIEW);
 	std::vector<Column_t> updatedColumns;
-
-	const auto &currentColumns = m_shellBrowser->GetCurrentColumnSet();
 
 	for (int i = 0; i < ListView_GetItemCount(hListView); i++)
 	{
@@ -205,7 +213,7 @@ void SelectColumnsDialog::OnOk()
 		auto columnType = magic_enum::enum_cast<ColumnType>(
 			static_cast<std::underlying_type_t<ColumnType>>(lvItem.lParam));
 		CHECK(columnType);
-		auto itr = std::find_if(currentColumns.begin(), currentColumns.end(),
+		auto itr = std::ranges::find_if(m_columns,
 			[&columnType](const Column_t &column) { return column.type == *columnType; });
 
 		Column_t column;
@@ -215,14 +223,7 @@ void SelectColumnsDialog::OnOk()
 		updatedColumns.push_back(column);
 	}
 
-	m_shellBrowser->SetCurrentColumnSet(updatedColumns);
-
-	if (m_bColumnsSwapped)
-	{
-		m_shellBrowser->GetNavigationController()->Refresh();
-	}
-
-	EndDialog(m_hDlg, 1);
+	m_shellBrowser->SetColumnSet(m_columnSetType, updatedColumns);
 }
 
 void SelectColumnsDialog::OnCancel()
@@ -321,8 +322,6 @@ void SelectColumnsDialog::OnMoveColumn(MoveDirection direction)
 
 	ListViewHelper::SwapItems(listView, selectedItemIndex, newIndex);
 	ListView_EnsureVisible(listView, newIndex, false);
-
-	m_bColumnsSwapped = TRUE;
 
 	SetFocus(listView);
 }

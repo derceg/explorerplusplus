@@ -25,6 +25,7 @@
 #include "SearchDialog.h"
 #include "SearchTabsDialog.h"
 #include "SearchTabsModel.h"
+#include "SelectColumnsDialog.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellNavigationController.h"
 #include "SystemFontHelper.h"
@@ -292,6 +293,10 @@ void BrowserCommandController::ExecuteCommand(int command, OpenFolderDisposition
 
 	case IDM_VIEW_REFRESH:
 		GetActiveShellBrowser()->GetNavigationController()->Refresh();
+		break;
+
+	case IDM_VIEW_SELECTCOLUMNS:
+		OnSelectColumns();
 		break;
 
 	case IDM_VIEW_AUTOSIZECOLUMNS:
@@ -634,6 +639,13 @@ void BrowserCommandController::OnResetMainFontSize()
 	// means that if the user only changes the font size (while still using the system font),
 	// resetting the font size will work as expected.
 	m_config->mainFont = CustomFont(mainFont->GetName(), systemFontSize);
+}
+
+void BrowserCommandController::OnSelectColumns()
+{
+	auto *selectColumnsDialog = SelectColumnsDialog::Create(m_appServices->GetResourceLoader(),
+		m_browser->GetView()->GetHWND(), GetActiveShellBrowser()->GetWeakPtr());
+	selectColumnsDialog->ShowModalDialog();
 }
 
 void BrowserCommandController::OnChangeDisplayColors()

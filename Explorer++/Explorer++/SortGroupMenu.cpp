@@ -241,9 +241,8 @@ void SortGroupMenu::OnSortDirectionSelected(SortDirection sortDirection)
 
 void SortGroupMenu::OnSelectColumns()
 {
-	auto *selectColumnsDialog =
-		SelectColumnsDialog::Create(m_resourceLoader, m_browser->GetView()->GetHWND(),
-			m_browser->GetActiveTabBar()->GetSelectedTab().GetShellBrowserImpl());
+	auto *selectColumnsDialog = SelectColumnsDialog::Create(m_resourceLoader,
+		m_browser->GetView()->GetHWND(), GetActiveShellBrowser()->GetWeakPtr());
 	selectColumnsDialog->ShowModalDialog();
 }
 

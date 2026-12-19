@@ -5,13 +5,16 @@
 #pragma once
 
 #include "SelectionType.h"
+#include "ShellBrowser/FolderSettings.h"
 #include "SortModes.h"
 #include "ViewModes.h"
 #include "../Helper/Pidl.h"
 #include "../Helper/SortDirection.h"
+#include "../Helper/WeakPtr.h"
 #include <boost/signals2.hpp>
 #include <vector>
 
+struct Column_t;
 struct FolderColumns;
 struct FolderSettings;
 class NavigationManager;
@@ -72,6 +75,11 @@ public:
 	virtual void SetAllColumnSets(const FolderColumns &folderColumns) = 0;
 	virtual const FolderColumns &GetAllColumnSets() const = 0;
 
+	virtual FolderColumnSetType GetCurrentColumnSetType() const = 0;
+	virtual void SetColumnSet(FolderColumnSetType columnSetType,
+		const std::vector<Column_t> &columns) = 0;
+	virtual const std::vector<Column_t> &GetColumnSet(FolderColumnSetType columnSetType) const = 0;
+
 	virtual bool IsAutoArrangeEnabled() const = 0;
 	virtual void SetAutoArrangeEnabled(bool enabled) = 0;
 
@@ -117,6 +125,8 @@ public:
 	virtual void SaveDirectoryListing() = 0;
 	virtual bool CanCopyColumnTextToClipboard() const = 0;
 	virtual void CopyColumnTextToClipboard() = 0;
+
+	virtual WeakPtr<ShellBrowser> GetWeakPtr() = 0;
 
 	virtual boost::signals2::connection AddDestroyedObserver(
 		const DestroyedSignal::slot_type &observer) = 0;

@@ -1120,9 +1120,9 @@ void ShellBrowserImpl::Paste()
 {
 	auto serviceProvider = winrt::make_self<ServiceProvider>();
 	serviceProvider->RegisterService(IID_IFolderView,
-		winrt::make<FolderView>(m_weakPtrFactory.GetWeakPtr()));
+		winrt::make<FolderView>(m_folderWeakPtrFactory.GetWeakPtr()));
 
-	auto getWindowCallback = [weakSelf = m_weakPtrFactory.GetWeakPtr()]
+	auto getWindowCallback = [weakSelf = m_folderWeakPtrFactory.GetWeakPtr()]
 	{
 		return weakSelf ? weakSelf->m_browser->GetView()->GetHWND() : nullptr;
 	};
@@ -1135,7 +1135,7 @@ void ShellBrowserImpl::PasteShortcut()
 {
 	auto serviceProvider = winrt::make_self<ServiceProvider>();
 	serviceProvider->RegisterService(IID_IFolderView,
-		winrt::make<FolderView>(m_weakPtrFactory.GetWeakPtr()));
+		winrt::make<FolderView>(m_folderWeakPtrFactory.GetWeakPtr()));
 
 	ExecuteActionFromContextMenu(m_directoryState.pidlDirectory.Raw(), {}, m_listView, L"pastelink",
 		0, serviceProvider.get());
@@ -1171,11 +1171,6 @@ void ShellBrowserImpl::SelectPastedItems(const ClipboardOperations::PastedItems 
 	}
 
 	SelectItems(pidls);
-}
-
-WeakPtr<ShellBrowserImpl> ShellBrowserImpl::GetWeakPtr()
-{
-	return m_weakPtrFactory.GetWeakPtr();
 }
 
 NavigationManager *ShellBrowserImpl::GetNavigationManager()
@@ -1757,6 +1752,11 @@ void ShellBrowserImpl::SelectAllOfSameType()
 	}
 
 	SetFocus(m_listView);
+}
+
+WeakPtr<ShellBrowser> ShellBrowserImpl::GetWeakPtr()
+{
+	return m_weakPtrFactory.GetWeakPtr();
 }
 
 boost::signals2::connection ShellBrowserImpl::AddDestroyedObserver(

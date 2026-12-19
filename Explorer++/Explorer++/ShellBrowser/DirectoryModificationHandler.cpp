@@ -65,7 +65,7 @@ void ShellBrowserImpl::ProcessDirectoryChangeNotification(DirectoryWatcher::Even
 		}
 		else if (ArePidlsEquivalent(m_directoryState.pidlDirectory.Raw(), simplePidl1.Raw()))
 		{
-			OnCurrentDirectoryRenamed(m_weakPtrFactory.GetWeakPtr(), simplePidl2.Raw(),
+			OnCurrentDirectoryRenamed(m_folderWeakPtrFactory.GetWeakPtr(), simplePidl2.Raw(),
 				m_appServices->GetRuntime());
 		}
 		break;
@@ -81,7 +81,7 @@ void ShellBrowserImpl::ProcessDirectoryChangeNotification(DirectoryWatcher::Even
 			//
 			// - If the icon for the folder is changed.
 			// - If the folder is virtual (e.g. the recycle bin) and the name is changed.
-			OnDirectoryPropertiesChanged(m_weakPtrFactory.GetWeakPtr(),
+			OnDirectoryPropertiesChanged(m_folderWeakPtrFactory.GetWeakPtr(),
 				m_directoryState.pidlDirectory, m_appServices->GetRuntime());
 		}
 		break;
@@ -92,7 +92,8 @@ void ShellBrowserImpl::ProcessDirectoryChangeNotification(DirectoryWatcher::Even
 			// It's not safe to perform an immediate refresh here, since the set of changes is being
 			// iterated through by the directory watcher. Therefore, the function below will perform
 			// the refresh asynchronously.
-			RefreshDirectoryAfterUpdate(m_weakPtrFactory.GetWeakPtr(), m_appServices->GetRuntime());
+			RefreshDirectoryAfterUpdate(m_folderWeakPtrFactory.GetWeakPtr(),
+				m_appServices->GetRuntime());
 		}
 		else if (ILIsParent(simplePidl1.Raw(), m_directoryState.pidlDirectory.Raw(), false))
 		{
@@ -100,7 +101,7 @@ void ShellBrowserImpl::ProcessDirectoryChangeNotification(DirectoryWatcher::Even
 			// because a parent was renamed or removed). A navigation to a parent item may be
 			// required. It's also possible an unrelated item was updated, in which case no action
 			// will be taken by the function below.
-			NavigateUpToClosestExistingItemIfNecessary(m_weakPtrFactory.GetWeakPtr(),
+			NavigateUpToClosestExistingItemIfNecessary(m_folderWeakPtrFactory.GetWeakPtr(),
 				m_directoryState.pidlDirectory, m_appServices->GetRuntime());
 		}
 		break;
@@ -120,7 +121,7 @@ void ShellBrowserImpl::ProcessDirectoryChangeNotification(DirectoryWatcher::Even
 			// The current folder has been deleted, either directly, or by deleting one of its
 			// parents. That makes it necessary to navigate to another folder. For similarity with
 			// Explorer, a navigation to a parent will occur.
-			NavigateUpToClosestExistingItemIfNecessary(m_weakPtrFactory.GetWeakPtr(),
+			NavigateUpToClosestExistingItemIfNecessary(m_folderWeakPtrFactory.GetWeakPtr(),
 				m_directoryState.pidlDirectory, m_appServices->GetRuntime());
 		}
 		break;

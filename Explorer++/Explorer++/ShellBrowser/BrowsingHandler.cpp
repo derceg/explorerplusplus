@@ -78,7 +78,7 @@ void ShellBrowserImpl::PrepareToChangeFolders()
 		ResetFolderState();
 
 		// The folder is about to change, so any previous WeakPtrs are no longer needed.
-		m_weakPtrFactory.InvalidateWeakPtrs();
+		m_folderWeakPtrFactory.InvalidateWeakPtrs();
 	}
 }
 
@@ -211,7 +211,7 @@ HRESULT ShellBrowserImpl::RegisterShellWindow(PCIDLIST_ABSOLUTE pidl)
 
 	auto document = winrt::make_self<DocumentServiceProvider>();
 	document->RegisterService(IID_IFolderView,
-		winrt::make_self<ShellView>(m_weakPtrFactory.GetWeakPtr(), true));
+		winrt::make_self<ShellView>(m_folderWeakPtrFactory.GetWeakPtr(), true));
 
 	auto browserApp = winrt::make_self<WebBrowserApp>(m_owner, document.get());
 

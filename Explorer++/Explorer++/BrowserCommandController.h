@@ -44,6 +44,7 @@ private:
 	void CopyFolderPath() const;
 	void OnChangeMainFontSize(FontSizeType sizeType);
 	void OnResetMainFontSize();
+	void OnSelectColumns();
 	void OnChangeDisplayColors();
 	void GoBack(OpenFolderDisposition disposition);
 	void GoForward(OpenFolderDisposition disposition);

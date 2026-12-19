@@ -5,12 +5,14 @@
 #pragma once
 
 #include "BaseDialog.h"
+#include "ShellBrowser/FolderSettings.h"
 #include "../Helper/DialogSettings.h"
 #include "../Helper/ResizableDialogHelper.h"
+#include "../Helper/WeakPtr.h"
 
 struct Column_t;
 class SelectColumnsDialog;
-class ShellBrowserImpl;
+class ShellBrowser;
 
 class SelectColumnsDialogPersistentSettings : public DialogSettings
 {
@@ -32,7 +34,7 @@ class SelectColumnsDialog : public BaseDialog
 {
 public:
 	static SelectColumnsDialog *Create(const ResourceLoader *resourceLoader, HWND hParent,
-		ShellBrowserImpl *shellBrowser);
+		WeakPtr<ShellBrowser> shellBrowser);
 
 protected:
 	INT_PTR OnInitDialog() override;
@@ -48,7 +50,7 @@ private:
 	};
 
 	SelectColumnsDialog(const ResourceLoader *resourceLoader, HWND hParent,
-		ShellBrowserImpl *shellBrowser);
+		WeakPtr<ShellBrowser> shellBrowser);
 	~SelectColumnsDialog() = default;
 
 	bool CompareColumns(const Column_t &column1, const Column_t &column2);
@@ -57,13 +59,15 @@ private:
 	void SaveState() override;
 
 	void OnOk();
+	void UpdateColumns();
 	void OnCancel();
 	BOOL OnLvnItemChanging(const NMLISTVIEW *nmlv);
 	void OnLvnItemChanged(const NMLISTVIEW *pnmlv);
 	void OnMoveColumn(MoveDirection direction);
 
-	ShellBrowserImpl *m_shellBrowser;
-	BOOL m_bColumnsSwapped;
+	WeakPtr<ShellBrowser> m_shellBrowser;
+	const FolderColumnSetType m_columnSetType;
+	std::vector<Column_t> m_columns;
 
 	SelectColumnsDialogPersistentSettings *m_persistentSettings;
 };

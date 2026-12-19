@@ -11,6 +11,7 @@
 #include "ItemData.h"
 #include "MainResource.h"
 #include "ResourceHelper.h"
+#include "ShellBrowser/ShellNavigationController.h"
 #include "SortModes.h"
 #include "ViewModes.h"
 #include "../Helper/EnumHelper.h"
@@ -233,42 +234,42 @@ void ShellBrowserImpl::DeleteAllColumns()
 
 void ShellBrowserImpl::SetActiveColumnSet()
 {
-	FolderColumnSet folderColumnSet;
+	FolderColumnSetType folderColumnSet;
 	std::vector<Column_t> *pActiveColumns = nullptr;
 
 	if (CompareVirtualFolders(CSIDL_CONTROLS))
 	{
-		folderColumnSet = FolderColumnSet::ControlPanel;
+		folderColumnSet = FolderColumnSetType::ControlPanel;
 		pActiveColumns = &m_folderColumns.controlPanelColumns;
 	}
 	else if (CompareVirtualFolders(CSIDL_DRIVES))
 	{
-		folderColumnSet = FolderColumnSet::MyComputer;
+		folderColumnSet = FolderColumnSetType::MyComputer;
 		pActiveColumns = &m_folderColumns.myComputerColumns;
 	}
 	else if (CompareVirtualFolders(CSIDL_BITBUCKET))
 	{
-		folderColumnSet = FolderColumnSet::RecycleBin;
+		folderColumnSet = FolderColumnSetType::RecycleBin;
 		pActiveColumns = &m_folderColumns.recycleBinColumns;
 	}
 	else if (CompareVirtualFolders(CSIDL_PRINTERS))
 	{
-		folderColumnSet = FolderColumnSet::Printers;
+		folderColumnSet = FolderColumnSetType::Printers;
 		pActiveColumns = &m_folderColumns.printersColumns;
 	}
 	else if (CompareVirtualFolders(CSIDL_CONNECTIONS))
 	{
-		folderColumnSet = FolderColumnSet::NetworkConnections;
+		folderColumnSet = FolderColumnSetType::NetworkConnections;
 		pActiveColumns = &m_folderColumns.networkConnectionsColumns;
 	}
 	else if (CompareVirtualFolders(CSIDL_NETWORK))
 	{
-		folderColumnSet = FolderColumnSet::NetworkPlaces;
+		folderColumnSet = FolderColumnSetType::NetworkPlaces;
 		pActiveColumns = &m_folderColumns.myNetworkPlacesColumns;
 	}
 	else
 	{
-		folderColumnSet = FolderColumnSet::FilesystemFolder;
+		folderColumnSet = FolderColumnSetType::FilesystemFolder;
 		pActiveColumns = &m_folderColumns.realFolderColumns;
 	}
 
@@ -279,7 +280,7 @@ void ShellBrowserImpl::SetActiveColumnSet()
 	place them (else do nothing). */
 	if (m_pActiveColumns != pActiveColumns)
 	{
-		m_activeFolderColumnSet = folderColumnSet;
+		m_activeFolderColumnSetType = folderColumnSet;
 		m_pActiveColumns = pActiveColumns;
 	}
 }
@@ -610,6 +611,81 @@ const FolderColumns &ShellBrowserImpl::GetAllColumnSets() const
 	return m_folderColumns;
 }
 
+FolderColumnSetType ShellBrowserImpl::GetCurrentColumnSetType() const
+{
+	return m_activeFolderColumnSetType;
+}
+
+void ShellBrowserImpl::SetColumnSet(FolderColumnSetType columnSetType,
+	const std::vector<Column_t> &columns)
+{
+	switch (columnSetType)
+	{
+	case FolderColumnSetType::ControlPanel:
+		m_folderColumns.controlPanelColumns = columns;
+		break;
+
+	case FolderColumnSetType::MyComputer:
+		m_folderColumns.myComputerColumns = columns;
+		break;
+
+	case FolderColumnSetType::RecycleBin:
+		m_folderColumns.recycleBinColumns = columns;
+		break;
+
+	case FolderColumnSetType::Printers:
+		m_folderColumns.printersColumns = columns;
+		break;
+
+	case FolderColumnSetType::NetworkConnections:
+		m_folderColumns.networkConnectionsColumns = columns;
+		break;
+
+	case FolderColumnSetType::NetworkPlaces:
+		m_folderColumns.myNetworkPlacesColumns = columns;
+		break;
+
+	case FolderColumnSetType::FilesystemFolder:
+		m_folderColumns.realFolderColumns = columns;
+		break;
+	}
+
+	if (columnSetType == m_activeFolderColumnSetType
+		&& m_folderSettings.viewMode == ViewMode::Details)
+	{
+		m_navigationController->Refresh();
+	}
+}
+
+const std::vector<Column_t> &ShellBrowserImpl::GetColumnSet(FolderColumnSetType columnSetType) const
+{
+	switch (columnSetType)
+	{
+	case FolderColumnSetType::ControlPanel:
+		return m_folderColumns.controlPanelColumns;
+
+	case FolderColumnSetType::MyComputer:
+		return m_folderColumns.myComputerColumns;
+
+	case FolderColumnSetType::RecycleBin:
+		return m_folderColumns.recycleBinColumns;
+
+	case FolderColumnSetType::Printers:
+		return m_folderColumns.printersColumns;
+
+	case FolderColumnSetType::NetworkConnections:
+		return m_folderColumns.networkConnectionsColumns;
+
+	case FolderColumnSetType::NetworkPlaces:
+		return m_folderColumns.myNetworkPlacesColumns;
+
+	case FolderColumnSetType::FilesystemFolder:
+		return m_folderColumns.realFolderColumns;
+	}
+
+	LOG(FATAL) << "Invalid FolderColumnSetType value";
+}
+
 const std::vector<Column_t> &ShellBrowserImpl::GetCurrentColumnSet() const
 {
 	return *m_pActiveColumns;
@@ -617,54 +693,7 @@ const std::vector<Column_t> &ShellBrowserImpl::GetCurrentColumnSet() const
 
 void ShellBrowserImpl::SetCurrentColumnSet(const std::vector<Column_t> &columns)
 {
-	bool sortFolder = false;
-	int columnIndex = 0;
-
-	for (auto &column : columns)
-	{
-		// Check if this column represents the current sorting mode. If it does, and it is being
-		// removed, set the sort mode back to the first checked column.
-		if (!column.checked && DetermineColumnSortMode(column.type) == m_folderSettings.sortMode)
-		{
-			auto firstChecked = std::find_if(columns.begin(), columns.end(),
-				[](const Column_t &currentColumn) { return currentColumn.checked; });
-			CHECK(firstChecked != columns.end());
-
-			m_folderSettings.sortMode = DetermineColumnSortMode(firstChecked->type);
-			sortFolder = true;
-		}
-
-		if (m_folderSettings.viewMode != ViewMode::Details)
-		{
-			continue;
-		}
-
-		auto existingColumn = std::find_if(m_pActiveColumns->begin(), m_pActiveColumns->end(),
-			[column](const Column_t &currentColumn) { return currentColumn.type == column.type; });
-		CHECK(existingColumn != m_pActiveColumns->end());
-
-		if (column.checked && !existingColumn->checked)
-		{
-			InsertColumn(column.type, columnIndex, column.width);
-		}
-		else if (!column.checked && existingColumn->checked)
-		{
-			ListView_DeleteColumn(m_listView, columnIndex);
-		}
-
-		if (column.checked)
-		{
-			columnIndex++;
-		}
-	}
-
-	*m_pActiveColumns = columns;
-
-	// The folder will need to be re-sorted if the sorting column was removed.
-	if (sortFolder)
-	{
-		SortFolder();
-	}
+	SetColumnSet(m_activeFolderColumnSetType, columns);
 }
 
 void ShellBrowserImpl::GetColumnInternal(ColumnType columnType, Column_t *pci) const

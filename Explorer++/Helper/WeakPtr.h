@@ -5,7 +5,11 @@
 #pragma once
 
 #include "WeakState.h"
+#include <concepts>
 #include <memory>
+
+template <class T>
+class WeakPtrFactory;
 
 // This class is designed to be used from a single thread only, since it has no way of guaranteeing
 // that the wrapped object will stay alive. In the intended use case, where an object is created and
@@ -15,6 +19,12 @@ class WeakPtr
 {
 public:
 	WeakPtr() = default;
+
+	template <class U>
+		requires std::convertible_to<U *, T *>
+	WeakPtr(const WeakPtr<U> &other) : m_ptr(other.m_ptr), m_state(other.m_state)
+	{
+	}
 
 	T *Get() const
 	{
@@ -43,8 +53,10 @@ public:
 	}
 
 private:
-	template <class>
-	friend class WeakPtrFactory;
+	template <class U>
+	friend class WeakPtr;
+	friend class WeakPtrFactory<T>;
+	friend class WeakPtrFactory<std::remove_const_t<T>>;
 
 	WeakPtr(T *ptr, std::shared_ptr<const WeakState> state) : m_ptr(ptr), m_state(std::move(state))
 	{

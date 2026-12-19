@@ -100,6 +100,10 @@ public:
 	void SetShowHidden(bool showHidden) override;
 	void SetAllColumnSets(const FolderColumns &folderColumns) override;
 	const FolderColumns &GetAllColumnSets() const override;
+	FolderColumnSetType GetCurrentColumnSetType() const override;
+	void SetColumnSet(FolderColumnSetType columnSetType,
+		const std::vector<Column_t> &columns) override;
+	const std::vector<Column_t> &GetColumnSet(FolderColumnSetType columnSetType) const override;
 	bool IsAutoArrangeEnabled() const override;
 	void SetAutoArrangeEnabled(bool enabled) override;
 	void ArrangeIcons() override;
@@ -136,10 +140,9 @@ public:
 	void SaveDirectoryListing() override;
 	bool CanCopyColumnTextToClipboard() const override;
 	void CopyColumnTextToClipboard() override;
+	WeakPtr<ShellBrowser> GetWeakPtr() override;
 	boost::signals2::connection AddDestroyedObserver(
 		const DestroyedSignal::slot_type &observer) override;
-
-	WeakPtr<ShellBrowserImpl> GetWeakPtr();
 
 	/* Get/Set current state. */
 	int GetNumItems() const;
@@ -156,8 +159,6 @@ public:
 	std::wstring GetItemFullName(int index) const;
 
 	/* Column support. */
-	const std::vector<Column_t> &GetCurrentColumnSet() const;
-	void SetCurrentColumnSet(const std::vector<Column_t> &columns);
 	static SortMode DetermineColumnSortMode(ColumnType columnType);
 
 	void SelectItems(const std::vector<PidlAbsolute> &pidls);
@@ -365,17 +366,6 @@ private:
 		Committed
 	};
 
-	enum class FolderColumnSet
-	{
-		ControlPanel,
-		MyComputer,
-		RecycleBin,
-		Printers,
-		NetworkConnections,
-		NetworkPlaces,
-		FilesystemFolder
-	};
-
 	static const UINT WM_APP_COLUMN_RESULT_READY = WM_APP + 150;
 	static const UINT WM_APP_THUMBNAIL_RESULT_READY = WM_APP + 151;
 	static const UINT WM_APP_INFO_TIP_READY = WM_APP + 152;
@@ -520,6 +510,8 @@ private:
 		const GlobalFolderSettings &globalFolderSettings);
 	void InsertColumn(ColumnType columnType, int columnIndex, int width);
 	void SetActiveColumnSet();
+	const std::vector<Column_t> &GetCurrentColumnSet() const;
+	void SetCurrentColumnSet(const std::vector<Column_t> &columns);
 	void GetColumnInternal(ColumnType columnType, Column_t *pci) const;
 	Column_t GetFirstCheckedColumn();
 	size_t GetColumnIndexFromDisplayIndex(int displayIndex);
@@ -720,7 +712,7 @@ private:
 	int m_thumbnailItemHeight;
 
 	/* Column related data. */
-	FolderColumnSet m_activeFolderColumnSet;
+	FolderColumnSetType m_activeFolderColumnSetType;
 	std::vector<Column_t> *m_pActiveColumns;
 	FolderColumns m_folderColumns;
 	int m_nCurrentColumns;
@@ -740,5 +732,6 @@ private:
 
 	DestroyedSignal m_destroyedSignal;
 
+	WeakPtrFactory<ShellBrowserImpl> m_folderWeakPtrFactory{ this };
 	WeakPtrFactory<ShellBrowserImpl> m_weakPtrFactory{ this };
 };

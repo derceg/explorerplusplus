@@ -78,7 +78,7 @@ IUnknown *ShellBrowserImpl::GetSiteForTargetItem(const PidlAbsolute &targetItemP
 	{
 		m_dropServiceProvider = winrt::make_self<ServiceProvider>();
 		m_dropServiceProvider->RegisterService(IID_IFolderView,
-			winrt::make<FolderView>(m_weakPtrFactory.GetWeakPtr()));
+			winrt::make<FolderView>(m_folderWeakPtrFactory.GetWeakPtr()));
 	}
 
 	return m_dropServiceProvider.get();

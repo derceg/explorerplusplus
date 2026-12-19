@@ -17,7 +17,6 @@
 #include "MainToolbar.h"
 #include "MenuRanges.h"
 #include "Plugins/PluginCommandManager.h"
-#include "SelectColumnsDialog.h"
 #include "ShellBrowser/NavigateParams.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
 #include "TabBar.h"
@@ -124,14 +123,7 @@ LRESULT Explorerplusplus::HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT n
 	case IDM_VIEW_AUTOARRANGE:
 	case IDM_VIEW_SHOWHIDDENFILES:
 	case IDM_VIEW_REFRESH:
-		m_commandController.ExecuteCommand(id);
-		break;
-
-	case IDM_SORTBY_MORE:
 	case IDM_VIEW_SELECTCOLUMNS:
-		OnSelectColumns();
-		break;
-
 	case IDM_VIEW_AUTOSIZECOLUMNS:
 	case IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT:
 	case IDM_ACTIONS_NEWFOLDER:
@@ -215,13 +207,6 @@ void Explorerplusplus::OnCloneWindow()
 		currentDirectory.c_str());
 
 	LaunchCurrentProcess(m_view.GetHWND(), szQuotedCurrentDirectory);
-}
-
-void Explorerplusplus::OnSelectColumns()
-{
-	auto *selectColumnsDialog = SelectColumnsDialog::Create(m_resourceLoader, m_view.GetHWND(),
-		GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowserImpl());
-	selectColumnsDialog->ShowModalDialog();
 }
 
 /* Creates a new tab. If a folder is selected, that folder is opened in a new

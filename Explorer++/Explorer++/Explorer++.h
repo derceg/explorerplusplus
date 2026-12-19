@@ -113,7 +113,6 @@ private:
 	/* Main menu handlers. */
 	void OnNewTab();
 	void OnCloneWindow();
-	void OnSelectColumns();
 
 	void OpenShortcutItem(PCIDLIST_ABSOLUTE pidlItem, OpenFolderDisposition openFolderDisposition);
 	void OpenFolderItem(PCIDLIST_ABSOLUTE pidlItem,

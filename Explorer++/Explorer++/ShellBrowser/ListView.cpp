@@ -480,9 +480,9 @@ void ShellBrowserImpl::ShowBackgroundContextMenu(const POINT &pt)
 	auto serviceProvider = winrt::make_self<ServiceProvider>();
 	serviceProvider->RegisterService(IID_INewMenuClient, winrt::make<NewMenuClient>(this));
 	serviceProvider->RegisterService(IID_IFolderView,
-		winrt::make<FolderView>(m_weakPtrFactory.GetWeakPtr()));
+		winrt::make<FolderView>(m_folderWeakPtrFactory.GetWeakPtr()));
 	serviceProvider->RegisterService(SID_DefView,
-		winrt::make<ShellView>(m_weakPtrFactory.GetWeakPtr(), false));
+		winrt::make<ShellView>(m_folderWeakPtrFactory.GetWeakPtr(), false));
 
 	ShellBackgroundContextMenu::Flags flags = ShellBackgroundContextMenu::Flags::None;
 	WI_SetFlagIf(flags, ShellBackgroundContextMenu::Flags::ExtendedVerbs, IsKeyDown(VK_SHIFT));
@@ -517,7 +517,7 @@ void ShellBrowserImpl::ShowItemContextMenu(const POINT &pt)
 	ShellItemContextMenu menu(&popupMenu, m_acceleratorManager, m_directoryState.pidlDirectory,
 		childPidls, nullptr, flags, m_browser, m_resourceLoader,
 		std::bind_front(&ShellBrowserImpl::MaybeHandleShellMenuItem,
-			m_weakPtrFactory.GetWeakPtr()));
+			m_folderWeakPtrFactory.GetWeakPtr()));
 	popupMenu.Show(pt);
 }
 
@@ -644,7 +644,7 @@ void ShellBrowserImpl::OnListViewGetDisplayInfo(LPARAM lParam)
 		// (scheduled below).
 		plvItem->iImage = iconFetcher->GetCachedIconIndexOrDefault(itemInfo.pidlComplete.Raw());
 
-		RetrieveIcon(m_weakPtrFactory.GetWeakPtr(), itemInfo.pidlComplete, internalIndex);
+		RetrieveIcon(m_folderWeakPtrFactory.GetWeakPtr(), itemInfo.pidlComplete, internalIndex);
 	}
 
 	plvItem->mask |= LVIF_DI_SETITEM;
@@ -1283,7 +1283,8 @@ void ShellBrowserImpl::OnListViewHeaderMenuItemSelected(int menuItemId,
 
 void ShellBrowserImpl::OnShowMoreColumnsSelected()
 {
-	auto *selectColumnsDialog = SelectColumnsDialog::Create(m_resourceLoader, m_listView, this);
+	auto *selectColumnsDialog =
+		SelectColumnsDialog::Create(m_resourceLoader, m_listView, m_weakPtrFactory.GetWeakPtr());
 	selectColumnsDialog->ShowModalDialog();
 }
 
@@ -1435,33 +1436,33 @@ void ShellBrowserImpl::AutoSizeColumns()
 
 void ShellBrowserImpl::SaveColumnLayoutAsDefault()
 {
-	switch (m_activeFolderColumnSet)
+	switch (m_activeFolderColumnSetType)
 	{
-	case ShellBrowserImpl::FolderColumnSet::ControlPanel:
+	case FolderColumnSetType::ControlPanel:
 		m_config->globalFolderSettings.folderColumns.controlPanelColumns = *m_pActiveColumns;
 		break;
 
-	case ShellBrowserImpl::FolderColumnSet::MyComputer:
+	case FolderColumnSetType::MyComputer:
 		m_config->globalFolderSettings.folderColumns.myComputerColumns = *m_pActiveColumns;
 		break;
 
-	case ShellBrowserImpl::FolderColumnSet::RecycleBin:
+	case FolderColumnSetType::RecycleBin:
 		m_config->globalFolderSettings.folderColumns.recycleBinColumns = *m_pActiveColumns;
 		break;
 
-	case ShellBrowserImpl::FolderColumnSet::Printers:
+	case FolderColumnSetType::Printers:
 		m_config->globalFolderSettings.folderColumns.printersColumns = *m_pActiveColumns;
 		break;
 
-	case ShellBrowserImpl::FolderColumnSet::NetworkConnections:
+	case FolderColumnSetType::NetworkConnections:
 		m_config->globalFolderSettings.folderColumns.networkConnectionsColumns = *m_pActiveColumns;
 		break;
 
-	case ShellBrowserImpl::FolderColumnSet::NetworkPlaces:
+	case FolderColumnSetType::NetworkPlaces:
 		m_config->globalFolderSettings.folderColumns.myNetworkPlacesColumns = *m_pActiveColumns;
 		break;
 
-	case ShellBrowserImpl::FolderColumnSet::FilesystemFolder:
+	case FolderColumnSetType::FilesystemFolder:
 		m_config->globalFolderSettings.folderColumns.realFolderColumns = *m_pActiveColumns;
 		break;
 	}

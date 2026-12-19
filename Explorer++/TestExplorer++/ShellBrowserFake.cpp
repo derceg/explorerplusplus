@@ -189,6 +189,75 @@ const FolderColumns &ShellBrowserFake::GetAllColumnSets() const
 	return m_folderColumns;
 }
 
+FolderColumnSetType ShellBrowserFake::GetCurrentColumnSetType() const
+{
+	return FolderColumnSetType::FilesystemFolder;
+}
+
+void ShellBrowserFake::SetColumnSet(FolderColumnSetType columnSetType,
+	const std::vector<Column_t> &columns)
+{
+	switch (columnSetType)
+	{
+	case FolderColumnSetType::ControlPanel:
+		m_folderColumns.controlPanelColumns = columns;
+		break;
+
+	case FolderColumnSetType::MyComputer:
+		m_folderColumns.myComputerColumns = columns;
+		break;
+
+	case FolderColumnSetType::RecycleBin:
+		m_folderColumns.recycleBinColumns = columns;
+		break;
+
+	case FolderColumnSetType::Printers:
+		m_folderColumns.printersColumns = columns;
+		break;
+
+	case FolderColumnSetType::NetworkConnections:
+		m_folderColumns.networkConnectionsColumns = columns;
+		break;
+
+	case FolderColumnSetType::NetworkPlaces:
+		m_folderColumns.myNetworkPlacesColumns = columns;
+		break;
+
+	case FolderColumnSetType::FilesystemFolder:
+		m_folderColumns.realFolderColumns = columns;
+		break;
+	}
+}
+
+const std::vector<Column_t> &ShellBrowserFake::GetColumnSet(FolderColumnSetType columnSetType) const
+{
+	switch (columnSetType)
+	{
+	case FolderColumnSetType::ControlPanel:
+		return m_folderColumns.controlPanelColumns;
+
+	case FolderColumnSetType::MyComputer:
+		return m_folderColumns.myComputerColumns;
+
+	case FolderColumnSetType::RecycleBin:
+		return m_folderColumns.recycleBinColumns;
+
+	case FolderColumnSetType::Printers:
+		return m_folderColumns.printersColumns;
+
+	case FolderColumnSetType::NetworkConnections:
+		return m_folderColumns.networkConnectionsColumns;
+
+	case FolderColumnSetType::NetworkPlaces:
+		return m_folderColumns.myNetworkPlacesColumns;
+
+	case FolderColumnSetType::FilesystemFolder:
+		return m_folderColumns.realFolderColumns;
+	}
+
+	LOG(FATAL) << "Invalid FolderColumnSetType value";
+}
+
 bool ShellBrowserFake::IsAutoArrangeEnabled() const
 {
 	return m_folderSettings.autoArrangeEnabled;
@@ -351,6 +420,11 @@ bool ShellBrowserFake::CanCopyColumnTextToClipboard() const
 
 void ShellBrowserFake::CopyColumnTextToClipboard()
 {
+}
+
+WeakPtr<ShellBrowser> ShellBrowserFake::GetWeakPtr()
+{
+	return m_weakPtrFactory.GetWeakPtr();
 }
 
 boost::signals2::connection ShellBrowserFake::AddDestroyedObserver(

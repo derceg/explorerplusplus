@@ -14,6 +14,17 @@
 
 static const int DEFAULT_LISTVIEW_HOVER_TIME = 500;
 
+enum class FolderColumnSetType
+{
+	ControlPanel,
+	MyComputer,
+	RecycleBin,
+	Printers,
+	NetworkConnections,
+	NetworkPlaces,
+	FilesystemFolder
+};
+
 struct FolderColumns
 {
 	std::vector<Column_t> realFolderColumns = std::vector<Column_t>(
