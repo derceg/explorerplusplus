@@ -48,7 +48,7 @@ at the top and bottom of the thumbnail. */
 #define THUMB_HEIGHT_DELTA 20
 
 DisplayWindowView::DisplayWindowView(HWND parent, const Config *config) :
-	ViewBase(CreateDisplayWindow(parent)),
+	ViewBase(CreateDisplayWindow(parent), nullptr),
 	m_config(config),
 	m_font(CreateFontIndirect(&m_config->displayWindowFont.get()))
 {

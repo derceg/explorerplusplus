@@ -11,7 +11,8 @@
 
 StatusBarView::StatusBarView(ViewBase *parent, const Config *config) :
 	ViewBase(CreateStatusBar(parent->GetHWND(),
-		WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | SBARS_SIZEGRIP | WS_CLIPCHILDREN)),
+				 WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | SBARS_SIZEGRIP | WS_CLIPCHILDREN),
+		parent),
 	m_fontSetter(GetHWND(), config),
 	m_parts({ 100 })
 {

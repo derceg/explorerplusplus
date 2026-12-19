@@ -14,7 +14,7 @@
 
 TreeView::TreeView(HWND hwnd, const KeyboardState *keyboardState,
 	LabelEditHandlerFactory labelEditHandlerFactory) :
-	ViewBase(hwnd),
+	ViewBase(hwnd, nullptr),
 	m_keyboardState(keyboardState),
 	m_labelEditHandlerFactory(std::move(labelEditHandlerFactory))
 {

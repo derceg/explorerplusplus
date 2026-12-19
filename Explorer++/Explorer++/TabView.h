@@ -8,7 +8,6 @@
 #include "MainFontSetter.h"
 #include "MouseEvent.h"
 #include "ViewBase.h"
-#include "../Helper/SignalWrapper.h"
 #include <boost/core/noncopyable.hpp>
 #include <wil/resource.h>
 #include <CommCtrl.h>
@@ -93,9 +92,6 @@ public:
 	// Returns the height of the tab control above the display area (i.e. the height of the tab
 	// items themselves).
 	int GetTabStripHeight() const;
-
-	// Signals
-	SignalWrapper<TabView, void()> sizeUpdatedSignal;
 
 private:
 	friend class TabViewTestApi;

@@ -89,7 +89,7 @@ void TabViewItem::NotifyParentOfUpdate() const
 
 TabView::TabView(ViewBase *parent, DWORD style, const ThemeManager *themeManager,
 	const Config *config, const ResourceLoader *resourceLoader) :
-	ViewBase(CreateTabControl(parent->GetHWND(), style)),
+	ViewBase(CreateTabControl(parent->GetHWND(), style), parent),
 	m_themeManager(themeManager),
 	m_resourceLoader(resourceLoader),
 	m_fontSetter(GetHWND(), config, GetDefaultSystemFontForDefaultDpi())
@@ -345,7 +345,7 @@ LRESULT TabView::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	case WM_DPICHANGED_AFTERPARENT:
 		UpdateDpiDependentResources();
 		InvalidateRect(GetHWND(), nullptr, false);
-		sizeUpdatedSignal.m_signal();
+		InvalidateLayout();
 		break;
 
 	case WM_ERASEBKGND:
@@ -1066,5 +1066,5 @@ std::optional<TabView::ScrollDirection> TabView::MaybeGetScrollDirectionForDrag(
 
 void TabView::OnFontUpdated()
 {
-	sizeUpdatedSignal.m_signal();
+	InvalidateLayout();
 }

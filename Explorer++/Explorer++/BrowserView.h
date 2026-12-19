@@ -18,7 +18,7 @@ public:
 		Next
 	};
 
-	BrowserView(HWND hwnd) : ViewBase(hwnd)
+	BrowserView(HWND hwnd) : ViewBase(hwnd, nullptr)
 	{
 	}
 

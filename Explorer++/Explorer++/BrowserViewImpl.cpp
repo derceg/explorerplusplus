@@ -194,10 +194,6 @@ void BrowserViewImpl::CreateViews(const ThemeManager *themeManager)
 	m_foldersPaneView->SetResizeRequestedCallback(
 		std::bind_front(&BrowserViewImpl::OnFoldersPaneResizeRequested, this));
 
-	m_browserPaneView =
-		std::make_unique<BrowserPaneView>(this, themeManager, m_config, m_resourceLoader);
-	m_browserPaneView->GetTabBarView()->sizeUpdatedSignal.AddObserver([this] { UpdateLayout(); });
-
 	m_displayWindowView = std::make_unique<DisplayWindowView>(GetHWND(), m_config);
 	m_displayWindowView->SetResizeRequestedCallback(
 		std::bind_front(&BrowserViewImpl::OnDisplayWindowResizeRequested, this));
@@ -227,7 +223,7 @@ void BrowserViewImpl::OnMainRebarHeightChanged()
 	// This notification can be dispatched within the middle of an existing layout operation (if the
 	// height of the rebar is updated). To avoid making re-entrant layout calls, the layout update
 	// will be scheduled, instead of being immediately invoked.
-	ScheduleUpdateLayout(m_weakPtrFactory.GetWeakPtr());
+	InvalidateLayout();
 }
 
 void BrowserViewImpl::OnFoldersPaneResizeRequested(int updatedWidth)
@@ -315,11 +311,6 @@ Applications::ApplicationToolbarView *BrowserViewImpl::GetApplicationToolbarView
 FoldersPaneView *BrowserViewImpl::GetFoldersPaneView() const
 {
 	return m_foldersPaneView.get();
-}
-
-BrowserPaneView *BrowserViewImpl::GetBrowserPaneView() const
-{
-	return m_browserPaneView.get();
 }
 
 DisplayWindowView *BrowserViewImpl::GetDisplayWindowView() const
@@ -433,7 +424,7 @@ concurrencpp::null_result BrowserViewImpl::ScheduleUpdateLayout(WeakPtr<BrowserV
 	// processed.
 	co_await concurrencpp::resume_on(runtime->GetUiThreadExecutor());
 
-	if (!weakSelf)
+	if (!weakSelf || !weakSelf->m_layoutRequired)
 	{
 		co_return;
 	}
@@ -443,6 +434,8 @@ concurrencpp::null_result BrowserViewImpl::ScheduleUpdateLayout(WeakPtr<BrowserV
 
 void BrowserViewImpl::UpdateLayout()
 {
+	m_layoutRequired = false;
+
 	if (m_browser->GetLifecycleState() != BrowserWindow::LifecycleState::Main)
 	{
 		return;
@@ -465,7 +458,7 @@ void BrowserViewImpl::UpdateLayout()
 	batch.SetVisible(m_mainRebarView->GetHWND(), true);
 
 	batch.PlaceOrHide(m_foldersPaneView->GetHWND(), panelLayout.foldersPane);
-	batch.PlaceOrHide(m_browserPaneView->GetTabBarBackingView()->GetHWND(),
+	batch.PlaceOrHide(m_browser->GetActivePane()->GetView()->GetTabBarBackingView()->GetHWND(),
 		panelLayout.tabBarBacking);
 	batch.PlaceOrHide(m_displayWindowView->GetHWND(), panelLayout.displayWindow);
 	batch.PlaceOrHide(m_statusBarView->GetHWND(), panelLayout.statusBar);
@@ -522,7 +515,8 @@ BrowserViewImpl::PanelLayout BrowserViewImpl::DeterminePanelLayout()
 		layout.displayWindow = layoutRect.TakeBottom(m_panelSizes.displayWindowHeight);
 	}
 
-	int tabStripHeight = m_browserPaneView->GetTabBarView()->GetTabStripHeight();
+	int tabStripHeight =
+		m_browser->GetActivePane()->GetView()->GetTabBarView()->GetTabStripHeight();
 
 	if (m_showTabBar && m_config->extendTabControl.get())
 	{
@@ -776,6 +770,17 @@ void BrowserViewImpl::FocusNextWindow(FocusChangeDirection direction)
 	{
 		SetFocus(nextWindow);
 	}
+}
+
+void BrowserViewImpl::InvalidateLayout()
+{
+	if (m_layoutRequired)
+	{
+		return;
+	}
+
+	m_layoutRequired = true;
+	ScheduleUpdateLayout(m_weakPtrFactory.GetWeakPtr());
 }
 
 // Note that, as described above, this window is registered as a drop target only so that drag

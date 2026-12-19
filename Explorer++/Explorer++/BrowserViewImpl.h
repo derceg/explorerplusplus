@@ -24,7 +24,6 @@ class AddressBarView;
 class AppController;
 class AppServices;
 class BookmarksToolbarView;
-class BrowserPaneView;
 struct Config;
 class DrivesToolbarView;
 class FoldersPaneView;
@@ -74,7 +73,6 @@ public:
 	Applications::ApplicationToolbarView *GetApplicationToolbarView() const;
 
 	FoldersPaneView *GetFoldersPaneView() const;
-	BrowserPaneView *GetBrowserPaneView() const;
 	DisplayWindowView *GetDisplayWindowView() const;
 	StatusBarView *GetStatusBarView() const;
 
@@ -89,6 +87,9 @@ public:
 	MainToolbarView *GetMainToolbarView() const override;
 	AddressBarView *GetAddressBarView() const override;
 	void FocusNextWindow(FocusChangeDirection direction) override;
+
+	// ViewBase
+	void InvalidateLayout() override;
 
 private:
 	static constexpr UINT WM_APP_CLOSE = WM_APP + 1;
@@ -157,6 +158,7 @@ private:
 	const ResourceLoader *const m_resourceLoader;
 	HWND m_lastFocusedWindow = nullptr;
 	bool m_showTabBar = true;
+	bool m_layoutRequired = false;
 	std::unique_ptr<ThemeWindowTracker> m_themeWindowTracker;
 	std::vector<boost::signals2::scoped_connection> m_connections;
 
@@ -175,7 +177,6 @@ private:
 	std::unique_ptr<Applications::ApplicationToolbarView> m_applicationToolbarView;
 
 	std::unique_ptr<FoldersPaneView> m_foldersPaneView;
-	std::unique_ptr<BrowserPaneView> m_browserPaneView;
 	std::unique_ptr<DisplayWindowView> m_displayWindowView;
 	std::unique_ptr<StatusBarView> m_statusBarView;
 

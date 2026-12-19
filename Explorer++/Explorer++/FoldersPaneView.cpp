@@ -17,7 +17,7 @@
 
 FoldersPaneView::FoldersPaneView(ViewBase *parent, MenuHelpTextHost *menuHelpTextHost,
 	const ThemeManager *themeManager, const Config *config, const ResourceLoader *resourceLoader) :
-	ViewBase(CreateFoldersPane(parent)),
+	ViewBase(CreateFoldersPane(parent), parent),
 	m_toolbarView(this, menuHelpTextHost, config),
 	m_foldersText(resourceLoader->LoadString(IDS_FOLDERS_WINDOW_TEXT)),
 	m_themeManager(themeManager),

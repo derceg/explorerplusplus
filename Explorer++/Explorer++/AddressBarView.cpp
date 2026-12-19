@@ -12,7 +12,7 @@
 #include <Shlwapi.h>
 
 AddressBarView::AddressBarView(ViewBase *parent, const Config *config) :
-	ViewBase(CreateAddressBar(parent)),
+	ViewBase(CreateAddressBar(parent), parent),
 	m_fontSetter(GetHWND(), config)
 {
 	HIMAGELIST smallIcons;

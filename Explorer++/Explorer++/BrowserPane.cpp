@@ -5,13 +5,19 @@
 #include "stdafx.h"
 #include "BrowserPane.h"
 #include "AppServices.h"
-#include "BrowserPaneView.h"
 
-BrowserPane::BrowserPane(BrowserPaneView *view, BrowserWindow *browser,
+BrowserPane::BrowserPane(ViewBase *parent, BrowserWindow *browser,
 	ShellBrowserFactory *shellBrowserFactory, AppServices *appServices) :
-	m_tabBar(view->GetTabBarView(), browser, shellBrowserFactory, appServices),
-	m_tabBarBacking(view->GetTabBarBackingView(), browser, &m_tabBar, appServices)
+	m_view(parent, appServices->GetThemeManager(), appServices->GetConfig(),
+		appServices->GetResourceLoader()),
+	m_tabBar(m_view.GetTabBarView(), browser, shellBrowserFactory, appServices),
+	m_tabBarBacking(m_view.GetTabBarBackingView(), browser, &m_tabBar, appServices)
 {
+}
+
+BrowserPaneView *BrowserPane::GetView()
+{
+	return &m_view;
 }
 
 TabBar *BrowserPane::GetTabBar()

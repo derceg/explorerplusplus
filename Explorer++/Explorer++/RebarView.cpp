@@ -10,7 +10,7 @@
 #include "../Helper/WindowSubclass.h"
 #include <wil/common.h>
 
-RebarView::RebarView(ViewBase *parent, DWORD style) : ViewBase(CreateRebar(parent, style))
+RebarView::RebarView(ViewBase *parent, DWORD style) : ViewBase(CreateRebar(parent, style), parent)
 {
 	AddSubclass(
 		std::make_unique<WindowSubclass>(GetHWND(), std::bind_front(&RebarView::WndProc, this)));

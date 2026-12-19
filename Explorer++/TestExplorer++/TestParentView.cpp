@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "TestParentView.h"
 
-TestParentView::TestParentView() : ViewBase(CreateTestWindow()), m_ownedWindow(GetHWND())
+TestParentView::TestParentView() : ViewBase(CreateTestWindow(), nullptr), m_ownedWindow(GetHWND())
 {
 }
 

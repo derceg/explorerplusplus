@@ -11,7 +11,7 @@
 #include <memory>
 
 TabBarBackingView::TabBarBackingView(ViewBase *parent, const ThemeManager *themeManager) :
-	ViewBase(CreateBacking(parent)),
+	ViewBase(CreateBacking(parent), parent),
 	m_themeManager(themeManager)
 {
 	AddSubclass(std::make_unique<WindowSubclass>(GetHWND(),

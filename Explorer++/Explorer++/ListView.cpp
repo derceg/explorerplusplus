@@ -22,7 +22,7 @@
 ListView::ListView(HWND hwnd, const KeyboardState *keyboardState,
 	LabelEditHandlerFactory labelEditHandlerFactory, MenuHelpTextHost *menuHelpTextHost,
 	const AcceleratorManager *acceleratorManager, const ResourceLoader *resourceLoader) :
-	ViewBase(hwnd),
+	ViewBase(hwnd, nullptr),
 	m_keyboardState(keyboardState),
 	m_labelEditHandlerFactory(labelEditHandlerFactory),
 	m_menuHelpTextHost(menuHelpTextHost),

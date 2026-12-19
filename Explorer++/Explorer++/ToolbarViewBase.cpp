@@ -188,7 +188,7 @@ ToolbarButton *ToolbarItem::GetButton() const
 
 ToolbarViewBase::ToolbarViewBase(ViewBase *parent, DWORD style, DWORD extendedStyle,
 	MenuHelpTextHost *menuHelpTextHost, const Config *config) :
-	ViewBase(CreateToolbar(parent->GetHWND(), style, extendedStyle)),
+	ViewBase(CreateToolbar(parent->GetHWND(), style, extendedStyle), parent),
 	m_menuHelpTextHost(menuHelpTextHost),
 	m_fontSetter(GetHWND(), config)
 {

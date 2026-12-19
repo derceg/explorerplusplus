@@ -4,24 +4,27 @@
 
 #pragma once
 
+#include "BrowserPaneView.h"
 #include "TabBar.h"
 #include "TabBarBacking.h"
 
 class AppServices;
-class BrowserPaneView;
 class BrowserWindow;
 class ShellBrowserFactory;
+class ViewBase;
 
 // Each browser pane contains a set of tabs, with each tab showing a file listing.
 class BrowserPane
 {
 public:
-	BrowserPane(BrowserPaneView *view, BrowserWindow *browser,
-		ShellBrowserFactory *shellBrowserFactory, AppServices *appServices);
+	BrowserPane(ViewBase *parent, BrowserWindow *browser, ShellBrowserFactory *shellBrowserFactory,
+		AppServices *appServices);
 
+	BrowserPaneView *GetView();
 	TabBar *GetTabBar();
 
 private:
+	BrowserPaneView m_view;
 	TabBar m_tabBar;
 	TabBarBacking m_tabBarBacking;
 };

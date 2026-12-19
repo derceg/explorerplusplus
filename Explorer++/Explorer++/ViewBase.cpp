@@ -7,7 +7,7 @@
 #include "../Helper/ScopedDropTargetRegistration.h"
 #include "../Helper/WindowSubclass.h"
 
-ViewBase::ViewBase(HWND hwnd) : m_hwnd(hwnd)
+ViewBase::ViewBase(HWND hwnd, ViewBase *parent) : m_parent(parent), m_hwnd(hwnd)
 {
 	AddSubclass(
 		std::make_unique<WindowSubclass>(m_hwnd, std::bind_front(&ViewBase::WndProc, this)));
@@ -42,6 +42,14 @@ void ViewBase::Focus()
 	}
 
 	SetFocus(GetHWND());
+}
+
+void ViewBase::InvalidateLayout()
+{
+	if (m_parent)
+	{
+		m_parent->InvalidateLayout();
+	}
 }
 
 void ViewBase::EnableDropTarget(DropTargetDelegate *dropTargetDelegate)

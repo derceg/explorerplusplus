@@ -6,7 +6,7 @@
 #include "ShellBrowser/ShellBrowserView.h"
 #include "../Helper/Controls.h"
 
-ShellBrowserView::ShellBrowserView(ViewBase *parent) : ViewBase(CreateListView(parent))
+ShellBrowserView::ShellBrowserView(ViewBase *parent) : ViewBase(CreateListView(parent), parent)
 {
 }
 

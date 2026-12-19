@@ -85,8 +85,8 @@ void Explorerplusplus::Initialize(const WindowStorageData &storageData,
 	CreateMainRebarAndChildren(storageData);
 	CreateFolderControls();
 
-	m_browserPane = std::make_unique<BrowserPane>(m_view.GetBrowserPaneView(), this,
-		shellBrowserFactory, m_appServices);
+	m_browserPane =
+		std::make_unique<BrowserPane>(&m_view, this, shellBrowserFactory, m_appServices);
 
 	m_displayWindow =
 		std::make_unique<DisplayWindow>(m_view.GetDisplayWindowView(), this, m_appServices);
