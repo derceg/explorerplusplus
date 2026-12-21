@@ -71,13 +71,7 @@ LRESULT Explorerplusplus::HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT n
 	case IDM_FILE_NEWTAB:
 	case IDM_FILE_CLOSETAB:
 	case IDM_FILE_NEW_WINDOW:
-		m_commandController.ExecuteCommand(id);
-		break;
-
 	case IDM_FILE_CLONEWINDOW:
-		OnCloneWindow();
-		break;
-
 	case IDM_FILE_SAVEDIRECTORYLISTING:
 	case IDM_FILE_OPENCOMMANDPROMPT:
 	case IDM_FILE_OPENCOMMANDPROMPTADMINISTRATOR:
@@ -193,15 +187,4 @@ LRESULT Explorerplusplus::HandleControlNotification(HWND hwnd, UINT notification
 	}
 
 	return 1;
-}
-
-void Explorerplusplus::OnCloneWindow()
-{
-	std::wstring currentDirectory = GetActiveShellBrowser()->GetDirectoryPath();
-
-	TCHAR szQuotedCurrentDirectory[MAX_PATH];
-	StringCchPrintf(szQuotedCurrentDirectory, std::size(szQuotedCurrentDirectory), _T("\"%s\""),
-		currentDirectory.c_str());
-
-	LaunchCurrentProcess(m_view.GetHWND(), szQuotedCurrentDirectory);
 }

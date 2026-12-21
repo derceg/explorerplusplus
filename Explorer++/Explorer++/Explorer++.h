@@ -110,9 +110,6 @@ private:
 	void CreateInitialTabs(const WindowStorageData &storageData);
 	void CreateTabsFromStorageData(const WindowStorageData &storageData);
 
-	/* Main menu handlers. */
-	void OnCloneWindow();
-
 	void OpenShortcutItem(PCIDLIST_ABSOLUTE pidlItem, OpenFolderDisposition openFolderDisposition);
 	void OpenFolderItem(PCIDLIST_ABSOLUTE pidlItem,
 		OpenFolderDisposition openFolderDisposition = OpenFolderDisposition::CurrentTab);

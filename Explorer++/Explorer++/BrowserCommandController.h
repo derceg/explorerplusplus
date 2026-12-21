@@ -41,6 +41,7 @@ private:
 
 	void OnNewTab();
 	void OnCloseTab();
+	void OnCloneWindow();
 	void StartCommandPrompt(LaunchProcessFlags flags = LaunchProcessFlags::None);
 	void CopyFolderPath() const;
 	void OnChangeMainFontSize(FontSizeType sizeType);

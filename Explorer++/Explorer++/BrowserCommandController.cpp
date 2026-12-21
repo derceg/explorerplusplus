@@ -203,6 +203,10 @@ void BrowserCommandController::ExecuteCommand(int command, OpenFolderDisposition
 		BrowserCommands::NewWindow(m_browser, m_appServices->GetBrowserWindowFactory());
 		break;
 
+	case IDM_FILE_CLONEWINDOW:
+		OnCloneWindow();
+		break;
+
 	case IDM_FILE_SAVEDIRECTORYLISTING:
 		GetActiveShellBrowser()->SaveDirectoryListing();
 		break;
@@ -569,6 +573,13 @@ void BrowserCommandController::OnCloseTab()
 {
 	auto *tabBar = m_browser->GetActiveTabBar();
 	tabBar->CloseTab(tabBar->GetSelectedTab());
+}
+
+void BrowserCommandController::OnCloneWindow()
+{
+	std::wstring currentDirectory = GetActiveShellBrowser()->GetDirectoryPath();
+	auto quotedCurrentDirectory = L"\"" + currentDirectory + L"\"";
+	LaunchCurrentProcess(m_browser->GetView()->GetHWND(), quotedCurrentDirectory);
 }
 
 void BrowserCommandController::StartCommandPrompt(LaunchProcessFlags flags)
