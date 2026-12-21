@@ -19,6 +19,8 @@
 #include "MainRebarView.h"
 #include "MainResource.h"
 #include "MainToolbarView.h"
+#include "MenuRanges.h"
+#include "Plugins/PluginCommandManager.h"
 #include "ResourceLoader.h"
 #include "Runtime.h"
 #include "ShellBrowser/NavigationEvents.h"
@@ -47,6 +49,7 @@ BrowserViewImpl::BrowserViewImpl(BrowserWindow *browser, const RECT &bounds,
 	m_runtime(appServices->GetRuntime()),
 	m_config(appServices->GetConfig()),
 	m_windowThemeManager(appServices->GetWindowThemeManager()),
+	m_pluginCommandManager(appServices->GetPluginCommandManager()),
 	m_resourceLoader(appServices->GetResourceLoader())
 {
 	m_connections.push_back(m_browser->AddLifecycleStateChangedObserver(
@@ -328,6 +331,14 @@ LRESULT BrowserViewImpl::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 		OnSize(static_cast<UINT>(wParam));
 		return 0;
 
+	case WM_COMMAND:
+		if (lParam == 0 && HIWORD(wParam) == 1)
+		{
+			HandleAccelerator(LOWORD(wParam));
+			return 0;
+		}
+		break;
+
 	case WM_APPCOMMAND:
 		if (auto command = MaybeGetCommandForAppCommand(GET_APPCOMMAND_LPARAM(lParam)))
 		{
@@ -547,6 +558,17 @@ BrowserViewImpl::PanelLayout BrowserViewImpl::DeterminePanelLayout()
 	layout.tabContent = layoutRect.GetRemaining();
 
 	return layout;
+}
+
+void BrowserViewImpl::HandleAccelerator(UINT id)
+{
+	if (id >= ACCELERATOR_PLUGIN_START_ID && id < ACCELERATOR_PLUGIN_END_ID)
+	{
+		m_pluginCommandManager->onAcceleratorPressed(id);
+		return;
+	}
+
+	m_browser->GetCommandController()->ExecuteCommand(id);
 }
 
 std::optional<int> BrowserViewImpl::MaybeGetCommandForAppCommand(UINT appCommand)

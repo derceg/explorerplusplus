@@ -49,6 +49,13 @@ class ApplicationToolbarView;
 
 }
 
+namespace Plugins
+{
+
+class PluginCommandManager;
+
+}
+
 class BrowserViewImpl : public BrowserView, private DropTargetDelegate
 {
 public:
@@ -134,6 +141,7 @@ private:
 	static concurrencpp::null_result ScheduleUpdateLayout(WeakPtr<BrowserViewImpl> weakSelf);
 	void UpdateLayout();
 	PanelLayout DeterminePanelLayout();
+	void HandleAccelerator(UINT id);
 	std::optional<int> MaybeGetCommandForAppCommand(UINT appCommand);
 	void OnDpiChanged(const RECT *updatedWindowRect);
 
@@ -154,6 +162,7 @@ private:
 	const Runtime *const m_runtime;
 	const Config *const m_config;
 	WindowThemeManager *const m_windowThemeManager;
+	Plugins::PluginCommandManager *const m_pluginCommandManager;
 	const ResourceLoader *const m_resourceLoader;
 	HWND m_lastFocusedWindow = nullptr;
 	bool m_showTabBar = true;
