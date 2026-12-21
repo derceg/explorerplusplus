@@ -96,9 +96,9 @@ private:
 	static constexpr UINT REBAR_BAND_ID_APPLICATIONS_TOOLBAR = 4;
 
 	LRESULT WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-	LRESULT CommandHandler(HWND hwnd, HWND control, UINT id, UINT notificationCode);
-	LRESULT HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT notificationCode);
-	LRESULT HandleControlNotification(HWND hwnd, UINT notificationCode);
+	bool CommandHandler(HWND control, UINT id, UINT notificationCode);
+	void HandleAccelerator(UINT id);
+	bool HandleControlNotification(HWND control, UINT notificationCode);
 
 	void Initialize(const WindowStorageData &storageData, ShellBrowserFactory *shellBrowserFactory);
 	void InitializeTabObservers();

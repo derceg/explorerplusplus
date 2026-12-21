@@ -63,7 +63,7 @@ private:
 	static std::optional<Icon> GetIconForCommand(WORD id);
 	static std::optional<UINT> MaybeGetHelpTextIdForCommand(WORD id);
 	MenuItemCheckedCallback MaybeGetCheckedCallback(WORD id) const;
-	void SendCommandToBrowser(WORD id);
+	void ExecuteCommand(WORD id);
 
 	BrowserWindow *const m_browser;
 	const Config *const m_config;

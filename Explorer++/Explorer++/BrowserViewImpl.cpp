@@ -10,6 +10,7 @@
 #include "AppServices.h"
 #include "ApplicationToolbarView.h"
 #include "Bookmarks/UI/Views/BookmarksToolbarView.h"
+#include "BrowserCommandController.h"
 #include "BrowserPane.h"
 #include "BrowserPaneView.h"
 #include "Config.h"
@@ -330,7 +331,9 @@ LRESULT BrowserViewImpl::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 	case WM_APPCOMMAND:
 		if (auto command = MaybeGetCommandForAppCommand(GET_APPCOMMAND_LPARAM(lParam)))
 		{
-			SendMessage(hwnd, WM_COMMAND, MAKEWPARAM(*command, 0), 0);
+			m_browser->GetCommandController()->ExecuteCommand(*command,
+				DetermineOpenDisposition(false));
+			return true;
 		}
 		break;
 
@@ -546,7 +549,7 @@ BrowserViewImpl::PanelLayout BrowserViewImpl::DeterminePanelLayout()
 	return layout;
 }
 
-std::optional<UINT> BrowserViewImpl::MaybeGetCommandForAppCommand(UINT appCommand)
+std::optional<int> BrowserViewImpl::MaybeGetCommandForAppCommand(UINT appCommand)
 {
 	switch (appCommand)
 	{

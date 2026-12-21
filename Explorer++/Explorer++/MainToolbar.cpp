@@ -175,8 +175,8 @@ protected:
 private:
 	void OnClicked()
 	{
-		SendMessage(m_browser->GetView()->GetHWND(), WM_COMMAND,
-			MAKEWPARAM(GetCommandIdForButton(m_buttonId), 0), 0);
+		m_browser->GetCommandController()->ExecuteCommand(GetCommandIdForButton(m_buttonId),
+			DetermineOpenDisposition(false));
 	}
 
 	bool m_enabled = true;

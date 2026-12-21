@@ -7,19 +7,9 @@
 #include "AddressBar.h"
 #include "AddressBarView.h"
 #include "AppServices.h"
-#include "ApplicationToolbar.h"
-#include "ApplicationToolbarView.h"
-#include "Bookmarks/UI/BookmarksToolbar.h"
-#include "Bookmarks/UI/Views/BookmarksToolbarView.h"
-#include "DrivesToolbar.h"
-#include "DrivesToolbarView.h"
-#include "MainResource.h"
-#include "MainToolbar.h"
 #include "MenuRanges.h"
 #include "Plugins/PluginCommandManager.h"
-#include "ShellBrowser/NavigateParams.h"
-#include "ShellBrowser/ShellBrowserImpl.h"
-#include "TabBar.h"
+#include "ShellBrowser/ShellBrowser.h"
 #include "../Helper/Controls.h"
 
 LRESULT Explorerplusplus::WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
@@ -27,164 +17,53 @@ LRESULT Explorerplusplus::WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LP
 	switch (msg)
 	{
 	case WM_COMMAND:
-		return CommandHandler(hwnd, reinterpret_cast<HWND>(lParam), LOWORD(wParam), HIWORD(wParam));
+		if (CommandHandler(reinterpret_cast<HWND>(lParam), LOWORD(wParam), HIWORD(wParam)))
+		{
+			return 0;
+		}
+		break;
 	}
 
 	return DefSubclassProc(hwnd, msg, wParam, lParam);
 }
 
-LRESULT Explorerplusplus::CommandHandler(HWND hwnd, HWND control, UINT id, UINT notificationCode)
+bool Explorerplusplus::CommandHandler(HWND control, UINT id, UINT notificationCode)
 {
-	// Several toolbars will handle their own items.
-	if (control
-		&& ((m_drivesToolbar && control == m_drivesToolbar->GetView()->GetHWND())
-			|| (m_applicationToolbar && control == m_applicationToolbar->GetView()->GetHWND())
-			|| (m_bookmarksToolbar && control == m_bookmarksToolbar->GetView()->GetHWND())
-			|| (m_mainToolbar && control == m_mainToolbar->GetView()->GetHWND())))
+	if (control)
 	{
-		return 1;
+		return HandleControlNotification(control, notificationCode);
+	}
+	else if (notificationCode == 1)
+	{
+		HandleAccelerator(id);
+		return true;
 	}
 
-	if (control && notificationCode != 0)
-	{
-		return HandleControlNotification(hwnd, notificationCode);
-	}
-	else
-	{
-		return HandleMenuOrToolbarButtonOrAccelerator(id, notificationCode);
-	}
+	return false;
 }
 
-// It makes sense to handle menu items/toolbar buttons/accelerators together, since an individual
-// command might be represented by all three of those.
-LRESULT Explorerplusplus::HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT notificationCode)
+void Explorerplusplus::HandleAccelerator(UINT id)
 {
-	if (notificationCode == 1 && id >= ACCELERATOR_PLUGIN_START_ID
-		&& id < ACCELERATOR_PLUGIN_END_ID)
+	if (id >= ACCELERATOR_PLUGIN_START_ID && id < ACCELERATOR_PLUGIN_END_ID)
 	{
 		m_appServices->GetPluginCommandManager()->onAcceleratorPressed(id);
-		return 0;
+		return;
 	}
 
-	switch (id)
-	{
-	case IDM_FILE_NEWTAB:
-	case IDM_FILE_CLOSETAB:
-	case IDM_FILE_NEW_WINDOW:
-	case IDM_FILE_CLONEWINDOW:
-	case IDM_FILE_SAVEDIRECTORYLISTING:
-	case IDM_FILE_OPENCOMMANDPROMPT:
-	case IDM_FILE_OPENCOMMANDPROMPTADMINISTRATOR:
-	case IDM_FILE_COPYFOLDERPATH:
-	case IDM_FILE_COPYITEMPATH:
-	case IDM_FILE_COPYUNIVERSALFILEPATHS:
-	case IDM_FILE_COPYCOLUMNTEXT:
-	case IDM_FILE_SETFILEATTRIBUTES:
-	case IDM_FILE_DELETE:
-	case IDM_FILE_DELETEPERMANENTLY:
-	case IDM_FILE_RENAME:
-	case IDM_FILE_PROPERTIES:
-	case IDM_FILE_EXIT:
-	case IDM_EDIT_UNDO:
-	case IDM_EDIT_CUT:
-	case IDM_EDIT_COPY:
-	case IDM_EDIT_PASTE:
-	case IDM_EDIT_PASTESHORTCUT:
-	case IDM_EDIT_PASTEHARDLINK:
-	case IDM_EDIT_PASTE_SYMBOLIC_LINK:
-	case IDM_EDIT_MOVETOFOLDER:
-	case IDM_EDIT_COPYTOFOLDER:
-	case IDM_EDIT_SELECTALL:
-	case IDM_EDIT_INVERTSELECTION:
-	case IDM_EDIT_SELECTALLOFSAMETYPE:
-	case IDM_EDIT_SELECTNONE:
-	case IDM_EDIT_WILDCARDSELECTION:
-	case IDM_EDIT_WILDCARDDESELECT:
-	case IDM_EDIT_RESOLVELINK:
-	case IDM_VIEW_DUAL_PANE:
-	case IDM_VIEW_STATUSBAR:
-	case IDM_VIEW_FOLDERS:
-	case IDM_VIEW_DISPLAYWINDOW:
-	case IDM_VIEW_DECREASE_TEXT_SIZE:
-	case IDM_VIEW_INCREASE_TEXT_SIZE:
-	case IDA_RESET_TEXT_SIZE:
-	case IDM_VIEW_CHANGEDISPLAYCOLOURS:
-	case IDM_FILTER_FILTERRESULTS:
-	case IDM_FILTER_ENABLE_FILTER:
-	case IDM_VIEW_AUTOARRANGE:
-	case IDM_VIEW_SHOWHIDDENFILES:
-	case IDM_VIEW_REFRESH:
-	case IDM_VIEW_SELECTCOLUMNS:
-	case IDM_VIEW_AUTOSIZECOLUMNS:
-	case IDM_VIEW_SAVECOLUMNLAYOUTASDEFAULT:
-	case IDM_ACTIONS_NEWFOLDER:
-	case IDM_ACTIONS_SPLITFILE:
-	case IDM_ACTIONS_MERGEFILES:
-	case IDM_ACTIONS_DESTROYFILES:
-	case IDM_GO_BACK:
-	case IDM_GO_FORWARD:
-	case IDM_GO_UP:
-	case IDM_GO_QUICK_ACCESS:
-	case IDM_GO_COMPUTER:
-	case IDM_GO_DOCUMENTS:
-	case IDM_GO_DOWNLOADS:
-	case IDM_GO_MUSIC:
-	case IDM_GO_PICTURES:
-	case IDM_GO_VIDEOS:
-	case IDM_GO_DESKTOP:
-	case IDM_GO_RECYCLE_BIN:
-	case IDM_GO_CONTROL_PANEL:
-	case IDM_GO_PRINTERS:
-	case IDM_GO_NETWORK:
-	case IDM_GO_WSL_DISTRIBUTIONS:
-	case IDM_BOOKMARKS_BOOKMARK_THIS_TAB:
-	case IDM_BOOKMARKS_BOOKMARK_ALL_TABS:
-	case IDM_BOOKMARKS_MANAGE_BOOKMARKS:
-	case IDM_TOOLS_SEARCH:
-	case IDM_TOOLS_CUSTOMIZECOLORS:
-	case IDM_TOOLS_RUNSCRIPT:
-	case IDM_TOOLS_OPTIONS:
-	case IDM_WINDOW_SEARCH_TABS:
-	case IDM_HELP_ONLINE_DOCUMENTATION:
-	case IDM_HELP_CHECKFORUPDATES:
-	case IDM_HELP_ABOUT:
-	case IDA_SELECT_PREVIOUS_TAB:
-	case IDA_SELECT_NEXT_TAB:
-	case IDA_ADDRESSBAR:
-	case IDA_COMBODROPDOWN:
-	case IDA_PREVIOUSWINDOW:
-	case IDA_NEXTWINDOW:
-	case IDA_DUPLICATE_TAB:
-	case IDA_HOME:
-	case IDA_SELECT_TAB_1:
-	case IDA_SELECT_TAB_2:
-	case IDA_SELECT_TAB_3:
-	case IDA_SELECT_TAB_4:
-	case IDA_SELECT_TAB_5:
-	case IDA_SELECT_TAB_6:
-	case IDA_SELECT_TAB_7:
-	case IDA_SELECT_TAB_8:
-	case IDA_SELECT_LAST_TAB:
-	case IDA_RESTORE_LAST_TAB:
-	case IDM_CYCLE_VIEW:
-		m_commandController.ExecuteCommand(id, DetermineOpenDisposition(false));
-		break;
-	}
-
-	return 1;
+	m_commandController.ExecuteCommand(id);
 }
 
-LRESULT Explorerplusplus::HandleControlNotification(HWND hwnd, UINT notificationCode)
+bool Explorerplusplus::HandleControlNotification(HWND control, UINT notificationCode)
 {
-	UNREFERENCED_PARAMETER(hwnd);
-
-	switch (notificationCode)
+	if (control == m_view.GetAddressBarView()->GetHWND())
 	{
-	case CBN_DROPDOWN:
-		AddPathsToComboBoxEx(m_addressBar->GetView()->GetHWND(),
-			GetActiveShellBrowser()->GetDirectoryPath().c_str());
-		break;
+		switch (notificationCode)
+		{
+		case CBN_DROPDOWN:
+			AddPathsToComboBoxEx(control, GetActiveShellBrowser()->GetDirectoryPath().c_str());
+			return true;
+		}
 	}
 
-	return 1;
+	return false;
 }

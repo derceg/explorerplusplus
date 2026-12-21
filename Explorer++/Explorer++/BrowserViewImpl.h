@@ -134,7 +134,7 @@ private:
 	static concurrencpp::null_result ScheduleUpdateLayout(WeakPtr<BrowserViewImpl> weakSelf);
 	void UpdateLayout();
 	PanelLayout DeterminePanelLayout();
-	std::optional<UINT> MaybeGetCommandForAppCommand(UINT appCommand);
+	std::optional<int> MaybeGetCommandForAppCommand(UINT appCommand);
 	void OnDpiChanged(const RECT *updatedWindowRect);
 
 	void OnBrowserLifecycleStateChanged(BrowserWindow::LifecycleState updatedState);

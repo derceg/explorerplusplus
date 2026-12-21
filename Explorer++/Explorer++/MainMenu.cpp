@@ -318,7 +318,7 @@ void MainMenu::AppendGoMenuItem(MenuView *goMenuView, WORD id, const PidlAbsolut
 	goMenuView->AppendItem(MenuItemParams(folderName)
 			.SetIconModel(std::make_unique<ShellIconModel>(shellIconLoader, pidl.Raw()))
 			.SetHelpText(folderPath)
-			.SetSelectedCallback([this, id] { SendCommandToBrowser(id); }));
+			.SetSelectedCallback([this, id] { ExecuteCommand(id); }));
 }
 
 void MainMenu::BuildBookmarksMenu(BrowserWindow *browser, AppServices *appServices)
@@ -372,7 +372,7 @@ void MainMenu::AppendItem(MenuView *menuView, WORD id, UINT textResourceId)
 			.SetEnabledCallback(
 				[this, id] { return m_browser->GetCommandController()->IsCommandEnabled(id); })
 			.SetCheckedCallback(MaybeGetCheckedCallback(id))
-			.SetSelectedCallback([this, id] { SendCommandToBrowser(id); }));
+			.SetSelectedCallback([this, id] { ExecuteCommand(id); }));
 }
 
 MenuView *MainMenu::AppendSubMenu(MenuView *menuView, UINT textResourceId)
@@ -721,7 +721,7 @@ MenuItemCheckedCallback MainMenu::MaybeGetCheckedCallback(WORD id) const
 	return {};
 }
 
-void MainMenu::SendCommandToBrowser(WORD id)
+void MainMenu::ExecuteCommand(WORD id)
 {
-	SendMessage(m_browser->GetView()->GetHWND(), WM_COMMAND, MAKEWPARAM(id, 0), 0);
+	m_browser->GetCommandController()->ExecuteCommand(id, DetermineOpenDisposition(false));
 }
