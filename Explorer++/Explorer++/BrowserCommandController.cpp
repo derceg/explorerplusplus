@@ -19,6 +19,7 @@
 #include "DisplayColoursDialog.h"
 #include "MainResource.h"
 #include "ModelessDialogHelper.h"
+#include "NavigationHelper.h"
 #include "OptionsDialog.h"
 #include "PlatformContext.h"
 #include "ScriptingDialog.h"
@@ -190,6 +191,10 @@ void BrowserCommandController::ExecuteCommand(int command, OpenFolderDisposition
 
 	switch (command)
 	{
+	case IDM_FILE_NEWTAB:
+		OnNewTab();
+		break;
+
 	case IDM_FILE_CLOSETAB:
 		OnCloseTab();
 		break;
@@ -540,6 +545,24 @@ bool BrowserCommandController::IsCommandContextSensitive(int command) const
 	default:
 		return false;
 	}
+}
+
+void BrowserCommandController::OnNewTab()
+{
+	auto selectedItemPidls = GetActiveShellBrowser()->GetSelectedItemPidls();
+
+	if (!selectedItemPidls.empty())
+	{
+		const auto &pidl = selectedItemPidls[0];
+
+		if (ShouldOpenAsFolder(pidl, m_config))
+		{
+			m_browser->OpenItem(pidl.Raw(), OpenFolderDisposition::ForegroundTab);
+			return;
+		}
+	}
+
+	m_browser->OpenDefaultItem(OpenFolderDisposition::ForegroundTab);
 }
 
 void BrowserCommandController::OnCloseTab()

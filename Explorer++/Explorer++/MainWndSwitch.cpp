@@ -69,9 +69,6 @@ LRESULT Explorerplusplus::HandleMenuOrToolbarButtonOrAccelerator(UINT id, UINT n
 	switch (id)
 	{
 	case IDM_FILE_NEWTAB:
-		OnNewTab();
-		break;
-
 	case IDM_FILE_CLOSETAB:
 	case IDM_FILE_NEW_WINDOW:
 		m_commandController.ExecuteCommand(id);
@@ -207,35 +204,4 @@ void Explorerplusplus::OnCloneWindow()
 		currentDirectory.c_str());
 
 	LaunchCurrentProcess(m_view.GetHWND(), szQuotedCurrentDirectory);
-}
-
-/* Creates a new tab. If a folder is selected, that folder is opened in a new
- * tab, else the default directory is opened. */
-void Explorerplusplus::OnNewTab()
-{
-	const Tab &selectedTab = GetActivePane()->GetTabBar()->GetSelectedTab();
-	int selectionIndex = ListView_GetNextItem(selectedTab.GetShellBrowserImpl()->GetListView(), -1,
-		LVNI_FOCUSED | LVNI_SELECTED);
-
-	if (selectionIndex != -1)
-	{
-		auto fileFindData = selectedTab.GetShellBrowserImpl()->GetItemFileFindData(selectionIndex);
-
-		/* If the selected item is a folder, open that folder in a new tab, else
-		 * just use the default new tab directory. */
-		if (WI_IsFlagSet(fileFindData.dwFileAttributes, FILE_ATTRIBUTE_DIRECTORY))
-		{
-			auto pidl = selectedTab.GetShellBrowserImpl()->GetItemCompleteIdl(selectionIndex);
-			const auto &cols = selectedTab.GetShellBrowserImpl()->GetAllColumnSets();
-
-			auto navigateParams = NavigateParams::Normal(pidl.get());
-			GetActivePane()->GetTabBar()->CreateNewTab(navigateParams, { .selected = true },
-				nullptr, &cols);
-			return;
-		}
-	}
-
-	/* Either no items are selected, or the focused + selected item was not a
-	 * folder; open the default tab directory. */
-	GetActivePane()->GetTabBar()->CreateNewTabInDefaultDirectory({ .selected = true });
 }

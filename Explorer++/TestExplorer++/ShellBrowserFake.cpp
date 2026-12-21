@@ -330,6 +330,11 @@ void ShellBrowserFake::ShowLinkTarget()
 {
 }
 
+std::vector<PidlAbsolute> ShellBrowserFake::GetSelectedItemPidls() const
+{
+	return {};
+}
+
 void ShellBrowserFake::SelectAllItems()
 {
 }

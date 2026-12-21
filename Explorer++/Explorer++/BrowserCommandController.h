@@ -39,6 +39,7 @@ private:
 	bool CanChangeMainFontSize(FontSizeType sizeType) const;
 	bool CanAutoArrange() const;
 
+	void OnNewTab();
 	void OnCloseTab();
 	void StartCommandPrompt(LaunchProcessFlags flags = LaunchProcessFlags::None);
 	void CopyFolderPath() const;

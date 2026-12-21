@@ -91,7 +91,7 @@ Tab *BrowserWindowFake::CreateTabFromPreservedTab(const PreservedTab *tab)
 
 void BrowserWindowFake::OpenDefaultItem(OpenFolderDisposition openFolderDisposition)
 {
-	UNREFERENCED_PARAMETER(openFolderDisposition);
+	OpenItem(m_config->defaultTabDirectory, openFolderDisposition);
 }
 
 void BrowserWindowFake::OpenItem(const std::wstring &itemPath,

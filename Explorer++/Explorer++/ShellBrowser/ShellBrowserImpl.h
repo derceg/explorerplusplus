@@ -120,6 +120,7 @@ public:
 	void DestroyFiles() override;
 	bool CanShowLinkTarget() const override;
 	void ShowLinkTarget() override;
+	std::vector<PidlAbsolute> GetSelectedItemPidls() const override;
 	void SelectAllItems() override;
 	void InvertSelection() override;
 	void SelectAllOfSameType() override;
@@ -447,7 +448,6 @@ private:
 	void OnListViewItemChanged(const NMLISTVIEW *changeData);
 	void UpdateFileSelectionInfo(int internalIndex, BOOL selected);
 	void OnListViewKeyDown(const NMLVKEYDOWN *lvKeyDown);
-	std::vector<PidlAbsolute> GetSelectedItemPidls() const;
 	void OnListViewBeginDrag(const NMLISTVIEW *info);
 	void OnListViewBeginRightClickDrag(const NMLISTVIEW *info);
 	void StartDrag(int draggedItem, const POINT &startPoint);

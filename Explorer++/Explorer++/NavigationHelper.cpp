@@ -4,7 +4,11 @@
 
 #include "stdafx.h"
 #include "NavigationHelper.h"
+#include "Config.h"
 #include "../Helper/Helper.h"
+#include "../Helper/Pidl.h"
+#include "../Helper/ShellHelper.h"
+#include <wil/common.h>
 
 OpenFolderDisposition DetermineOpenDisposition(bool isMiddleButtonDown)
 {
@@ -33,4 +37,18 @@ OpenFolderDisposition DetermineOpenDisposition(bool isMiddleButtonDown, bool isC
 	}
 
 	return OpenFolderDisposition::CurrentTab;
+}
+
+bool ShouldOpenAsFolder(const PidlAbsolute &pidl, const Config *config)
+{
+	SFGAOF attributes = SFGAO_FOLDER | SFGAO_STREAM;
+	HRESULT hr = GetItemAttributes(pidl.Raw(), &attributes);
+
+	if (FAILED(hr))
+	{
+		return false;
+	}
+
+	return WI_IsFlagSet(attributes, SFGAO_FOLDER)
+		&& (WI_IsFlagClear(attributes, SFGAO_STREAM) || config->openContainerFiles);
 }

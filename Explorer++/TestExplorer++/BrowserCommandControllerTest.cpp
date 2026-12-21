@@ -32,6 +32,16 @@ protected:
 	BrowserCommandController m_commandController;
 };
 
+TEST_F(BrowserCommandControllerTest, NewTab)
+{
+	m_commandController.ExecuteCommand(IDM_FILE_NEWTAB);
+
+	auto *tabBar = m_browser->GetActiveTabBar();
+	ASSERT_EQ(tabBar->GetNumTabs(), 2);
+	EXPECT_EQ(tabBar->GetTabByIndex(1).GetShellBrowser()->GetDirectory(),
+		CreateSimplePidlForTest(m_config.defaultTabDirectory));
+}
+
 TEST_F(BrowserCommandControllerTest, CloseTab)
 {
 	int tabId2 = m_browser->AddTabAndReturnId(L"c:\\");

@@ -81,6 +81,7 @@ public:
 	void DestroyFiles() override;
 	bool CanShowLinkTarget() const override;
 	void ShowLinkTarget() override;
+	std::vector<PidlAbsolute> GetSelectedItemPidls() const override;
 	void SelectAllItems() override;
 	void InvertSelection() override;
 	void SelectAllOfSameType() override;

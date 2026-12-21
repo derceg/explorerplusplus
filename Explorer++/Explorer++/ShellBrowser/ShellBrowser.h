@@ -103,6 +103,7 @@ public:
 	virtual bool CanShowLinkTarget() const = 0;
 	virtual void ShowLinkTarget() = 0;
 
+	virtual std::vector<PidlAbsolute> GetSelectedItemPidls() const = 0;
 	virtual void SelectAllItems() = 0;
 	virtual void InvertSelection() = 0;
 	virtual void SelectAllOfSameType() = 0;

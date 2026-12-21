@@ -4,6 +4,9 @@
 
 #pragma once
 
+struct Config;
+class PidlAbsolute;
+
 enum class OpenFolderDisposition
 {
 	CurrentTab,
@@ -27,3 +30,5 @@ OpenFolderDisposition DetermineOpenDisposition(bool isMiddleButtonDown);
 
 OpenFolderDisposition DetermineOpenDisposition(bool isMiddleButtonDown, bool isCtrlKeyDown,
 	bool isShiftKeyDown);
+
+bool ShouldOpenAsFolder(const PidlAbsolute &pidl, const Config *config);

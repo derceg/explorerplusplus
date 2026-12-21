@@ -25,6 +25,7 @@
 #include "MainRebarView.h"
 #include "MainResource.h"
 #include "MainToolbar.h"
+#include "NavigationHelper.h"
 #include "RebarBandStorageData.h"
 #include "ResourceLoader.h"
 #include "Runtime.h"
@@ -347,22 +348,7 @@ void Explorerplusplus::OpenShortcutItem(PCIDLIST_ABSOLUTE pidlItem,
 		return;
 	}
 
-	bool openAsFolder = false;
-
-	SFGAOF targetAttributes = SFGAO_FOLDER | SFGAO_STREAM;
-	hr = GetItemAttributes(target.Raw(), &targetAttributes);
-
-	if (SUCCEEDED(hr))
-	{
-		bool isFolder = WI_IsFlagSet(targetAttributes, SFGAO_FOLDER)
-			&& WI_IsFlagClear(targetAttributes, SFGAO_STREAM);
-		bool isContainerFile = WI_IsFlagSet(targetAttributes, SFGAO_FOLDER)
-			&& WI_IsFlagSet(targetAttributes, SFGAO_STREAM);
-
-		openAsFolder = isFolder || (isContainerFile && m_config->openContainerFiles);
-	}
-
-	if (openAsFolder)
+	if (ShouldOpenAsFolder(target, m_config))
 	{
 		// This is a shortcut to a folder item or container file. In either case, it should be
 		// opened here, rather than being opened via the shell (since opening the shortcut via the
