@@ -5,14 +5,16 @@
 #include "stdafx.h"
 #include "AddressBarView.h"
 #include "AddressBarViewDelegate.h"
-#include "TestHelper.h"
+#include "Runtime.h"
 #include "../Helper/DpiCompatibility.h"
 #include "../Helper/WindowHelper.h"
 #include "../Helper/WindowSubclass.h"
+#include <boost/algorithm/string/predicate.hpp>
 #include <Shlwapi.h>
 
-AddressBarView::AddressBarView(ViewBase *parent, const Config *config) :
+AddressBarView::AddressBarView(ViewBase *parent, const Runtime *runtime, const Config *config) :
 	ViewBase(CreateAddressBar(parent), parent),
+	m_runtime(runtime),
 	m_fontSetter(GetHWND(), config)
 {
 	HIMAGELIST smallIcons;
@@ -36,6 +38,8 @@ AddressBarView::AddressBarView(ViewBase *parent, const Config *config) :
 	m_fontSetter.fontUpdatedSignal.AddObserver(
 		std::bind(&AddressBarView::OnFontOrDpiUpdated, this));
 }
+
+AddressBarView::~AddressBarView() = default;
 
 HWND AddressBarView::CreateAddressBar(ViewBase *parent)
 {
@@ -68,7 +72,7 @@ LRESULT AddressBarView::EditSubclass(HWND hwnd, UINT msg, WPARAM wParam, LPARAM 
 	switch (msg)
 	{
 	case WM_KEYDOWN:
-		if (m_delegate && m_delegate->OnKeyPressed(static_cast<UINT>(wParam)))
+		if (OnKeyPressed(static_cast<UINT>(wParam)))
 		{
 			return 0;
 		}
@@ -89,6 +93,26 @@ LRESULT AddressBarView::ParentSubclass(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
 {
 	switch (uMsg)
 	{
+	case WM_COMMAND:
+		if (reinterpret_cast<HWND>(lParam) == GetHWND())
+		{
+			switch (HIWORD(wParam))
+			{
+			case CBN_DROPDOWN:
+				OnDropDownShown();
+				break;
+
+			case CBN_SELENDOK:
+				OnDropDownItemSelected(m_weakPtrFactory.GetWeakPtr());
+				break;
+
+			case CBN_CLOSEUP:
+				OnDropDownClosed();
+				break;
+			}
+		}
+		break;
+
 	case WM_NOTIFY:
 		if (reinterpret_cast<LPNMHDR>(lParam)->hwndFrom == GetHWND())
 		{
@@ -150,37 +174,64 @@ AddressBarView::TextSelection AddressBarView::GetSelection() const
 	return selection;
 }
 
-void AddressBarView::UpdateTextAndIcon(const std::optional<std::wstring> &optionalText,
-	int iconIndex)
+void AddressBarView::SetPermanentTextAndIcon(const std::wstring &text, int iconIndex)
 {
-	COMBOBOXEXITEM cbItem = {};
-	cbItem.mask = CBEIF_IMAGE | CBEIF_SELECTEDIMAGE | CBEIF_INDENT;
-	cbItem.iItem = -1;
-	cbItem.iImage = iconIndex;
-	cbItem.iSelectedImage = iconIndex;
-	cbItem.iIndent = 1;
+	m_permanentContents = { text, iconIndex };
 
-	if (optionalText)
+	if (IsTextModified())
 	{
-		WI_SetFlag(cbItem.mask, CBEIF_TEXT);
-		cbItem.pszText = const_cast<LPWSTR>(optionalText->c_str());
-
-		m_currentText = *optionalText;
+		return;
 	}
 
-	auto res = SendMessage(GetHWND(), CBEM_SETITEM, 0, reinterpret_cast<LPARAM>(&cbItem));
-	DCHECK(res);
+	SetDisplayedDetails(text, iconIndex);
+}
+
+void AddressBarView::SetPermanentIcon(int iconIndex)
+{
+	CHECK(m_permanentContents);
+	m_permanentContents->iconIndex = iconIndex;
+
+	if (IsTextModified())
+	{
+		return;
+	}
+
+	SetDisplayedDetails(std::nullopt, iconIndex);
+}
+
+void AddressBarView::SetDisplayedDetails(const std::optional<std::wstring> &text, int iconIndex)
+{
+	COMBOBOXEXITEM comboBoxItem = {};
+	comboBoxItem.mask = CBEIF_IMAGE | CBEIF_SELECTEDIMAGE;
+	comboBoxItem.iItem = -1;
+	comboBoxItem.iImage = iconIndex;
+	comboBoxItem.iSelectedImage = iconIndex;
+
+	if (text)
+	{
+		WI_SetFlag(comboBoxItem.mask, CBEIF_TEXT);
+		comboBoxItem.pszText = const_cast<LPWSTR>(text->c_str());
+	}
+
+	auto res = SendMessage(GetHWND(), CBEM_SETITEM, 0, reinterpret_cast<LPARAM>(&comboBoxItem));
+	CHECK(res);
 }
 
 void AddressBarView::SetUserText(const std::wstring &text)
 {
 	SendMessage(GetHWND(), WM_SETTEXT, 0, reinterpret_cast<LPARAM>(text.c_str()));
-	SendMessage(GetEditControl(), EM_SETMODIFY, true, 0);
+	MarkModified(true);
 }
 
 void AddressBarView::RevertText()
 {
-	SendMessage(GetHWND(), WM_SETTEXT, 0, reinterpret_cast<LPARAM>(m_currentText.c_str()));
+	if (!m_permanentContents)
+	{
+		return;
+	}
+
+	SetDisplayedDetails(m_permanentContents->text, m_permanentContents->iconIndex);
+	MarkModified(false);
 }
 
 void AddressBarView::ShowDropDown()
@@ -194,25 +245,122 @@ void AddressBarView::ShowDropDown()
 	SendMessage(GetHWND(), CB_SHOWDROPDOWN, true, 0);
 }
 
+bool AddressBarView::OnKeyPressed(UINT key)
+{
+	switch (key)
+	{
+	case VK_DOWN:
+		ShowDropDown();
+		return true;
+
+	default:
+		if (m_delegate)
+		{
+			return m_delegate->OnKeyPressed(key);
+		}
+		return false;
+	}
+}
+
+void AddressBarView::OnDropDownShown()
+{
+	if (!m_delegate)
+	{
+		return;
+	}
+
+	m_dropDownItems = m_delegate->GetDropDownItems();
+
+	// If an item is inserted that matches the current edit text, that item will be selected. That's
+	// not desirable here, so any items matching the current text are removed. Showing an item that
+	// matches the current text isn't helpful anyway.
+	auto currentText = GetText();
+	std::erase_if(m_dropDownItems,
+		[&currentText](const auto &item) { return boost::iequals(item.text, currentText); });
+
+	for (const auto &item : m_dropDownItems)
+	{
+		COMBOBOXEXITEM comboBoxItem = {};
+		comboBoxItem.mask = CBEIF_IMAGE | CBEIF_SELECTEDIMAGE | CBEIF_TEXT;
+		comboBoxItem.iItem = -1;
+		comboBoxItem.iImage = item.iconIndex;
+		comboBoxItem.iSelectedImage = item.iconIndex;
+		comboBoxItem.pszText = const_cast<wchar_t *>(item.text.c_str());
+		auto res =
+			SendMessage(GetHWND(), CBEM_INSERTITEM, 0, reinterpret_cast<LPARAM>(&comboBoxItem));
+		CHECK_NE(res, -1);
+	}
+}
+
+concurrencpp::null_result AddressBarView::OnDropDownItemSelected(WeakPtr<AddressBarView> weakSelf)
+{
+	const auto *item = weakSelf->MaybeGetSelectedDropDownItem();
+
+	if (!item)
+	{
+		co_return;
+	}
+
+	auto pidl = item->pidl;
+
+	auto *runtime = weakSelf->m_runtime;
+
+	// CBN_SELENDOK is sent before the selection change event has finished processing. That means
+	// that if a navigation occurs immediately, focus will be set to the edit control, rather than
+	// the tab. So, the delegate will only be informed of the selection after the event has finished
+	// processing.
+	co_await concurrencpp::resume_on(runtime->GetUiThreadExecutor());
+
+	if (!weakSelf || !weakSelf->m_delegate)
+	{
+		co_return;
+	}
+
+	weakSelf->m_delegate->OnDropDownItemSelected(pidl);
+}
+
+void AddressBarView::OnDropDownClosed()
+{
+	const auto *dropDownItem = MaybeGetSelectedDropDownItem();
+
+	if (dropDownItem)
+	{
+		SetDisplayedDetails(dropDownItem->text, dropDownItem->iconIndex);
+		MarkModified(true);
+	}
+
+	// Leaving the dropdown items in place is generally undesirable, since text that's typed can
+	// match against an item, causing the selection to change. That not only causes the icon shown
+	// in the edit control to change, it reverts the text modification flag. It's easier to simply
+	// remove all dropdown items once the dropdown has been closed.
+	SendMessage(GetHWND(), CB_RESETCONTENT, 0, 0);
+	m_dropDownItems.clear();
+}
+
+const AddressBarDropDownItem *AddressBarView::MaybeGetSelectedDropDownItem() const
+{
+	int index = static_cast<int>(SendMessage(GetHWND(), CB_GETCURSEL, 0, 0));
+
+	if (index == CB_ERR)
+	{
+		return nullptr;
+	}
+
+	CHECK(index >= 0 && index < static_cast<int>(m_dropDownItems.size()));
+	return &m_dropDownItems[index];
+}
+
 HWND AddressBarView::GetEditControl() const
 {
 	return reinterpret_cast<HWND>(SendMessage(GetHWND(), CBEM_GETEDITCONTROL, 0, 0));
 }
 
+void AddressBarView::MarkModified(bool modified)
+{
+	SendMessage(GetEditControl(), EM_SETMODIFY, modified, 0);
+}
+
 void AddressBarView::OnFontOrDpiUpdated()
 {
 	NotifySizeRequirementsChanged();
-}
-
-AddressBarViewDelegate *AddressBarView::GetDelegateForTesting()
-{
-	CHECK(IsInTest());
-	return m_delegate;
-}
-
-void AddressBarView::SetTextForTesting(const std::wstring &text)
-{
-	CHECK(IsInTest());
-	SendMessage(GetHWND(), WM_SETTEXT, 0, reinterpret_cast<LPARAM>(text.c_str()));
-	SendMessage(GetEditControl(), EM_SETMODIFY, TRUE, 0);
 }

@@ -49,9 +49,6 @@
     <ClCompile Include="Explorer++.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="MainWndSwitch.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
     <ClCompile Include="stdafx.cpp">
       <Filter>Core</Filter>
     </ClCompile>

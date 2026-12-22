@@ -19,7 +19,7 @@ void LocationVisitInfo::AddVisit(const SystemClock::TimePoint &currentTime)
 	m_lastVisitTime = currentTime;
 }
 
-PidlAbsolute LocationVisitInfo::GetLocation() const
+const PidlAbsolute &LocationVisitInfo::GetLocation() const
 {
 	return m_pidl;
 }

@@ -17,6 +17,7 @@
 #include <boost/signals2.hpp>
 #include <concurrencpp/concurrencpp.h>
 #include <functional>
+#include <memory>
 
 class AcceleratorManager;
 class AddressBar;
@@ -40,7 +41,6 @@ class ShellTreeView;
 class StatusBar;
 class TabBar;
 class TabEvents;
-class WindowSubclass;
 
 namespace Applications
 {
@@ -95,9 +95,6 @@ private:
 	static constexpr UINT REBAR_BAND_ID_DRIVES_TOOLBAR = 3;
 	static constexpr UINT REBAR_BAND_ID_APPLICATIONS_TOOLBAR = 4;
 
-	LRESULT WindowProcedure(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-	bool HandleControlNotification(HWND control, UINT notificationCode);
-
 	void Initialize(const WindowStorageData &storageData, ShellBrowserFactory *shellBrowserFactory);
 	void InitializeTabObservers();
 	void InitializeMainMenu();
@@ -132,7 +129,6 @@ private:
 	BrowserCommandController m_commandController;
 	Applications::ApplicationExecutorImpl m_applicationExecutor;
 	int m_numTopLevelMenusActive = 0;
-	std::unique_ptr<WindowSubclass> m_mainWindowSubclass;
 	std::vector<boost::signals2::scoped_connection> m_connections;
 
 	std::unique_ptr<MainMenu> m_mainMenu;

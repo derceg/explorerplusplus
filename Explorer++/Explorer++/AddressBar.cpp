@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "AddressBar.h"
 #include "BrowserWindow.h"
+#include "FrequentLocationsModel.h"
 #include "IconFetcher.h"
 #include "NavigationHelper.h"
 #include "RuntimeHelper.h"
@@ -22,9 +23,11 @@
 
 AddressBar::AddressBar(AddressBarView *view, BrowserWindow *browser, TabEvents *tabEvents,
 	ShellBrowserEvents *shellBrowserEvents, NavigationEvents *navigationEvents,
-	const Runtime *runtime, IconFetcher *iconFetcher) :
+	FrequentLocationsModel *frequentLocationsModel, const Runtime *runtime,
+	IconFetcher *iconFetcher) :
 	m_view(view),
 	m_browser(browser),
+	m_frequentLocationsModel(frequentLocationsModel),
 	m_runtime(runtime),
 	m_iconFetcher(iconFetcher),
 	m_commandTarget(browser->GetCommandTargetManager(), this),
@@ -100,14 +103,6 @@ void AddressBar::OnEnterPressed()
 		return;
 	}
 
-	/* TODO: Could keep text user has entered and only revert if navigation fails. */
-	// Whether a file or folder is being opened, the address bar text should be reverted to the
-	// original text. If the item being opened is a folder, the text will be updated once the
-	// navigation commits.
-	// Note that if the above call to TransformUserEnteredPathToAbsolutePathAndNormalize() fails,
-	// the text won't be reverted. That gives the user the chance to update the text and try again.
-	m_view->RevertText();
-
 	m_browser->OpenItem(*absolutePath,
 		DetermineOpenDisposition(false, IsKeyDown(VK_CONTROL), IsKeyDown(VK_SHIFT)));
 	FocusActiveTab();
@@ -141,6 +136,34 @@ void AddressBar::OnBeginDrag()
 void AddressBar::OnFocused()
 {
 	m_commandTarget.TargetFocused();
+}
+
+std::vector<AddressBarDropDownItem> AddressBar::GetDropDownItems() const
+{
+	std::vector<AddressBarDropDownItem> items;
+
+	for (const auto &visit : m_frequentLocationsModel->GetVisits())
+	{
+		std::wstring parsingPath;
+		HRESULT hr = GetDisplayName(visit.GetLocation().Raw(), SHGDN_FORPARSING, parsingPath);
+
+		if (FAILED(hr))
+		{
+			continue;
+		}
+
+		int iconIndex = m_iconFetcher->GetCachedIconIndexOrDefault(visit.GetLocation().Raw());
+
+		items.push_back({ visit.GetLocation(), parsingPath, iconIndex });
+	}
+
+	return items;
+}
+
+void AddressBar::OnDropDownItemSelected(const PidlAbsolute &pidl)
+{
+	m_browser->OpenItem(pidl.Raw());
+	FocusActiveTab();
 }
 
 void AddressBar::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
@@ -188,7 +211,11 @@ void AddressBar::UpdateTextAndIcon(const ShellBrowser *shellBrowser, IconUpdateT
 	}
 
 	auto fullPathForDisplay = GetFolderPathForDisplayWithFallback(pidl.Raw());
-	m_view->UpdateTextAndIcon(fullPathForDisplay, iconIndex);
+	m_view->SetPermanentTextAndIcon(fullPathForDisplay, iconIndex);
+
+	// User-entered text always takes precedence, so that text will need to be cleared, so that the
+	// permanent text and icon can be displayed.
+	m_view->RevertText();
 }
 
 concurrencpp::null_result AddressBar::RetrieveUpdatedIcon(WeakPtr<AddressBar> weakSelf,
@@ -212,7 +239,7 @@ concurrencpp::null_result AddressBar::RetrieveUpdatedIcon(WeakPtr<AddressBar> we
 		co_return;
 	}
 
-	weakSelf->m_view->UpdateTextAndIcon(std::nullopt, iconInfo->iconIndex);
+	weakSelf->m_view->SetPermanentIcon(iconInfo->iconIndex);
 }
 
 bool AddressBar::IsCommandEnabled(int command) const

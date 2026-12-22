@@ -38,7 +38,6 @@
 #include "TabRestorer.h"
 #include "TabStorage.h"
 #include "WindowStorage.h"
-#include "../Helper/WindowSubclass.h"
 #include <fmt/xchar.h>
 #include <ranges>
 
@@ -63,9 +62,6 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData,
 	m_taskbarTabManager(this, m_appServices,
 		[]() { return wil::CoCreateInstanceNoThrow<ITaskbarList4>(CLSID_TaskbarList); })
 {
-	m_mainWindowSubclass = std::make_unique<WindowSubclass>(m_view.GetHWND(),
-		std::bind_front(&Explorerplusplus::WindowProcedure, this));
-
 	Initialize(storageData, shellBrowserFactory);
 
 	auto showState = (storageData.showState == WindowShowState::Minimized) ? WindowShowState::Normal
@@ -140,8 +136,8 @@ void Explorerplusplus::CreateMainRebarAndChildren(const WindowStorageData &stora
 		storageData.mainToolbarLayout, this, m_appServices, m_appServices->GetShellIconLoader());
 
 	m_addressBar = std::make_unique<AddressBar>(m_view.GetAddressBarView(), this, m_tabEvents,
-		m_shellBrowserEvents, m_navigationEvents, m_appServices->GetRuntime(),
-		m_appServices->GetIconFetcher());
+		m_shellBrowserEvents, m_navigationEvents, m_appServices->GetFrequentLocationsModel(),
+		m_appServices->GetRuntime(), m_appServices->GetIconFetcher());
 
 	m_bookmarksToolbar =
 		std::make_unique<BookmarksToolbar>(m_view.GetBookmarksToolbarView(), this, m_appServices);

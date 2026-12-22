@@ -15,7 +15,7 @@ public:
 		const SystemClock::TimePoint &lastVisitTime);
 
 	void AddVisit(const SystemClock::TimePoint &currentTime);
-	PidlAbsolute GetLocation() const;
+	const PidlAbsolute &GetLocation() const;
 	int GetNumVisits() const;
 	SystemClock::TimePoint GetLastVisitTime() const;
 

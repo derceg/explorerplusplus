@@ -210,7 +210,7 @@ void BrowserViewImpl::CreateMainRebarAndChildren()
 	m_mainRebarView = std::make_unique<MainRebarView>(this);
 	m_mainToolbarView =
 		std::make_unique<MainToolbarView>(m_mainRebarView.get(), m_browser, m_config);
-	m_addressBarView = std::make_unique<AddressBarView>(m_mainRebarView.get(), m_config);
+	m_addressBarView = std::make_unique<AddressBarView>(m_mainRebarView.get(), m_runtime, m_config);
 	m_bookmarksToolbarView =
 		std::make_unique<BookmarksToolbarView>(m_mainRebarView.get(), m_browser, m_config);
 	m_drivesToolbarView =

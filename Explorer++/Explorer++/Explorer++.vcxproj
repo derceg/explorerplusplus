@@ -1424,7 +1424,6 @@
     <ClCompile Include="ServiceProvider.cpp" />
     <ClCompile Include="Plugins\LuaPlugin.cpp" />
     <ClCompile Include="MainToolbar.cpp" />
-    <ClCompile Include="MainWndSwitch.cpp" />
     <ClCompile Include="Bookmarks\UI\ManageBookmarksDialog.cpp" />
     <ClCompile Include="Plugins\Manifest.cpp" />
     <ClCompile Include="MassRenameDialog.cpp" />

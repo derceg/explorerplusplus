@@ -5,6 +5,7 @@
 #include "pch.h"
 #include "AddressBar.h"
 #include "AddressBarView.h"
+#include "AddressBarViewTestApi.h"
 #include "BrowserTestBase.h"
 #include "BrowserWindowFake.h"
 #include "PidlTestHelper.h"
@@ -23,15 +24,19 @@ class AddressBarTest : public BrowserTestBase
 protected:
 	AddressBarTest() :
 		m_browser(AddBrowser()),
-		m_addressBarView(std::make_unique<AddressBarView>(m_browser->GetView(), &m_config)),
+		m_addressBarView(
+			std::make_unique<AddressBarView>(m_browser->GetView(), &m_runtime, &m_config)),
 		m_addressBar(std::make_unique<AddressBar>(m_addressBarView.get(), m_browser, &m_tabEvents,
-			&m_shellBrowserEvents, &m_navigationEvents, &m_runtime, &m_iconFetcher))
+			&m_shellBrowserEvents, &m_navigationEvents, &m_frequentLocationsModel, &m_runtime,
+			&m_iconFetcher)),
+		m_addressBarViewTestApi(std::make_unique<AddressBarViewTestApi>(m_addressBarView.get()))
 	{
 	}
 
 	BrowserWindowFake *const m_browser;
 	std::unique_ptr<AddressBarView> m_addressBarView;
 	std::unique_ptr<AddressBar> m_addressBar;
+	std::unique_ptr<AddressBarViewTestApi> m_addressBarViewTestApi;
 };
 
 TEST_F(AddressBarTest, DisplayUpdateAfterNavigation)
@@ -69,21 +74,68 @@ TEST_F(AddressBarTest, DisplayUpdateAfterTabSwitch)
 	EXPECT_THAT(m_addressBarView->GetText(), StrCaseEq(path2));
 }
 
+TEST_F(AddressBarTest, UserTextAfterNavigation)
+{
+	auto *tab1 = m_browser->AddTab(L"c:\\");
+	auto *tab2 = m_browser->AddTab(L"d:\\");
+
+	std::wstring userText = L"c:\\updated\\path";
+	m_addressBarView->SetUserText(userText);
+
+	std::wstring path = L"c:\\path\\to\\folder";
+	NavigateTab(tab1, path);
+	EXPECT_THAT(m_addressBarView->GetText(), StrCaseEq(path));
+	EXPECT_FALSE(m_addressBarView->IsTextModified());
+
+	m_addressBarView->SetUserText(userText);
+
+	// tab2 isn't active, so the text in the address bar shouldn't change.
+	NavigateTab(tab2, L"e:\\");
+	EXPECT_EQ(m_addressBarView->GetText(), userText);
+	EXPECT_TRUE(m_addressBarView->IsTextModified());
+}
+
+TEST_F(AddressBarTest, UserTextAfterTabSwitch)
+{
+	m_browser->AddTab(L"c:\\");
+
+	std::wstring path = L"d:\\";
+	m_browser->AddTab(path);
+
+	m_addressBarView->SetUserText(L"c:\\updated\\path");
+
+	m_browser->GetActiveTabBar()->SelectTabAtIndex(1);
+	EXPECT_THAT(m_addressBarView->GetText(), StrCaseEq(path));
+	EXPECT_FALSE(m_addressBarView->IsTextModified());
+}
+
+TEST_F(AddressBarTest, UserTextPreservedAfterIconRetrieval)
+{
+	m_browser->AddTab(L"c:\\");
+	EXPECT_TRUE(m_iconFetcher.HasPendingRequests());
+
+	std::wstring userText = L"c:\\updated\\path";
+	m_addressBarView->SetUserText(userText);
+
+	// If an updated icon is retrieved for the current folder, any text the user has entered should
+	// remain in place, rather than being overwritten.
+	m_iconFetcher.CompletePendingRequests();
+	EXPECT_EQ(m_addressBarView->GetText(), userText);
+	EXPECT_TRUE(m_addressBarView->IsTextModified());
+}
+
 TEST_F(AddressBarTest, OpenItemOnEnter)
 {
-	auto *tab1 = m_browser->AddTab(L"c:\\original\\path");
+	auto *tab = m_browser->AddTab(L"c:\\original\\path");
 
 	std::wstring updatedPath = L"c:\\updated\\path";
-	m_addressBarView->SetTextForTesting(updatedPath);
-	auto *delegate = m_addressBarView->GetDelegateForTesting();
-	delegate->OnKeyPressed(VK_RETURN);
+	m_addressBarView->SetUserText(updatedPath);
+	auto *delegate = m_addressBarViewTestApi->GetDelegate();
+	EXPECT_TRUE(delegate->OnKeyPressed(VK_RETURN));
 
 	// The key press above should have resulted in a navigation in the active tab.
-	EXPECT_EQ(tab1->GetShellBrowser()->GetNavigationController()->GetNumHistoryEntries(), 2);
-
-	auto *currentEntry = tab1->GetShellBrowser()->GetNavigationController()->GetCurrentEntry();
-	ASSERT_NE(currentEntry, nullptr);
-	EXPECT_EQ(currentEntry->GetPidl(), CreateSimplePidlForTest(updatedPath));
+	EXPECT_EQ(tab->GetShellBrowser()->GetNavigationController()->GetNumHistoryEntries(), 2);
+	EXPECT_EQ(tab->GetShellBrowser()->GetDirectory(), CreateSimplePidlForTest(updatedPath));
 }
 
 TEST_F(AddressBarTest, RevertTextOnEscape)
@@ -91,12 +143,13 @@ TEST_F(AddressBarTest, RevertTextOnEscape)
 	std::wstring path = L"c:\\path";
 	m_browser->AddTab(path);
 
-	m_addressBarView->SetTextForTesting(L"c:\\path\\to\\second\\folder");
+	m_addressBarView->SetUserText(L"c:\\path\\to\\second\\folder");
 
 	// This should result in the text being reverted back to the original text.
-	auto *delegate = m_addressBarView->GetDelegateForTesting();
-	delegate->OnKeyPressed(VK_ESCAPE);
+	auto *delegate = m_addressBarViewTestApi->GetDelegate();
+	EXPECT_TRUE(delegate->OnKeyPressed(VK_ESCAPE));
 	EXPECT_THAT(m_addressBarView->GetText(), StrCaseEq(path));
+	EXPECT_FALSE(m_addressBarView->IsTextModified());
 }
 
 TEST_F(AddressBarTest, ActiveTargetOnFocus)
@@ -105,9 +158,21 @@ TEST_F(AddressBarTest, ActiveTargetOnFocus)
 	EXPECT_NE(commandTargetManager->GetCurrentTarget(), m_addressBar.get());
 
 	// When the address bar receives focus, it should mark itself as the active target.
-	auto *delegate = m_addressBarView->GetDelegateForTesting();
+	auto *delegate = m_addressBarViewTestApi->GetDelegate();
 	delegate->OnFocused();
 	EXPECT_EQ(commandTargetManager->GetCurrentTarget(), m_addressBar.get());
+}
+
+TEST_F(AddressBarTest, OpenDropDownItem)
+{
+	auto *tab = m_browser->AddTab(L"c:\\path");
+
+	auto *delegate = m_addressBarViewTestApi->GetDelegate();
+	auto pidl = CreateSimplePidlForTest(L"c:\\updated\\path");
+	delegate->OnDropDownItemSelected(pidl);
+
+	EXPECT_EQ(tab->GetShellBrowser()->GetNavigationController()->GetNumHistoryEntries(), 2);
+	EXPECT_EQ(tab->GetShellBrowser()->GetDirectory(), pidl);
 }
 
 TEST_F(AddressBarTest, IconRetrievalAfterDestruction)
@@ -118,6 +183,7 @@ TEST_F(AddressBarTest, IconRetrievalAfterDestruction)
 
 	m_addressBar.reset();
 	m_addressBarView.reset();
+	m_addressBarViewTestApi.reset();
 
 	// This will cause the pending icon retrieval task(s) to return. This should be safe, even
 	// though the address bar has been destroyed.

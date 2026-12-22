@@ -683,6 +683,12 @@
     <ClCompile Include="ShellLinkResolverFake.cpp">
       <Filter>Shell</Filter>
     </ClCompile>
+    <ClCompile Include="AddressBarViewTest.cpp">
+      <Filter>Address Bar\UI\Views</Filter>
+    </ClCompile>
+    <ClCompile Include="AddressBarViewTestApi.cpp">
+      <Filter>Address Bar\UI\Views</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Bookmarks">
@@ -894,6 +900,9 @@
     </Filter>
     <Filter Include="UI\Views\Toolbar">
       <UniqueIdentifier>{1dc6fab9-9245-4750-8026-55b1c9a4b047}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Address Bar\UI\Views">
+      <UniqueIdentifier>{1e1378c4-e2b9-40fa-9aad-c16a0eefd25b}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -1138,6 +1147,9 @@
     </ClInclude>
     <ClInclude Include="ShellLinkResolverFake.h">
       <Filter>Shell</Filter>
+    </ClInclude>
+    <ClInclude Include="AddressBarViewTestApi.h">
+      <Filter>Address Bar\UI\Views</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

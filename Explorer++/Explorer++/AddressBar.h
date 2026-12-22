@@ -21,6 +21,7 @@
 #include <vector>
 
 class BrowserWindow;
+class FrequentLocationsModel;
 class IconFetcher;
 class NavigationEvents;
 class NavigationRequest;
@@ -39,7 +40,8 @@ class AddressBar :
 public:
 	AddressBar(AddressBarView *view, BrowserWindow *browser, TabEvents *tabEvents,
 		ShellBrowserEvents *shellBrowserEvents, NavigationEvents *navigationEvents,
-		const Runtime *runtime, IconFetcher *iconFetcher);
+		FrequentLocationsModel *frequentLocationsModel, const Runtime *runtime,
+		IconFetcher *iconFetcher);
 
 	// RebarBand
 	AddressBarView *GetView() override;
@@ -69,6 +71,8 @@ private:
 	bool OnKeyPressed(UINT key) override;
 	void OnBeginDrag() override;
 	void OnFocused() override;
+	std::vector<AddressBarDropDownItem> GetDropDownItems() const override;
+	void OnDropDownItemSelected(const PidlAbsolute &pidl) override;
 
 	void OnEnterPressed();
 	void OnEscapePressed();
@@ -94,6 +98,7 @@ private:
 
 	AddressBarView *const m_view;
 	BrowserWindow *const m_browser;
+	FrequentLocationsModel *const m_frequentLocationsModel;
 	const Runtime *const m_runtime;
 	IconFetcher *const m_iconFetcher;
 	ScopedBrowserCommandTarget m_commandTarget;

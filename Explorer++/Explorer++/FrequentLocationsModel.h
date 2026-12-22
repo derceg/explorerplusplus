@@ -55,7 +55,7 @@ public:
 			// A non-sorted index of visits, based on the pidl.
 			boost::multi_index::hashed_unique<
 				boost::multi_index::tag<ByLocation>,
-				boost::multi_index::const_mem_fun<LocationVisitInfo, PidlAbsolute, &LocationVisitInfo::GetLocation>
+				boost::multi_index::const_mem_fun<LocationVisitInfo, const PidlAbsolute &, &LocationVisitInfo::GetLocation>
 			>
 		>
 	>;

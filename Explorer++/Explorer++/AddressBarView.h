@@ -7,11 +7,17 @@
 #include "MainFontSetter.h"
 #include "RebarBandView.h"
 #include "ViewBase.h"
+#include "../Helper/WeakPtr.h"
+#include "../Helper/WeakPtrFactory.h"
+#include <concurrencpp/concurrencpp.h>
 #include <optional>
 #include <string>
+#include <vector>
 
+struct AddressBarDropDownItem;
 class AddressBarViewDelegate;
 struct Config;
+class Runtime;
 
 class AddressBarView : public ViewBase, public RebarBandView
 {
@@ -24,7 +30,8 @@ public:
 		bool operator==(const TextSelection &) const = default;
 	};
 
-	AddressBarView(ViewBase *parent, const Config *config);
+	AddressBarView(ViewBase *parent, const Runtime *runtime, const Config *config);
+	~AddressBarView();
 
 	void SetDelegate(AddressBarViewDelegate *delegate);
 
@@ -36,25 +43,43 @@ public:
 	bool IsTextModified() const;
 	void SelectAllText();
 	TextSelection GetSelection() const;
-	void UpdateTextAndIcon(const std::optional<std::wstring> &optionalText, int iconIndex);
+	void SetPermanentTextAndIcon(const std::wstring &text, int iconIndex);
+	void SetPermanentIcon(int iconIndex);
 	void SetUserText(const std::wstring &text);
 	void RevertText();
 	void ShowDropDown();
 
-	AddressBarViewDelegate *GetDelegateForTesting();
-	void SetTextForTesting(const std::wstring &text);
-
 private:
+	friend class AddressBarViewTestApi;
+
+	struct PermanentContents
+	{
+		std::wstring text;
+		int iconIndex;
+	};
+
 	static HWND CreateAddressBar(ViewBase *parent);
 
 	LRESULT ComboBoxExSubclass(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 	LRESULT EditSubclass(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 	LRESULT ParentSubclass(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
+	void SetDisplayedDetails(const std::optional<std::wstring> &text, int iconIndex);
+
+	bool OnKeyPressed(UINT key);
+	void OnDropDownShown();
+	static concurrencpp::null_result OnDropDownItemSelected(WeakPtr<AddressBarView> weakSelf);
+	void OnDropDownClosed();
+	const AddressBarDropDownItem *MaybeGetSelectedDropDownItem() const;
 	HWND GetEditControl() const;
+	void MarkModified(bool modified);
 	void OnFontOrDpiUpdated();
 
+	const Runtime *const m_runtime;
 	AddressBarViewDelegate *m_delegate = nullptr;
 	MainFontSetter m_fontSetter;
-	std::wstring m_currentText;
+	std::optional<PermanentContents> m_permanentContents;
+	std::vector<AddressBarDropDownItem> m_dropDownItems;
+
+	WeakPtrFactory<AddressBarView> m_weakPtrFactory{ this };
 };

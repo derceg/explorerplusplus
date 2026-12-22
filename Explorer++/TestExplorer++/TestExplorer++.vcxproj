@@ -215,6 +215,8 @@
     <ClCompile Include="AcceleratorManagerTest.cpp" />
     <ClCompile Include="AcceleratorTestHelper.cpp" />
     <ClCompile Include="AddressBarTest.cpp" />
+    <ClCompile Include="AddressBarViewTest.cpp" />
+    <ClCompile Include="AddressBarViewTestApi.cpp" />
     <ClCompile Include="AppControllerFake.cpp" />
     <ClCompile Include="ApplicationDropperTest.cpp" />
     <ClCompile Include="ApplicationTest.cpp" />
@@ -488,6 +490,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AcceleratorTestHelper.h" />
+    <ClInclude Include="AddressBarViewTestApi.h" />
     <ClInclude Include="AppControllerFake.h" />
     <ClInclude Include="ApplicationExecutorMock.h" />
     <ClInclude Include="ApplicationToolbarStorageTestHelper.h" />
