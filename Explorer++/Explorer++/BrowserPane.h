@@ -9,7 +9,7 @@
 #include "TabBarBacking.h"
 
 class AppServices;
-class BrowserWindow;
+class Browser;
 class ShellBrowserFactory;
 class ViewBase;
 
@@ -17,7 +17,7 @@ class ViewBase;
 class BrowserPane
 {
 public:
-	BrowserPane(ViewBase *parent, BrowserWindow *browser, ShellBrowserFactory *shellBrowserFactory,
+	BrowserPane(ViewBase *parent, Browser *browser, ShellBrowserFactory *shellBrowserFactory,
 		AppServices *appServices);
 
 	BrowserPaneView *GetView();

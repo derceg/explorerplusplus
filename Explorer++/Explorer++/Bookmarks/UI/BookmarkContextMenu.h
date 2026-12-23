@@ -10,7 +10,7 @@
 #include "../Helper/FileOperations.h"
 
 class BookmarkTree;
-class BrowserWindow;
+class Browser;
 class PlatformContext;
 class ResourceLoader;
 
@@ -35,7 +35,7 @@ public:
 
 	BookmarkContextMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
 		BookmarkTree *bookmarkTree, const RawBookmarkItems &bookmarkItems,
-		const ResourceLoader *resourceLoader, BrowserWindow *browser,
+		const ResourceLoader *resourceLoader, Browser *browser,
 		PlatformContext *platformContext);
 
 private:
@@ -64,6 +64,6 @@ private:
 	BookmarkTree *const m_bookmarkTree;
 	const RawBookmarkItems m_bookmarkItems;
 	const ResourceLoader *const m_resourceLoader;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	PlatformContext *const m_platformContext;
 };

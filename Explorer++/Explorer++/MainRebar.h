@@ -12,7 +12,7 @@
 #include <vector>
 
 class AppServices;
-class BrowserWindow;
+class Browser;
 class MainRebarView;
 class RebarBand;
 struct RebarBandStorageData;
@@ -29,7 +29,7 @@ public:
 	};
 
 	MainRebar(MainRebarView *view, const std::vector<BandDefinition> &bandDefinitions,
-		const std::vector<RebarBandStorageData> &storageData, BrowserWindow *browser,
+		const std::vector<RebarBandStorageData> &storageData, Browser *browser,
 		AppServices *appServices);
 
 	MainRebarView *GetView() const;
@@ -51,7 +51,7 @@ private:
 	const BandDefinition &GetDefinitionForBand(UINT bandId) const;
 
 	MainRebarView *const m_view;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	AppServices *const m_appServices;
 	std::unordered_map<UINT, BandDefinition> m_idToBandDefinitionMap;
 	std::vector<boost::signals2::scoped_connection> m_connections;

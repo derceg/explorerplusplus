@@ -6,7 +6,7 @@
 #include "Bookmarks/UI/BookmarkContextMenu.h"
 #include "Bookmarks/BookmarkClipboard.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "CopiedBookmark.h"
 #include "MainResource.h"
 #include "PidlTestHelper.h"
@@ -28,7 +28,7 @@ protected:
 	{
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	Tab *const m_tab;
 };
 

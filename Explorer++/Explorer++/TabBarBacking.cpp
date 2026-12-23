@@ -5,13 +5,13 @@
 #include "stdafx.h"
 #include "TabBarBacking.h"
 #include "AppServices.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "PopupMenuView.h"
 #include "TabBar.h"
 #include "TabBarBackgroundContextMenu.h"
 #include "TabBarBackingView.h"
 
-TabBarBacking::TabBarBacking(TabBarBackingView *view, BrowserWindow *browser, TabBar *tabBar,
+TabBarBacking::TabBarBacking(TabBarBackingView *view, Browser *browser, TabBar *tabBar,
 	AppServices *appServices) :
 	m_view(view),
 	m_browser(browser),

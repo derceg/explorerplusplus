@@ -20,8 +20,9 @@ class Tab;
 class TabBar;
 struct WindowStorageData;
 
-// Each browser window contains one or more browser panes, with each pane containing a set of tabs.
-class BrowserWindow : public MenuHelpTextHost
+// Represents the controller side of a top-level browser window. Each window contains one or more
+// browser panes, with each pane containing a set of tabs.
+class Browser : public MenuHelpTextHost
 {
 public:
 	enum class LifecycleState
@@ -46,8 +47,8 @@ public:
 
 	using LifecycleStateChangedSignal = boost::signals2::signal<void(LifecycleState updatedState)>;
 
-	BrowserWindow();
-	virtual ~BrowserWindow() = default;
+	Browser();
+	virtual ~Browser() = default;
 
 	int GetId() const;
 

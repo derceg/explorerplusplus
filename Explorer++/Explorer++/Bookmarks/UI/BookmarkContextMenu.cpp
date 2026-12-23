@@ -17,7 +17,7 @@
 BookmarkContextMenu::BookmarkContextMenu(MenuView *menuView,
 	const AcceleratorManager *acceleratorManager, BookmarkTree *bookmarkTree,
 	const RawBookmarkItems &bookmarkItems, const ResourceLoader *resourceLoader,
-	BrowserWindow *browser, PlatformContext *platformContext) :
+	Browser *browser, PlatformContext *platformContext) :
 	MenuBase(menuView, acceleratorManager),
 	m_bookmarkTree(bookmarkTree),
 	m_bookmarkItems(bookmarkItems),

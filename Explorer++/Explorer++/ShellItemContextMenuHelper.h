@@ -7,12 +7,12 @@
 #include "ShellItemContextMenu.h"
 
 class AcceleratorManager;
-class BrowserWindow;
+class Browser;
 class PidlAbsolute;
 class ResourceLoader;
 
 void ShowShellContextMenuForItem(const PidlAbsolute &pidl, HWND ownerWindow, const POINT &ptScreen,
-	ShellItemContextMenu::Flags flags, BrowserWindow *browser,
+	ShellItemContextMenu::Flags flags, Browser *browser,
 	const AcceleratorManager *acceleratorManager, const ResourceLoader *resourceLoader,
 	ShellItemContextMenu::MaybeHandleShellMenuItemCallback maybeHandleShellMenuItemCallback = {},
 	IUnknown *site = nullptr);

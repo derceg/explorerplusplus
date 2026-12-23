@@ -4,7 +4,7 @@
 
 #include "stdafx.h"
 #include "PreservedTab.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 
 PreservedTab::PreservedTab(const Tab &tab, int index) :
 	id(tab.GetId()),

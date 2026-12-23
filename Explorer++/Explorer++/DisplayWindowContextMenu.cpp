@@ -4,15 +4,15 @@
 
 #include "stdafx.h"
 #include "DisplayWindowContextMenu.h"
+#include "Browser.h"
 #include "BrowserCommandController.h"
-#include "BrowserWindow.h"
 #include "Config.h"
 #include "MainResource.h"
 #include "MenuView.h"
 #include "ResourceLoader.h"
 
 DisplayWindowContextMenu::DisplayWindowContextMenu(MenuView *menuView,
-	const AcceleratorManager *acceleratorManager, BrowserWindow *browser, Config *config,
+	const AcceleratorManager *acceleratorManager, Browser *browser, Config *config,
 	const ResourceLoader *resourceLoader) :
 	MenuBase(menuView, acceleratorManager),
 	m_browser(browser),

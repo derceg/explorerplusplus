@@ -8,7 +8,7 @@
 #include <boost/core/noncopyable.hpp>
 #include <memory>
 
-class BrowserWindow;
+class Browser;
 class ShellBrowser;
 class ShellBrowserImpl;
 class TabBar;
@@ -44,9 +44,9 @@ public:
 		LockState lockState = LockState::NotLocked;
 	};
 
-	Tab(std::unique_ptr<ShellBrowser> shellBrowser, BrowserWindow *browser, TabBar *tabBar,
+	Tab(std::unique_ptr<ShellBrowser> shellBrowser, Browser *browser, TabBar *tabBar,
 		TabEvents *tabEvents);
-	Tab(std::unique_ptr<ShellBrowser> shellBrowser, BrowserWindow *browser, TabBar *tabBar,
+	Tab(std::unique_ptr<ShellBrowser> shellBrowser, Browser *browser, TabBar *tabBar,
 		TabEvents *tabEvents, const InitialData &initialData);
 	~Tab();
 
@@ -55,7 +55,7 @@ public:
 	ShellBrowser *GetShellBrowser() const;
 	ShellBrowserImpl *GetShellBrowserImpl() const;
 
-	BrowserWindow *GetBrowser() const;
+	Browser *GetBrowser() const;
 	TabBar *GetTabBar() const;
 
 	std::wstring GetName() const;
@@ -95,7 +95,7 @@ private:
 	const std::unique_ptr<ShellBrowser> m_shellBrowser;
 	ShellBrowserImpl *const m_shellBrowserImpl;
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	TabBar *const m_tabBar;
 	TabEvents *const m_tabEvents;
 

@@ -3,7 +3,7 @@
 // See LICENSE in the top level directory
 
 #include "pch.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "AppServices.h"
 #include "BrowserList.h"
 #include "Config.h"
@@ -17,7 +17,7 @@
 #include "TabStorage.h"
 #include "WindowStorage.h"
 
-BrowserWindowFake::BrowserWindowFake(const WindowStorageData &storageData,
+BrowserFake::BrowserFake(const WindowStorageData &storageData,
 	ShellBrowserFactory *shellBrowserFactory, AppServices *appServices,
 	ClosedCallback closedCallback) :
 	m_closedCallback(std::move(closedCallback)),
@@ -50,58 +50,58 @@ BrowserWindowFake::BrowserWindowFake(const WindowStorageData &storageData,
 	m_browserList->AddBrowser(this);
 }
 
-BrowserView *BrowserWindowFake::GetView()
+BrowserView *BrowserFake::GetView()
 {
 	return &m_view;
 }
 
-const BrowserView *BrowserWindowFake::GetView() const
+const BrowserView *BrowserFake::GetView() const
 {
 	return &m_view;
 }
 
-BrowserCommandController *BrowserWindowFake::GetCommandController()
+BrowserCommandController *BrowserFake::GetCommandController()
 {
 	return nullptr;
 }
 
-void BrowserWindowFake::OnActivated()
+void BrowserFake::OnActivated()
 {
 }
 
-BrowserPane *BrowserWindowFake::GetActivePane() const
+BrowserPane *BrowserFake::GetActivePane() const
 {
 	return nullptr;
 }
 
-TabBar *BrowserWindowFake::GetActiveTabBar()
+TabBar *BrowserFake::GetActiveTabBar()
 {
 	return &m_tabBar;
 }
 
-const TabBar *BrowserWindowFake::GetActiveTabBar() const
+const TabBar *BrowserFake::GetActiveTabBar() const
 {
 	return &m_tabBar;
 }
 
-Tab *BrowserWindowFake::CreateTabFromPreservedTab(const PreservedTab *tab)
+Tab *BrowserFake::CreateTabFromPreservedTab(const PreservedTab *tab)
 {
 	return &GetActiveTabBar()->CreateNewTab(*tab);
 }
 
-void BrowserWindowFake::OpenDefaultItem(OpenFolderDisposition openFolderDisposition)
+void BrowserFake::OpenDefaultItem(OpenFolderDisposition openFolderDisposition)
 {
 	OpenItem(m_config->defaultTabDirectory, openFolderDisposition);
 }
 
-void BrowserWindowFake::OpenItem(const std::wstring &itemPath,
+void BrowserFake::OpenItem(const std::wstring &itemPath,
 	OpenFolderDisposition openFolderDisposition)
 {
 	auto pidl = CreateSimplePidlForTest(itemPath);
 	OpenItem(pidl.Raw(), openFolderDisposition);
 }
 
-void BrowserWindowFake::OpenItem(PCIDLIST_ABSOLUTE pidlItem,
+void BrowserFake::OpenItem(PCIDLIST_ABSOLUTE pidlItem,
 	OpenFolderDisposition openFolderDisposition)
 {
 	SFGAOF attributes = SFGAO_FOLDER | SFGAO_STREAM;
@@ -173,30 +173,30 @@ void BrowserWindowFake::OpenItem(PCIDLIST_ABSOLUTE pidlItem,
 	}
 }
 
-void BrowserWindowFake::OpenFileItem(const std::wstring &itemPath, const std::wstring &parameters)
+void BrowserFake::OpenFileItem(const std::wstring &itemPath, const std::wstring &parameters)
 {
 	auto pidl = CreateSimplePidlForTest(itemPath);
 	OpenFileItem(pidl.Raw(), parameters);
 }
 
-void BrowserWindowFake::OpenFileItem(PCIDLIST_ABSOLUTE pidlItem, const std::wstring &parameters)
+void BrowserFake::OpenFileItem(PCIDLIST_ABSOLUTE pidlItem, const std::wstring &parameters)
 {
 	// No action is taken to open files here.
 	UNREFERENCED_PARAMETER(pidlItem);
 	UNREFERENCED_PARAMETER(parameters);
 }
 
-ShellBrowser *BrowserWindowFake::GetActiveShellBrowser()
+ShellBrowser *BrowserFake::GetActiveShellBrowser()
 {
 	return GetActiveTabBar()->GetSelectedTab().GetShellBrowser();
 }
 
-const ShellBrowser *BrowserWindowFake::GetActiveShellBrowser() const
+const ShellBrowser *BrowserFake::GetActiveShellBrowser() const
 {
 	return GetActiveTabBar()->GetSelectedTab().GetShellBrowser();
 }
 
-WindowStorageData BrowserWindowFake::GetStorageData() const
+WindowStorageData BrowserFake::GetStorageData() const
 {
 	WINDOWPLACEMENT placement = {};
 	placement.length = sizeof(placement);
@@ -211,31 +211,31 @@ WindowStorageData BrowserWindowFake::GetStorageData() const
 		.selectedTab = tabBar->GetSelectedTabIndex() };
 }
 
-void BrowserWindowFake::TryClose()
+void BrowserFake::TryClose()
 {
 }
 
-void BrowserWindowFake::Close()
+void BrowserFake::Close()
 {
 	GetActiveTabBar()->CloseAllTabs();
 	m_browserList->RemoveBrowser(this);
 	m_closedCallback(this);
 }
 
-void BrowserWindowFake::NotifyTopLevelMenuShown()
+void BrowserFake::NotifyTopLevelMenuShown()
 {
 }
 
-void BrowserWindowFake::NotifyTopLevelMenuClosed()
+void BrowserFake::NotifyTopLevelMenuClosed()
 {
 }
 
-void BrowserWindowFake::SetMenuHelpText(const std::wstring &text)
+void BrowserFake::SetMenuHelpText(const std::wstring &text)
 {
 	UNREFERENCED_PARAMETER(text);
 }
 
-void BrowserWindowFake::SetWorkspaceBounds(const RECT &bounds)
+void BrowserFake::SetWorkspaceBounds(const RECT &bounds)
 {
 	WINDOWPLACEMENT placement = {};
 	placement.length = sizeof(placement);
@@ -248,14 +248,14 @@ void BrowserWindowFake::SetWorkspaceBounds(const RECT &bounds)
 	CHECK(res);
 }
 
-int BrowserWindowFake::AddTabAndReturnId(const std::wstring &path, const TabSettings &tabSettings,
+int BrowserFake::AddTabAndReturnId(const std::wstring &path, const TabSettings &tabSettings,
 	PidlAbsolute *outputPidl)
 {
 	const auto &tab = AddTab(path, tabSettings, outputPidl);
 	return tab->GetId();
 }
 
-Tab *BrowserWindowFake::AddTab(const std::wstring &path, const TabSettings &tabSettings,
+Tab *BrowserFake::AddTab(const std::wstring &path, const TabSettings &tabSettings,
 	PidlAbsolute *outputPidl)
 {
 	auto pidl = CreateSimplePidlForTest(path);
@@ -263,7 +263,7 @@ Tab *BrowserWindowFake::AddTab(const std::wstring &path, const TabSettings &tabS
 	return AddTab(pidl, tabSettings);
 }
 
-Tab *BrowserWindowFake::AddTab(const PidlAbsolute &pidl, const TabSettings &tabSettings)
+Tab *BrowserFake::AddTab(const PidlAbsolute &pidl, const TabSettings &tabSettings)
 {
 	auto navigateParams = NavigateParams::Normal(pidl.Raw());
 	auto &tab = GetActiveTabBar()->CreateNewTab(navigateParams, tabSettings);

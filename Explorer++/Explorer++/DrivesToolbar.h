@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-class BrowserWindow;
+class Browser;
 class DriveModel;
 class DrivesToolbarView;
 struct MouseEvent;
@@ -18,7 +18,7 @@ class ResourceLoader;
 class DrivesToolbar : public ToolbarBase
 {
 public:
-	DrivesToolbar(DrivesToolbarView *view, DriveModel *driveModel, BrowserWindow *browser,
+	DrivesToolbar(DrivesToolbarView *view, DriveModel *driveModel, Browser *browser,
 		const AcceleratorManager *acceleratorManager, const ResourceLoader *resourceLoader);
 
 	DrivesToolbar(const DrivesToolbar &) = delete;
@@ -44,7 +44,7 @@ private:
 
 	DrivesToolbarView *const m_view;
 	DriveModel *const m_driveModel;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	const ResourceLoader *const m_resourceLoader;
 	std::vector<boost::signals2::scoped_connection> m_connections;
 };

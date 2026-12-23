@@ -4,7 +4,7 @@
 
 #include "pch.h"
 #include "../Explorer++/ShellBrowser/ShellNavigationController.h"
-#include "BrowserWindowMock.h"
+#include "BrowserMock.h"
 #include "Config.h"
 #include "NavigationRequestTestHelper.h"
 #include "PidlTestHelper.h"
@@ -39,7 +39,7 @@ protected:
 	ShellEnumeratorFake m_shellEnumerator;
 	ShellLinkResolverFake m_shellLinkResolver;
 	NavigationEvents m_navigationEvents;
-	BrowserWindowMock m_browser;
+	BrowserMock m_browser;
 	ShellBrowserFake m_shellBrowser;
 };
 
@@ -543,7 +543,7 @@ protected:
 	ShellEnumeratorFake m_shellEnumerator;
 	ShellLinkResolverFake m_shellLinkResolver;
 	NavigationEvents m_navigationEvents;
-	BrowserWindowMock m_browser;
+	BrowserMock m_browser;
 };
 
 TEST_F(ShellNavigationControllerPreservedTest, FirstIndexIsCurrent)

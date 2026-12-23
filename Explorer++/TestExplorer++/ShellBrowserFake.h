@@ -15,7 +15,7 @@
 #include <memory>
 #include <vector>
 
-class BrowserWindow;
+class Browser;
 struct Config;
 class NavigationEvents;
 struct PreservedShellBrowser;
@@ -26,10 +26,10 @@ class ShellNavigationController;
 class ShellBrowserFake : public ShellBrowser
 {
 public:
-	ShellBrowserFake(BrowserWindow *browser, const PreservedShellBrowser &preservedShellBrowser,
+	ShellBrowserFake(Browser *browser, const PreservedShellBrowser &preservedShellBrowser,
 		const ShellEnumerator *shellEnumerator, const ShellLinkResolver *shellLinkResolver,
 		NavigationEvents *navigationEvents, const Config *config);
-	ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator *shellEnumerator,
+	ShellBrowserFake(Browser *browser, const ShellEnumerator *shellEnumerator,
 		const ShellLinkResolver *shellLinkResolver, NavigationEvents *navigationEvents,
 		const Config *config, const FolderSettings &folderSettings = {},
 		const FolderColumns *initialColumns = nullptr);

@@ -12,7 +12,7 @@
 #include <wil/com.h>
 #include <vector>
 
-class BrowserWindow;
+class Browser;
 struct MouseEvent;
 class ResourceLoader;
 
@@ -28,7 +28,7 @@ class ApplicationToolbar : public ToolbarBase, private DropTargetDelegate
 {
 public:
 	ApplicationToolbar(ApplicationToolbarView *view, ApplicationModel *model,
-		ApplicationExecutor *applicationExecutor, BrowserWindow *browser,
+		ApplicationExecutor *applicationExecutor, Browser *browser,
 		const AcceleratorManager *acceleratorManager, const ResourceLoader *resourceLoader);
 
 	ApplicationToolbar(const ApplicationToolbar &) = delete;
@@ -90,7 +90,7 @@ private:
 	ApplicationToolbarView *const m_view;
 	ApplicationModel *m_model;
 	ApplicationExecutor *const m_applicationExecutor;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	const ResourceLoader *const m_resourceLoader;
 
 	std::vector<boost::signals2::scoped_connection> m_connections;

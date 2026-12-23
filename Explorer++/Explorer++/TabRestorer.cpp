@@ -4,9 +4,9 @@
 
 #include "stdafx.h"
 #include "TabRestorer.h"
+#include "Browser.h"
 #include "BrowserList.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "TabEvents.h"
 
 TabRestorer::TabRestorer(TabEvents *tabEvents, const BrowserList *browserList) :

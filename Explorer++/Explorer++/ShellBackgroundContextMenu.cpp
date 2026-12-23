@@ -4,9 +4,9 @@
 
 #include "stdafx.h"
 #include "ShellBackgroundContextMenu.h"
+#include "Browser.h"
 #include "BrowserCommandController.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "DirectoryOperationsHelper.h"
 #include "MainResource.h"
 #include "ResourceLoader.h"
@@ -17,7 +17,7 @@
 
 ShellBackgroundContextMenu::ShellBackgroundContextMenu(MenuView *menuView,
 	const AcceleratorManager *acceleratorManager, const PidlAbsolute &directory, IUnknown *site,
-	Flags flags, BrowserWindow *browser, ClipboardStore *clipboardStore,
+	Flags flags, Browser *browser, ClipboardStore *clipboardStore,
 	const ResourceLoader *resourceLoader) :
 	ShellContextMenu(menuView, acceleratorManager, directory),
 	m_browser(browser),

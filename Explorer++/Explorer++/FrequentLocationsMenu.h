@@ -14,7 +14,7 @@ class FrequentLocationsMenu : public ShellItemsMenu
 {
 public:
 	FrequentLocationsMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-		FrequentLocationsModel *frequentLocationsModel, BrowserWindow *browserWindow,
+		FrequentLocationsModel *frequentLocationsModel, Browser *browser,
 		ShellIconLoader *shellIconLoader, const ResourceLoader *resourceLoader);
 
 private:

@@ -4,7 +4,7 @@
 
 #include "stdafx.h"
 #include "SessionRestorer.h"
-#include "BrowserWindowFactory.h"
+#include "BrowserFactory.h"
 #include "CommandLine.h"
 #include "Config.h"
 #include "FeatureList.h"
@@ -16,12 +16,12 @@
 #include <ranges>
 
 SessionRestorer::SessionRestorer(const CommandLine::Settings *commandLineSettings,
-	const Config *config, const FeatureList *featureList,
-	BrowserWindowFactory *browserWindowFactory, ShellNameParser *shellNameParser) :
+	const Config *config, const FeatureList *featureList, BrowserFactory *browserFactory,
+	ShellNameParser *shellNameParser) :
 	m_commandLineSettings(commandLineSettings),
 	m_config(config),
 	m_featureList(featureList),
-	m_browserWindowFactory(browserWindowFactory),
+	m_browserFactory(browserFactory),
 	m_shellNameParser(shellNameParser)
 {
 }
@@ -43,7 +43,7 @@ void SessionRestorer::Restore(const std::vector<WindowStorageData> &sessionWindo
 
 	for (const auto &windowToRestore : windowsToRestore | std::views::take(maxWindowsToRestore))
 	{
-		m_browserWindowFactory->CreateBrowserWindow(windowToRestore);
+		m_browserFactory->CreateBrowser(windowToRestore);
 	}
 }
 

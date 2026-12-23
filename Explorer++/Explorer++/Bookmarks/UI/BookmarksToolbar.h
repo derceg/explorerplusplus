@@ -15,7 +15,7 @@ class AppServices;
 class BookmarkIconManager;
 class BookmarksToolbarView;
 class BookmarkTree;
-class BrowserWindow;
+class Browser;
 class IconFetcher;
 struct MouseEvent;
 class PlatformContext;
@@ -25,7 +25,7 @@ class Runtime;
 class BookmarksToolbar : public ToolbarBase, private BookmarkDropTargetDelegate
 {
 public:
-	BookmarksToolbar(BookmarksToolbarView *view, BrowserWindow *browser, AppServices *appServices);
+	BookmarksToolbar(BookmarksToolbarView *view, Browser *browser, AppServices *appServices);
 	~BookmarksToolbar();
 
 	BookmarksToolbar(const BookmarksToolbar &) = delete;
@@ -74,7 +74,7 @@ private:
 	void RemoveDropHighlight();
 
 	BookmarksToolbarView *const m_view;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	const ResourceLoader *const m_resourceLoader;
 	BookmarkTree *const m_bookmarkTree;
 	PlatformContext *const m_platformContext;

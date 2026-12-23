@@ -3,18 +3,18 @@
 // See LICENSE in the top level directory
 
 #include "pch.h"
+#include "BrowserFake.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include <boost/range/combine.hpp>
 #include <gtest/gtest.h>
 
-class BrowserWindowTest : public BrowserTestBase
+class BrowserTest : public BrowserTestBase
 {
 };
 
-TEST_F(BrowserWindowTest, InitializeWithStorageData)
+TEST_F(BrowserTest, InitializeWithStorageData)
 {
 	WindowStorageData storageData;
 	storageData.tabs = {
@@ -48,15 +48,15 @@ TEST_F(BrowserWindowTest, InitializeWithStorageData)
 	}
 }
 
-// Note that this currently uses BrowserWindowFake. However, a test like this still has value, for
-// two reasons:
+// Note that this currently uses BrowserFake. However, a test like this still has value, for two
+// reasons:
 //
-// 1. If/when the real BrowserWindow implementation class is used in tests, this test should work
-//    without changes.
-// 2. Although BrowserWindowFake implements part of GetStorageData() itself, it also makes calls to
-//    other implementation classes. So, this isn't just testing that the fake is assembling the data
+// 1. If/when the real Browser implementation class is used in tests, this test should work without
+//    changes.
+// 2. Although BrowserFake implements part of GetStorageData() itself, it also makes calls to other
+//    implementation classes. So, this isn't just testing that the fake is assembling the data
 //    correctly.
-TEST_F(BrowserWindowTest, GetStorageData)
+TEST_F(BrowserTest, GetStorageData)
 {
 	auto *browser = AddBrowser();
 

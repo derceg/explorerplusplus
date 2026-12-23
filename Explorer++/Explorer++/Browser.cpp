@@ -3,24 +3,24 @@
 // See LICENSE in the top level directory
 
 #include "stdafx.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "ShellBrowser/ShellBrowser.h"
 
-BrowserWindow::BrowserWindow() : m_id(idCounter++), m_commandTargetManager(this)
+Browser::Browser() : m_id(idCounter++), m_commandTargetManager(this)
 {
 }
 
-int BrowserWindow::GetId() const
+int Browser::GetId() const
 {
 	return m_id;
 }
 
-BrowserWindow::LifecycleState BrowserWindow::GetLifecycleState() const
+Browser::LifecycleState Browser::GetLifecycleState() const
 {
 	return m_lifecycleState;
 }
 
-void BrowserWindow::SetLifecycleState(LifecycleState state)
+void Browser::SetLifecycleState(LifecycleState state)
 {
 	if (state == LifecycleState::Main)
 	{
@@ -44,33 +44,33 @@ void BrowserWindow::SetLifecycleState(LifecycleState state)
 	m_lifecycleStateChangedSignal(state);
 }
 
-boost::signals2::connection BrowserWindow::AddLifecycleStateChangedObserver(
+boost::signals2::connection Browser::AddLifecycleStateChangedObserver(
 	const LifecycleStateChangedSignal::slot_type &observer)
 {
 	return m_lifecycleStateChangedSignal.connect(observer);
 }
 
-BrowserCommandTargetManager *BrowserWindow::GetCommandTargetManager()
+BrowserCommandTargetManager *Browser::GetCommandTargetManager()
 {
 	return &m_commandTargetManager;
 }
 
-bool BrowserWindow::IsShellBrowserActive(const ShellBrowser *shellBrowser) const
+bool Browser::IsShellBrowserActive(const ShellBrowser *shellBrowser) const
 {
 	return shellBrowser == GetActiveShellBrowser();
 }
 
-void BrowserWindow::OpenDefaultItem()
+void Browser::OpenDefaultItem()
 {
 	OpenDefaultItem(OpenFolderDisposition::CurrentTab);
 }
 
-void BrowserWindow::OpenItem(const std::wstring &itemPath)
+void Browser::OpenItem(const std::wstring &itemPath)
 {
 	OpenItem(itemPath, OpenFolderDisposition::CurrentTab);
 }
 
-void BrowserWindow::OpenItem(PCIDLIST_ABSOLUTE pidlItem)
+void Browser::OpenItem(PCIDLIST_ABSOLUTE pidlItem)
 {
 	OpenItem(pidlItem, OpenFolderDisposition::CurrentTab);
 }

@@ -10,7 +10,7 @@ class AcceleratorManager;
 class AppController;
 class BookmarkTree;
 class BrowserList;
-class BrowserWindowFactory;
+class BrowserFactory;
 class CachedIcons;
 class ClipboardWatcher;
 class ColorRuleModel;
@@ -96,9 +96,9 @@ public:
 	const BrowserList *GetBrowserList() const;
 	void SetBrowserList(BrowserList *browserList);
 
-	BrowserWindowFactory *GetBrowserWindowFactory();
-	const BrowserWindowFactory *GetBrowserWindowFactory() const;
-	void SetBrowserWindowFactory(BrowserWindowFactory *browserWindowFactory);
+	BrowserFactory *GetBrowserFactory();
+	const BrowserFactory *GetBrowserFactory() const;
+	void SetBrowserFactory(BrowserFactory *browserFactory);
 
 	CachedIcons *GetCachedIcons();
 	const CachedIcons *GetCachedIcons() const;
@@ -220,7 +220,7 @@ private:
 	void Set(T *service);
 
 	std::tuple<AcceleratorManager *, AppController *, Applications::ApplicationModel *,
-		BookmarkTree *, BrowserList *, BrowserWindowFactory *, CachedIcons *, ClipboardWatcher *,
+		BookmarkTree *, BrowserList *, BrowserFactory *, CachedIcons *, ClipboardWatcher *,
 		ColorRuleModel *, const CommandLine::Settings *, Config *, DarkModeManager *, DriveModel *,
 		FeatureList *, FileActionHandler *, FrequentLocationsModel *, HistoryModel *, IconFetcher *,
 		ModelessDialogList *, NavigationEvents *, PlatformContext *,

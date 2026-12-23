@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "SortGroupMenu.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "MenuViewTestApi.h"
 #include "MenuViewTestHelper.h"
 #include "RootMenuViewTestApi.h"
@@ -51,7 +51,7 @@ protected:
 		return shellBrowserFake;
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	Tab *const m_tab;
 
 	TestMenuView m_menuView;

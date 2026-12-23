@@ -6,7 +6,7 @@
 #include "Bookmarks/UI/BookmarksToolbar.h"
 #include "Bookmarks/UI/Views/BookmarksToolbarView.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellNavigationController.h"
@@ -51,7 +51,7 @@ protected:
 		}
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	BookmarksToolbarView m_bookmarksToolbarView;
 	std::unique_ptr<BookmarksToolbar> m_bookmarksToolbar;
 };

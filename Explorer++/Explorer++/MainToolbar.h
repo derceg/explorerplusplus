@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "MainToolbarButtonId.h"
 #include "Tab.h"
 #include "ToolbarBase.h"
@@ -29,7 +29,7 @@ class MainToolbar : public ToolbarBase
 {
 public:
 	MainToolbar(MainToolbarView *view, const std::optional<MainToolbarLayout> &initialLayout,
-		BrowserWindow *browser, AppServices *appServices, ShellIconLoader *shellIconLoader);
+		Browser *browser, AppServices *appServices, ShellIconLoader *shellIconLoader);
 
 	MainToolbarLayout GetLayoutForStorage() const;
 
@@ -44,7 +44,7 @@ private:
 	std::vector<ToolbarItem> ToToolbarItems(const std::vector<MainToolbarButtonId> &buttonIds);
 	std::vector<MainToolbarButtonId> GetDefaultButtons() const;
 
-	void OnBrowserLifecycleStateChanged(BrowserWindow::LifecycleState updatedState);
+	void OnBrowserLifecycleStateChanged(Browser::LifecycleState updatedState);
 	void OnUseLargeToolbarIconsUpdated(BOOL newValue);
 	void UpdateToolbarButtonStates();
 	void OnClipboardUpdate();
@@ -54,7 +54,7 @@ private:
 	MainToolbarButtonId GetIdForButton(ToolbarButton *button) const;
 
 	MainToolbarView *const m_view;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	AppServices *const m_appServices;
 	ShellIconLoader *const m_shellIconLoader;
 	const Config *const m_config;

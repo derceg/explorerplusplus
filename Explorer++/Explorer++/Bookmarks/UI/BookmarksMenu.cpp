@@ -11,7 +11,7 @@
 #include "Bookmarks/BookmarkTree.h"
 #include "Bookmarks/UI/BookmarkContextMenu.h"
 #include "Bookmarks/UI/BookmarkMenuDropTarget.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "IconModel.h"
 #include "MainResource.h"
 #include "MenuView.h"
@@ -49,9 +49,8 @@ private:
 
 BookmarksMenu::BookmarksMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
 	BookmarkTree *bookmarkTree, BookmarkItem *bookmarkFolder,
-	BookmarkIconManager *bookmarkIconManager, BrowserWindow *browser,
-	PlatformContext *platformContext, const ResourceLoader *resourceLoader,
-	IncludePredicate includePredicate) :
+	BookmarkIconManager *bookmarkIconManager, Browser *browser, PlatformContext *platformContext,
+	const ResourceLoader *resourceLoader, IncludePredicate includePredicate) :
 	MenuBase(menuView, acceleratorManager),
 	m_bookmarkTree(bookmarkTree),
 	m_bookmarkIconManager(bookmarkIconManager),

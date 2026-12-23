@@ -4,8 +4,8 @@
 
 #include "stdafx.h"
 #include "ShellItemContextMenu.h"
+#include "Browser.h"
 #include "BrowserList.h"
-#include "BrowserWindow.h"
 #include "MainResource.h"
 #include "ResourceLoader.h"
 #include "../Helper/ShellHelper.h"
@@ -13,7 +13,7 @@
 
 ShellItemContextMenu::ShellItemContextMenu(MenuView *menuView,
 	const AcceleratorManager *acceleratorManager, const PidlAbsolute &directory,
-	const std::vector<PidlChild> &items, IUnknown *site, Flags flags, BrowserWindow *browser,
+	const std::vector<PidlChild> &items, IUnknown *site, Flags flags, Browser *browser,
 	const ResourceLoader *resourceLoader,
 	MaybeHandleShellMenuItemCallback maybeHandleShellMenuItemCallback) :
 	ShellItemContextMenu(menuView, acceleratorManager, directory, items, site, flags, browser,
@@ -33,7 +33,7 @@ ShellItemContextMenu::ShellItemContextMenu(MenuView *menuView,
 
 ShellItemContextMenu::ShellItemContextMenu(MenuView *menuView,
 	const AcceleratorManager *acceleratorManager, const PidlAbsolute &directory,
-	const std::vector<PidlChild> &items, IUnknown *site, Flags flags, BrowserWindow *browser,
+	const std::vector<PidlChild> &items, IUnknown *site, Flags flags, Browser *browser,
 	BrowserList *browserList, const ResourceLoader *resourceLoader,
 	MaybeHandleShellMenuItemCallback maybeHandleShellMenuItemCallback) :
 	ShellContextMenu(menuView, acceleratorManager, directory),
@@ -147,7 +147,7 @@ void ShellItemContextMenu::OnOpenDirectoryInNewTab(const PidlAbsolute &directory
 	browser->OpenItem(directory.Raw(), OpenFolderDisposition::NewTabDefault);
 }
 
-BrowserWindow *ShellItemContextMenu::GetTargetBrowser() const
+Browser *ShellItemContextMenu::GetTargetBrowser() const
 {
 	if (m_browser)
 	{

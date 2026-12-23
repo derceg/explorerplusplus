@@ -6,8 +6,8 @@
 #include "App.h"
 #include "AppInfo.h"
 #include "Bookmarks/BookmarkTree.h"
+#include "Browser.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "ColorRuleModel.h"
 #include "ColorRuleModelFactory.h"
 #include "ColumnStorage.h"
@@ -155,7 +155,7 @@ void App::SetUpSession()
 	InitializePlugins();
 
 	SessionRestorer sessionRestorer(m_commandLineSettings, &m_config, &m_featureList,
-		m_browserWindowFactory.get(), &m_shellNameParser);
+		m_browserFactory.get(), &m_shellNameParser);
 	sessionRestorer.Restore(windows);
 }
 
@@ -287,8 +287,8 @@ void App::SetUpLanguageResourceInstance()
 		&m_darkModeManager, &m_windowThemeManager);
 	m_shellBrowserFactory =
 		std::make_unique<ShellBrowserFactoryImpl>(&m_appServices, resourceInstance);
-	m_browserWindowFactory =
-		std::make_unique<BrowserWindowFactoryImpl>(m_shellBrowserFactory.get(), &m_appServices);
+	m_browserFactory =
+		std::make_unique<BrowserFactoryImpl>(m_shellBrowserFactory.get(), &m_appServices);
 }
 
 void App::SetUpAppServices()
@@ -298,7 +298,7 @@ void App::SetUpAppServices()
 	m_appServices.SetApplicationModel(&m_applicationModel);
 	m_appServices.SetBookmarkTree(m_bookmarkTree.get());
 	m_appServices.SetBrowserList(&m_browserList);
-	m_appServices.SetBrowserWindowFactory(m_browserWindowFactory.get());
+	m_appServices.SetBrowserFactory(m_browserFactory.get());
 	m_appServices.SetCachedIcons(&m_cachedIcons);
 	m_appServices.SetClipboardWatcher(&m_clipboardWatcher);
 	m_appServices.SetColorRuleModel(m_colorRuleModel.get());
@@ -443,7 +443,7 @@ void App::Exit()
 
 	OnExitStarted();
 
-	std::vector<BrowserWindow *> browsers;
+	std::vector<Browser *> browsers;
 
 	// Closing a browser window will alter the list of browsers, which is why the list is copied
 	// here.

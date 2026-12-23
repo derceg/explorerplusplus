@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "MainRebar.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "MainRebarView.h"
 #include "RebarBand.h"
 #include "RebarBandView.h"
@@ -78,7 +78,7 @@ protected:
 		return bandDefinitions;
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 };
 
 TEST_F(MainRebarTest, StorageData)

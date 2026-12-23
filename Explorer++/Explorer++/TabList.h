@@ -13,7 +13,7 @@
 #include <concurrencpp/concurrencpp.h>
 #include <vector>
 
-class BrowserWindow;
+class Browser;
 class Tab;
 class TabEvents;
 
@@ -52,7 +52,7 @@ public:
 	TabActivationPoint GetTabLastActivationPoint(const Tab *tab) const;
 	concurrencpp::generator<Tab *> GetAll() const;
 	concurrencpp::generator<Tab *> GetAllByLastActivation() const;
-	concurrencpp::generator<Tab *> GetForBrowser(const BrowserWindow *browser) const;
+	concurrencpp::generator<Tab *> GetForBrowser(const Browser *browser) const;
 
 private:
 	class TabData
@@ -94,7 +94,7 @@ private:
 
 	struct TabBrowserExtractor
 	{
-		using result_type = const BrowserWindow *;
+		using result_type = const Browser *;
 		result_type operator()(const TabData &tabData) const;
 	};
 

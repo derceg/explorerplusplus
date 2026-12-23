@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "ProcessManager.h"
 #include "BrowserList.h"
-#include "BrowserWindowMock.h"
+#include "BrowserMock.h"
 #include "CommandLine.h"
 #include "Config.h"
 #include "../Helper/Helper.h"
@@ -75,7 +75,7 @@ TEST_F(ProcessManagerTest, ExistingProcessOpenDefaultDirectory)
 	auto res = processData1.Initialize(windowName);
 	ASSERT_TRUE(res);
 
-	BrowserWindowMock browser;
+	BrowserMock browser;
 	processData1.browserList.AddBrowser(&browser);
 
 	// There are no directories specified in the command line settings for the second process, so
@@ -99,7 +99,7 @@ TEST_F(ProcessManagerTest, ExistingProcessOpenDirectories)
 
 	std::vector<std::wstring> directories = { L"c:\\", L"c:\\windows", L"c:\\users\\default" };
 
-	BrowserWindowMock browser;
+	BrowserMock browser;
 	processData1.browserList.AddBrowser(&browser);
 
 	for (const auto &directory : directories)

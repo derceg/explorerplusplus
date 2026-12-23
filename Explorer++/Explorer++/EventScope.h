@@ -6,7 +6,7 @@
 
 #include <optional>
 
-class BrowserWindow;
+class Browser;
 class ShellBrowser;
 class Tab;
 
@@ -33,14 +33,14 @@ class EventScope
 {
 public:
 	static EventScope Global();
-	static EventScope ForBrowser(const BrowserWindow &browser);
+	static EventScope ForBrowser(const Browser &browser);
 	static EventScope ForShellBrowser(const ShellBrowser &shellBrowser)
 		requires ShellBrowserLevel<Level>;
 
 	// This will ensure that the caller is only notified of events that occur within the active
 	// ShellBrowser of the specified window. Active here specifically refers to the ShellBrowser
 	// that's active when an event is triggered.
-	static EventScope ForActiveShellBrowser(const BrowserWindow &browser)
+	static EventScope ForActiveShellBrowser(const Browser &browser)
 		requires ShellBrowserLevel<Level>;
 
 	bool DoesEventSourceMatch(const Tab &tab) const
@@ -66,8 +66,8 @@ private:
 	};
 
 	EventScope();
-	EventScope(const BrowserWindow &browser, BrowserScoped);
-	EventScope(const BrowserWindow &browser, ActiveShellBrowserScoped)
+	EventScope(const Browser &browser, BrowserScoped);
+	EventScope(const Browser &browser, ActiveShellBrowserScoped)
 		requires ShellBrowserLevel<Level>;
 	EventScope(const ShellBrowser &shellBrowser)
 		requires ShellBrowserLevel<Level>;

@@ -7,10 +7,10 @@
 #include "BrowserView.h"
 #include <wil/resource.h>
 
-class BrowserWindowFakeView : public BrowserView
+class BrowserViewFake : public BrowserView
 {
 public:
-	BrowserWindowFakeView(const RECT &bounds);
+	BrowserViewFake(const RECT &bounds);
 
 	// BrowserView
 	bool IsActive() const override;

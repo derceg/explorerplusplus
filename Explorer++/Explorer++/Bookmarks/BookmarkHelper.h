@@ -11,7 +11,7 @@
 
 class AcceleratorManager;
 class BookmarkTree;
-class BrowserWindow;
+class Browser;
 class ClipboardStore;
 class PlatformContext;
 class ResourceLoader;
@@ -25,14 +25,14 @@ namespace BookmarkHelper
 bool IsFolder(const std::unique_ptr<BookmarkItem> &bookmarkItem);
 bool IsBookmark(const std::unique_ptr<BookmarkItem> &bookmarkItem);
 
-void BookmarkAllTabs(BookmarkTree *bookmarkTree, BrowserWindow *browser,
+void BookmarkAllTabs(BookmarkTree *bookmarkTree, Browser *browser,
 	PlatformContext *platformContext, const AcceleratorManager *acceleratorManager,
 	const ResourceLoader *resourceLoader);
-void AddBrowserTabsToBookmarkFolder(BookmarkTree *bookmarkTree, BrowserWindow *browser,
+void AddBrowserTabsToBookmarkFolder(BookmarkTree *bookmarkTree, Browser *browser,
 	BookmarkItem *bookmarkFolder);
 BookmarkItem *AddBookmarkItem(BookmarkTree *bookmarkTree, BookmarkItem::Type type,
 	BookmarkItem *defaultParentSelection, std::optional<size_t> suggestedIndex, HWND parentWindow,
-	BrowserWindow *browser, const AcceleratorManager *acceleratorManager,
+	Browser *browser, const AcceleratorManager *acceleratorManager,
 	const ResourceLoader *resourceLoader, PlatformContext *platformContext,
 	std::optional<std::wstring> customDialogTitle = std::nullopt);
 void EditBookmarkItem(BookmarkItem *bookmarkItem, BookmarkTree *bookmarkTree, HWND parentWindow,
@@ -41,7 +41,7 @@ void EditBookmarkItem(BookmarkItem *bookmarkItem, BookmarkTree *bookmarkTree, HW
 void RemoveBookmarks(BookmarkTree *bookmarkTree, const RawBookmarkItems &bookmarkItems);
 
 void OpenBookmarkItemWithDisposition(const BookmarkItem *bookmarkItem,
-	OpenFolderDisposition disposition, BrowserWindow *browser);
+	OpenFolderDisposition disposition, Browser *browser);
 
 bool CopyBookmarkItems(ClipboardStore *clipboardStore, BookmarkTree *bookmarkTree,
 	const RawBookmarkItems &bookmarkItems, ClipboardAction action);

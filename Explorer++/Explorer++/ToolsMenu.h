@@ -9,7 +9,7 @@
 #include <memory>
 #include <vector>
 
-class BrowserWindow;
+class Browser;
 class FeatureList;
 class ResourceLoader;
 
@@ -23,9 +23,8 @@ class PluginMenuItemsRegistry;
 class ToolsMenu : public MenuBase
 {
 public:
-	ToolsMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-		BrowserWindow *browser, const FeatureList *featureList,
-		Plugins::PluginMenuItemsRegistry *pluginMenuItemsRegistry,
+	ToolsMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager, Browser *browser,
+		const FeatureList *featureList, Plugins::PluginMenuItemsRegistry *pluginMenuItemsRegistry,
 		const ResourceLoader *resourceLoader);
 
 private:
@@ -34,7 +33,7 @@ private:
 
 	void ExecuteBrowserCommand(int command);
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	const FeatureList *const m_featureList;
 	Plugins::PluginMenuItemsRegistry *const m_pluginMenuItemsRegistry;
 	const ResourceLoader *const m_resourceLoader;

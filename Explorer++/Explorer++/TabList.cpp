@@ -68,7 +68,7 @@ concurrencpp::generator<Tab *> TabList::GetAllByLastActivation() const
 }
 
 // TODO: This should use std::generator once C++23 support is available.
-concurrencpp::generator<Tab *> TabList::GetForBrowser(const BrowserWindow *browser) const
+concurrencpp::generator<Tab *> TabList::GetForBrowser(const Browser *browser) const
 {
 	for (Tab *tab : boost::make_iterator_range(m_tabs.get<ByBrowser>().equal_range(browser))
 			| std::views::transform(&TabList::ExtractTab))

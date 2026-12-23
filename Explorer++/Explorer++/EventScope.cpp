@@ -4,7 +4,7 @@
 
 #include "stdafx.h"
 #include "EventScope.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include "Tab.h"
 
@@ -15,7 +15,7 @@ EventScope<Level> EventScope<Level>::Global()
 }
 
 template <EventScopeMinimumLevel Level>
-EventScope<Level> EventScope<Level>::ForBrowser(const BrowserWindow &browser)
+EventScope<Level> EventScope<Level>::ForBrowser(const Browser &browser)
 {
 	return EventScope(browser, BrowserScoped{});
 }
@@ -28,7 +28,7 @@ EventScope<Level> EventScope<Level>::ForShellBrowser(const ShellBrowser &shellBr
 }
 
 template <EventScopeMinimumLevel Level>
-EventScope<Level> EventScope<Level>::ForActiveShellBrowser(const BrowserWindow &browser)
+EventScope<Level> EventScope<Level>::ForActiveShellBrowser(const Browser &browser)
 	requires ShellBrowserLevel<Level>
 {
 	return EventScope(browser, ActiveShellBrowserScoped{});
@@ -40,14 +40,14 @@ EventScope<Level>::EventScope() : m_scope(Scope::Global)
 }
 
 template <EventScopeMinimumLevel Level>
-EventScope<Level>::EventScope(const BrowserWindow &browser, BrowserScoped) :
+EventScope<Level>::EventScope(const Browser &browser, BrowserScoped) :
 	m_scope(Scope::Browser),
 	m_browserId(browser.GetId())
 {
 }
 
 template <EventScopeMinimumLevel Level>
-EventScope<Level>::EventScope(const BrowserWindow &browser, ActiveShellBrowserScoped)
+EventScope<Level>::EventScope(const Browser &browser, ActiveShellBrowserScoped)
 	requires ShellBrowserLevel<Level>
 	: m_scope(Scope::ActiveShellBrowser), m_browserId(browser.GetId())
 {

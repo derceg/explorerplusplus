@@ -4,8 +4,8 @@
 
 #include "pch.h"
 #include "ShellBrowserFake.h"
+#include "Browser.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "Config.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/FolderSettings.h"
@@ -13,7 +13,7 @@
 #include "ShellBrowser/ShellNavigationController.h"
 #include "ViewModeHelper.h"
 
-ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser,
+ShellBrowserFake::ShellBrowserFake(Browser *browser,
 	const PreservedShellBrowser &preservedShellBrowser, const ShellEnumerator *shellEnumerator,
 	const ShellLinkResolver *shellLinkResolver, NavigationEvents *navigationEvents,
 	const Config *config) :
@@ -25,7 +25,7 @@ ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser,
 			navigationEvents, preservedShellBrowser.history, preservedShellBrowser.currentEntry);
 }
 
-ShellBrowserFake::ShellBrowserFake(BrowserWindow *browser, const ShellEnumerator *shellEnumerator,
+ShellBrowserFake::ShellBrowserFake(Browser *browser, const ShellEnumerator *shellEnumerator,
 	const ShellLinkResolver *shellLinkResolver, NavigationEvents *navigationEvents,
 	const Config *config, const FolderSettings &folderSettings,
 	const FolderColumns *initialColumns) :

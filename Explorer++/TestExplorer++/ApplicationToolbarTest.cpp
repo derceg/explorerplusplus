@@ -7,7 +7,7 @@
 #include "ApplicationExecutorMock.h"
 #include "ApplicationToolbarView.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "PidlTestHelper.h"
 #include "../Helper/DragDropHelper.h"
 #include <boost/range/combine.hpp>
@@ -53,7 +53,7 @@ protected:
 
 	ApplicationExecutorMock m_applicationExecutor;
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	ApplicationToolbarView m_applicationToolbarView;
 	std::unique_ptr<ApplicationToolbar> m_applicationToolbar;
 };

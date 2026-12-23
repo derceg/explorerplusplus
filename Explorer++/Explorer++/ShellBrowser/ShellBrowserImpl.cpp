@@ -5,8 +5,8 @@
 #include "stdafx.h"
 #include "ShellBrowserImpl.h"
 #include "AppServices.h"
+#include "Browser.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "ClipboardOperations.h"
 #include "ColorRuleModel.h"
 #include "ColumnDataRetrieval.h"
@@ -56,7 +56,7 @@
 #include <ranges>
 
 ShellBrowserImpl::ShellBrowserImpl(const PreservedShellBrowser &preservedShellBrowser,
-	BrowserWindow *browser, AppServices *appServices, HINSTANCE resourceInstance) :
+	Browser *browser, AppServices *appServices, HINSTANCE resourceInstance) :
 	ShellBrowserImpl(preservedShellBrowser.folderSettings, &preservedShellBrowser.folderColumns,
 		browser, appServices, resourceInstance)
 {
@@ -68,8 +68,8 @@ ShellBrowserImpl::ShellBrowserImpl(const PreservedShellBrowser &preservedShellBr
 }
 
 ShellBrowserImpl::ShellBrowserImpl(const PidlAbsolute &initialPidl,
-	const FolderSettings &folderSettings, const FolderColumns *initialColumns,
-	BrowserWindow *browser, AppServices *appServices, HINSTANCE resourceInstance) :
+	const FolderSettings &folderSettings, const FolderColumns *initialColumns, Browser *browser,
+	AppServices *appServices, HINSTANCE resourceInstance) :
 	ShellBrowserImpl(folderSettings, initialColumns, browser, appServices, resourceInstance)
 {
 	m_navigationController = std::make_unique<ShellNavigationController>(this, browser,
@@ -79,7 +79,7 @@ ShellBrowserImpl::ShellBrowserImpl(const PidlAbsolute &initialPidl,
 }
 
 ShellBrowserImpl::ShellBrowserImpl(const FolderSettings &folderSettings,
-	const FolderColumns *initialColumns, BrowserWindow *browser, AppServices *appServices,
+	const FolderColumns *initialColumns, Browser *browser, AppServices *appServices,
 	HINSTANCE resourceInstance) :
 	m_view(browser->GetView()),
 	m_listView(m_view.GetHWND()),

@@ -10,7 +10,7 @@
 #include "ApplicationHelper.h"
 #include "ApplicationModel.h"
 #include "ApplicationToolbarView.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "MainResource.h"
 #include "PopupMenuView.h"
 #include "ResourceLoader.h"
@@ -69,7 +69,7 @@ private:
 };
 
 ApplicationToolbar::ApplicationToolbar(ApplicationToolbarView *view, ApplicationModel *model,
-	ApplicationExecutor *applicationExecutor, BrowserWindow *browser,
+	ApplicationExecutor *applicationExecutor, Browser *browser,
 	const AcceleratorManager *acceleratorManager, const ResourceLoader *resourceLoader) :
 	ToolbarBase(view, browser, acceleratorManager),
 	m_view(view),

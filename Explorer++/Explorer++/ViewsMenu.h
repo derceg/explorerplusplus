@@ -6,7 +6,7 @@
 
 #include "MenuBase.h"
 
-class BrowserWindow;
+class Browser;
 class ResourceLoader;
 class ShellBrowser;
 
@@ -16,11 +16,11 @@ class ViewsMenu : public MenuBase
 {
 public:
 	ViewsMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-		BrowserWindow *browser, const ResourceLoader *resourceLoader);
+		Browser *browser, const ResourceLoader *resourceLoader);
 
 private:
 	void BuildMenu(const ResourceLoader *resourceLoader);
 	ShellBrowser *GetActiveShellBrowser() const;
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 };

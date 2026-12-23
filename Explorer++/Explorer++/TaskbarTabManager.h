@@ -15,7 +15,7 @@
 #include <unordered_map>
 
 class AppServices;
-class BrowserWindow;
+class Browser;
 class IconFetcher;
 class NavigationRequest;
 class ResourceLoader;
@@ -27,7 +27,7 @@ class TaskbarTabManager : private boost::noncopyable
 public:
 	using TaskbarListFactory = std::function<wil::com_ptr_nothrow<ITaskbarList4>()>;
 
-	TaskbarTabManager(BrowserWindow *browser, AppServices *appServices,
+	TaskbarTabManager(Browser *browser, AppServices *appServices,
 		TaskbarListFactory maybeCreateTaskbarList);
 	~TaskbarTabManager();
 
@@ -87,7 +87,7 @@ private:
 	TaskbarTabProxy *GetProxyForTab(const Tab *tab);
 	void TearDownThumbnails();
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	AppServices *const m_appServices;
 	TaskbarListFactory m_maybeCreateTaskbarList;
 	UINT m_taskbarButtonCreatedMessage;

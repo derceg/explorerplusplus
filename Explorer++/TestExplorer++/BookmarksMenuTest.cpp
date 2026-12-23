@@ -7,7 +7,7 @@
 #include "Bookmarks/BookmarkIconManager.h"
 #include "Bookmarks/BookmarkTree.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "MenuViewTestApi.h"
 #include "PidlTestHelper.h"
 #include "RootMenuViewTestApi.h"
@@ -98,7 +98,7 @@ protected:
 		ASSERT_HRESULT_SUCCEEDED(hr);
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	Tab *const m_tab;
 
 	BookmarkIconManager m_iconManager;

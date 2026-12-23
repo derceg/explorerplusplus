@@ -8,8 +8,8 @@
 #include "Bookmarks/BookmarkDataExchange.h"
 #include "Bookmarks/BookmarkTree.h"
 #include "Bookmarks/UI/AddBookmarkDialog.h"
+#include "Browser.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "MainResource.h"
 #include "ResourceLoader.h"
 #include "ShellBrowser/ShellBrowser.h"
@@ -23,7 +23,7 @@ namespace
 {
 
 void OpenBookmarkWithDisposition(const BookmarkItem *bookmarkItem,
-	OpenFolderDisposition disposition, const std::wstring &currentDirectory, BrowserWindow *browser)
+	OpenFolderDisposition disposition, const std::wstring &currentDirectory, Browser *browser)
 {
 	DCHECK(bookmarkItem->IsBookmark());
 
@@ -53,9 +53,8 @@ bool IsBookmark(const std::unique_ptr<BookmarkItem> &bookmarkItem)
 	return bookmarkItem->IsBookmark();
 }
 
-void BookmarkAllTabs(BookmarkTree *bookmarkTree, BrowserWindow *browser,
-	PlatformContext *platformContext, const AcceleratorManager *acceleratorManager,
-	const ResourceLoader *resourceLoader)
+void BookmarkAllTabs(BookmarkTree *bookmarkTree, Browser *browser, PlatformContext *platformContext,
+	const AcceleratorManager *acceleratorManager, const ResourceLoader *resourceLoader)
 {
 	std::wstring bookmarkAllTabsText =
 		resourceLoader->LoadString(IDS_ADD_BOOKMARK_TITLE_BOOKMARK_ALL_TABS);
@@ -71,7 +70,7 @@ void BookmarkAllTabs(BookmarkTree *bookmarkTree, BrowserWindow *browser,
 	AddBrowserTabsToBookmarkFolder(bookmarkTree, browser, bookmarkFolder);
 }
 
-void AddBrowserTabsToBookmarkFolder(BookmarkTree *bookmarkTree, BrowserWindow *browser,
+void AddBrowserTabsToBookmarkFolder(BookmarkTree *bookmarkTree, Browser *browser,
 	BookmarkItem *bookmarkFolder)
 {
 	DCHECK(bookmarkFolder->IsFolder());
@@ -89,7 +88,7 @@ void AddBrowserTabsToBookmarkFolder(BookmarkTree *bookmarkTree, BrowserWindow *b
 
 BookmarkItem *AddBookmarkItem(BookmarkTree *bookmarkTree, BookmarkItem::Type type,
 	BookmarkItem *defaultParentSelection, std::optional<size_t> suggestedIndex, HWND parentWindow,
-	BrowserWindow *browser, const AcceleratorManager *acceleratorManager,
+	Browser *browser, const AcceleratorManager *acceleratorManager,
 	const ResourceLoader *resourceLoader, PlatformContext *platformContext,
 	std::optional<std::wstring> customDialogTitle)
 {
@@ -196,7 +195,7 @@ void RemoveBookmarks(BookmarkTree *bookmarkTree, const RawBookmarkItems &bookmar
 // If the specified item is a bookmark, it will be opened directly. If the item is a bookmark
 // folder, each child bookmark will be opened.
 void OpenBookmarkItemWithDisposition(const BookmarkItem *bookmarkItem,
-	OpenFolderDisposition disposition, BrowserWindow *browser)
+	OpenFolderDisposition disposition, Browser *browser)
 {
 	// It doesn't make any sense to open a folder in the current tab.
 	if (bookmarkItem->IsFolder() && disposition == OpenFolderDisposition::CurrentTab)

@@ -4,7 +4,7 @@
 
 #include "stdafx.h"
 #include "ShellItemsMenu.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "MenuView.h"
 #include "NavigationHelper.h"
 #include "ShellIconModel.h"
@@ -15,8 +15,8 @@
 #include "../Helper/ShellHelper.h"
 
 ShellItemsMenu::ShellItemsMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-	const std::vector<PidlAbsolute> &pidls, BrowserWindow *browser,
-	ShellIconLoader *shellIconLoader, const ResourceLoader *resourceLoader) :
+	const std::vector<PidlAbsolute> &pidls, Browser *browser, ShellIconLoader *shellIconLoader,
+	const ResourceLoader *resourceLoader) :
 	MenuBase(menuView, acceleratorManager),
 	m_browser(browser),
 	m_shellIconLoader(shellIconLoader),

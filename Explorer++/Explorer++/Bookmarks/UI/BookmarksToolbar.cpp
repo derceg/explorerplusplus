@@ -12,7 +12,7 @@
 #include "Bookmarks/BookmarkTree.h"
 #include "Bookmarks/UI/BookmarksMenu.h"
 #include "Bookmarks/UI/Views/BookmarksToolbarView.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "NavigationHelper.h"
 #include "PopupMenuView.h"
 #include "../Helper/DpiCompatibility.h"
@@ -149,7 +149,7 @@ private:
 
 }
 
-BookmarksToolbar::BookmarksToolbar(BookmarksToolbarView *view, BrowserWindow *browser,
+BookmarksToolbar::BookmarksToolbar(BookmarksToolbarView *view, Browser *browser,
 	AppServices *appServices) :
 	ToolbarBase(view, browser, appServices->GetAcceleratorManager()),
 	BookmarkDropTargetDelegate(appServices->GetBookmarkTree()),

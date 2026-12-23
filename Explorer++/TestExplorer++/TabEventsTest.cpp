@@ -4,7 +4,7 @@
 
 #include "pch.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include <gtest/gtest.h>
 
 using namespace testing;
@@ -16,8 +16,8 @@ protected:
 	{
 	}
 
-	BrowserWindowFake *const m_browser1;
-	BrowserWindowFake *const m_browser2;
+	BrowserFake *const m_browser1;
+	BrowserFake *const m_browser2;
 };
 
 TEST_F(TabEventsTest, CreatedSignal)

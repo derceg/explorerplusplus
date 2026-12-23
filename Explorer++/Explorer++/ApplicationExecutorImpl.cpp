@@ -6,12 +6,12 @@
 #include "ApplicationExecutorImpl.h"
 #include "Application.h"
 #include "ApplicationHelper.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 
 namespace Applications
 {
 
-ApplicationExecutorImpl::ApplicationExecutorImpl(BrowserWindow *browser) : m_browser(browser)
+ApplicationExecutorImpl::ApplicationExecutorImpl(Browser *browser) : m_browser(browser)
 {
 }
 

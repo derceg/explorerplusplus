@@ -3,7 +3,7 @@
 // See LICENSE in the top level directory
 
 #include "stdafx.h"
-#include "Explorer++.h"
+#include "BrowserImpl.h"
 #include "AddressBar.h"
 #include "AppInfo.h"
 #include "AppServices.h"
@@ -41,7 +41,7 @@
 #include <fmt/xchar.h>
 #include <ranges>
 
-Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData,
+BrowserImpl::BrowserImpl(const WindowStorageData &storageData,
 	ShellBrowserFactory *shellBrowserFactory, AppServices *appServices,
 	ClosedCallback closedCallback) :
 	m_appServices(appServices),
@@ -71,9 +71,9 @@ Explorerplusplus::Explorerplusplus(const WindowStorageData &storageData,
 	m_browserList->AddBrowser(this);
 }
 
-Explorerplusplus::~Explorerplusplus() = default;
+BrowserImpl::~BrowserImpl() = default;
 
-void Explorerplusplus::Initialize(const WindowStorageData &storageData,
+void BrowserImpl::Initialize(const WindowStorageData &storageData,
 	ShellBrowserFactory *shellBrowserFactory)
 {
 	InitializeTabObservers();
@@ -112,16 +112,16 @@ void Explorerplusplus::Initialize(const WindowStorageData &storageData,
 	}
 }
 
-void Explorerplusplus::InitializeTabObservers()
+void BrowserImpl::InitializeTabObservers()
 {
-	m_connections.push_back(m_tabEvents->AddPreRemovalObserver(
-		std::bind_front(&Explorerplusplus::OnTabPreRemoval, this), TabEventScope::ForBrowser(*this),
-		boost::signals2::at_back));
+	m_connections.push_back(
+		m_tabEvents->AddPreRemovalObserver(std::bind_front(&BrowserImpl::OnTabPreRemoval, this),
+			TabEventScope::ForBrowser(*this), boost::signals2::at_back));
 	m_connections.push_back(m_tabEvents->AddRemovedObserver(
-		std::bind_front(&Explorerplusplus::OnTabRemoved, this), TabEventScope::ForBrowser(*this)));
+		std::bind_front(&BrowserImpl::OnTabRemoved, this), TabEventScope::ForBrowser(*this)));
 }
 
-void Explorerplusplus::InitializeMainMenu()
+void BrowserImpl::InitializeMainMenu()
 {
 	m_mainMenu = std::make_unique<MainMenu>(m_view.GetMainMenuView(), this, m_appServices);
 
@@ -130,7 +130,7 @@ void Explorerplusplus::InitializeMainMenu()
 	m_view.RedrawMenuBar();
 }
 
-void Explorerplusplus::CreateMainRebarAndChildren(const WindowStorageData &storageData)
+void BrowserImpl::CreateMainRebarAndChildren(const WindowStorageData &storageData)
 {
 	m_mainToolbar = std::make_unique<MainToolbar>(m_view.GetMainToolbarView(),
 		storageData.mainToolbarLayout, this, m_appServices, m_appServices->GetShellIconLoader());
@@ -166,7 +166,7 @@ void Explorerplusplus::CreateMainRebarAndChildren(const WindowStorageData &stora
 		storageData.mainRebarInfo, this, m_appServices);
 }
 
-void Explorerplusplus::CreateFolderControls()
+void BrowserImpl::CreateFolderControls()
 {
 	auto *foldersPaneView = m_view.GetFoldersPaneView();
 	m_foldersPane = std::make_unique<FoldersPane>(foldersPaneView, m_config, this,
@@ -176,7 +176,7 @@ void Explorerplusplus::CreateFolderControls()
 	foldersPaneView->SetTreeView(m_shellTreeView->GetHWND());
 }
 
-void Explorerplusplus::OnTabPreRemoval(const Tab &tab, int index)
+void BrowserImpl::OnTabPreRemoval(const Tab &tab, int index)
 {
 	UNREFERENCED_PARAMETER(index);
 
@@ -189,7 +189,7 @@ void Explorerplusplus::OnTabPreRemoval(const Tab &tab, int index)
 	}
 }
 
-void Explorerplusplus::OnTabRemoved(const Tab &tab)
+void BrowserImpl::OnTabRemoved(const Tab &tab)
 {
 	if (tab.GetTabBar()->GetNumTabs() == 0)
 	{
@@ -202,7 +202,7 @@ void Explorerplusplus::OnTabRemoved(const Tab &tab)
 	}
 }
 
-void Explorerplusplus::CreateInitialTabs(const WindowStorageData &storageData)
+void BrowserImpl::CreateInitialTabs(const WindowStorageData &storageData)
 {
 	CreateTabsFromStorageData(storageData);
 
@@ -212,7 +212,7 @@ void Explorerplusplus::CreateInitialTabs(const WindowStorageData &storageData)
 	}
 }
 
-void Explorerplusplus::CreateTabsFromStorageData(const WindowStorageData &storageData)
+void BrowserImpl::CreateTabsFromStorageData(const WindowStorageData &storageData)
 {
 	int index = 0;
 
@@ -266,17 +266,17 @@ void Explorerplusplus::CreateTabsFromStorageData(const WindowStorageData &storag
 	}
 }
 
-Tab *Explorerplusplus::CreateTabFromPreservedTab(const PreservedTab *tab)
+Tab *BrowserImpl::CreateTabFromPreservedTab(const PreservedTab *tab)
 {
 	return &GetActivePane()->GetTabBar()->CreateNewTab(*tab);
 }
 
-void Explorerplusplus::OpenDefaultItem(OpenFolderDisposition openFolderDisposition)
+void BrowserImpl::OpenDefaultItem(OpenFolderDisposition openFolderDisposition)
 {
 	OpenItem(m_config->defaultTabDirectory, openFolderDisposition);
 }
 
-void Explorerplusplus::OpenItem(const std::wstring &itemPath,
+void BrowserImpl::OpenItem(const std::wstring &itemPath,
 	OpenFolderDisposition openFolderDisposition)
 {
 	unique_pidl_absolute pidlItem;
@@ -288,8 +288,7 @@ void Explorerplusplus::OpenItem(const std::wstring &itemPath,
 	}
 }
 
-void Explorerplusplus::OpenItem(PCIDLIST_ABSOLUTE pidlItem,
-	OpenFolderDisposition openFolderDisposition)
+void BrowserImpl::OpenItem(PCIDLIST_ABSOLUTE pidlItem, OpenFolderDisposition openFolderDisposition)
 {
 	SFGAOF attributes = SFGAO_FOLDER | SFGAO_STREAM | SFGAO_LINK;
 	HRESULT hr = GetItemAttributes(pidlItem, &attributes);
@@ -331,7 +330,7 @@ void Explorerplusplus::OpenItem(PCIDLIST_ABSOLUTE pidlItem,
 	}
 }
 
-void Explorerplusplus::OpenShortcutItem(PCIDLIST_ABSOLUTE pidlItem,
+void BrowserImpl::OpenShortcutItem(PCIDLIST_ABSOLUTE pidlItem,
 	OpenFolderDisposition openFolderDisposition)
 {
 	PidlAbsolute target;
@@ -367,7 +366,7 @@ void Explorerplusplus::OpenShortcutItem(PCIDLIST_ABSOLUTE pidlItem,
 	}
 }
 
-void Explorerplusplus::OpenFolderItem(PCIDLIST_ABSOLUTE pidlItem,
+void BrowserImpl::OpenFolderItem(PCIDLIST_ABSOLUTE pidlItem,
 	OpenFolderDisposition openFolderDisposition)
 {
 	if (openFolderDisposition == OpenFolderDisposition::CurrentTab)
@@ -424,11 +423,11 @@ void Explorerplusplus::OpenFolderItem(PCIDLIST_ABSOLUTE pidlItem,
 	}
 }
 
-void Explorerplusplus::OpenDirectoryInNewWindow(PCIDLIST_ABSOLUTE pidlDirectory)
+void BrowserImpl::OpenDirectoryInNewWindow(PCIDLIST_ABSOLUTE pidlDirectory)
 {
 	if (m_appServices->GetFeatureList()->IsEnabled(Feature::MultipleWindowsPerSession))
 	{
-		BrowserCommands::NewWindow(this, m_appServices->GetBrowserWindowFactory(),
+		BrowserCommands::NewWindow(this, m_appServices->GetBrowserFactory(),
 			{ { .pidl = pidlDirectory } });
 	}
 	else
@@ -444,7 +443,7 @@ void Explorerplusplus::OpenDirectoryInNewWindow(PCIDLIST_ABSOLUTE pidlDirectory)
 	}
 }
 
-void Explorerplusplus::OpenFileItem(const std::wstring &itemPath, const std::wstring &parameters)
+void BrowserImpl::OpenFileItem(const std::wstring &itemPath, const std::wstring &parameters)
 {
 	auto shellBrowser = GetActiveShellBrowser();
 	auto workingDirectory = MaybeGetWorkingDirectoryForFolder(shellBrowser->GetDirectory());
@@ -452,7 +451,7 @@ void Explorerplusplus::OpenFileItem(const std::wstring &itemPath, const std::wst
 		workingDirectory ? *workingDirectory : L"");
 }
 
-void Explorerplusplus::OpenFileItem(PCIDLIST_ABSOLUTE pidlItem, const std::wstring &parameters)
+void BrowserImpl::OpenFileItem(PCIDLIST_ABSOLUTE pidlItem, const std::wstring &parameters)
 {
 	auto shellBrowser = GetActiveShellBrowser();
 	auto workingDirectory = MaybeGetWorkingDirectoryForFolder(shellBrowser->GetDirectory());
@@ -460,17 +459,17 @@ void Explorerplusplus::OpenFileItem(PCIDLIST_ABSOLUTE pidlItem, const std::wstri
 		workingDirectory ? *workingDirectory : L"");
 }
 
-BrowserView *Explorerplusplus::GetView()
+BrowserView *BrowserImpl::GetView()
 {
 	return &m_view;
 }
 
-const BrowserView *Explorerplusplus::GetView() const
+const BrowserView *BrowserImpl::GetView() const
 {
 	return &m_view;
 }
 
-WindowStorageData Explorerplusplus::GetStorageData() const
+WindowStorageData BrowserImpl::GetStorageData() const
 {
 	WINDOWPLACEMENT placement = {};
 	placement.length = sizeof(placement);
@@ -491,7 +490,7 @@ WindowStorageData Explorerplusplus::GetStorageData() const
 		.displayWindowHeight = panelSizes.displayWindowHeight };
 }
 
-void Explorerplusplus::TryClose()
+void BrowserImpl::TryClose()
 {
 	if (!ConfirmClose())
 	{
@@ -501,7 +500,7 @@ void Explorerplusplus::TryClose()
 	Close();
 }
 
-bool Explorerplusplus::ConfirmClose()
+bool BrowserImpl::ConfirmClose()
 {
 	if (!m_config->confirmCloseTabs)
 	{
@@ -529,7 +528,7 @@ bool Explorerplusplus::ConfirmClose()
 	return true;
 }
 
-void Explorerplusplus::Close()
+void BrowserImpl::Close()
 {
 	if (GetLifecycleState() != LifecycleState::Main)
 	{
@@ -542,7 +541,7 @@ void Explorerplusplus::Close()
 	GetActiveTabBar()->CloseAllTabs();
 }
 
-void Explorerplusplus::BeginShutdown()
+void BrowserImpl::BeginShutdown()
 {
 	if (GetLifecycleState() != LifecycleState::Main)
 	{
@@ -558,7 +557,7 @@ void Explorerplusplus::BeginShutdown()
 	m_view.Hide();
 }
 
-concurrencpp::null_result Explorerplusplus::ScheduleFinishShutdown(WeakPtr<Explorerplusplus> self,
+concurrencpp::null_result BrowserImpl::ScheduleFinishShutdown(WeakPtr<BrowserImpl> self,
 	Runtime *runtime)
 {
 	co_await concurrencpp::resume_on(runtime->GetUiThreadExecutor());
@@ -571,7 +570,7 @@ concurrencpp::null_result Explorerplusplus::ScheduleFinishShutdown(WeakPtr<Explo
 	self->FinishShutdown();
 }
 
-void Explorerplusplus::FinishShutdown()
+void BrowserImpl::FinishShutdown()
 {
 	SetLifecycleState(LifecycleState::Closing);
 	m_browserList->RemoveBrowser(this);
@@ -581,12 +580,12 @@ void Explorerplusplus::FinishShutdown()
 	m_closedCallback(this);
 }
 
-BrowserCommandController *Explorerplusplus::GetCommandController()
+BrowserCommandController *BrowserImpl::GetCommandController()
 {
 	return &m_commandController;
 }
 
-void Explorerplusplus::OnActivated()
+void BrowserImpl::OnActivated()
 {
 	// The window may be activated before the browser is added to the list. If that happens, there's
 	// no need to make the call below (and doing so will trigger a DCHECK, in any case). The active
@@ -597,32 +596,32 @@ void Explorerplusplus::OnActivated()
 	}
 }
 
-BrowserPane *Explorerplusplus::GetActivePane() const
+BrowserPane *BrowserImpl::GetActivePane() const
 {
 	return m_browserPane.get();
 }
 
-TabBar *Explorerplusplus::GetActiveTabBar()
+TabBar *BrowserImpl::GetActiveTabBar()
 {
 	return GetActivePane()->GetTabBar();
 }
 
-const TabBar *Explorerplusplus::GetActiveTabBar() const
+const TabBar *BrowserImpl::GetActiveTabBar() const
 {
 	return GetActivePane()->GetTabBar();
 }
 
-ShellBrowser *Explorerplusplus::GetActiveShellBrowser()
+ShellBrowser *BrowserImpl::GetActiveShellBrowser()
 {
 	return GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowser();
 }
 
-const ShellBrowser *Explorerplusplus::GetActiveShellBrowser() const
+const ShellBrowser *BrowserImpl::GetActiveShellBrowser() const
 {
 	return GetActivePane()->GetTabBar()->GetSelectedTab().GetShellBrowser();
 }
 
-void Explorerplusplus::NotifyTopLevelMenuShown()
+void BrowserImpl::NotifyTopLevelMenuShown()
 {
 	m_numTopLevelMenusActive++;
 
@@ -632,7 +631,7 @@ void Explorerplusplus::NotifyTopLevelMenuShown()
 	}
 }
 
-void Explorerplusplus::NotifyTopLevelMenuClosed()
+void BrowserImpl::NotifyTopLevelMenuClosed()
 {
 	m_numTopLevelMenusActive--;
 	CHECK_GE(m_numTopLevelMenusActive, 0);
@@ -649,7 +648,7 @@ void Explorerplusplus::NotifyTopLevelMenuClosed()
 	}
 }
 
-void Explorerplusplus::SetMenuHelpText(const std::wstring &text)
+void BrowserImpl::SetMenuHelpText(const std::wstring &text)
 {
 	m_statusBar->SetMenuHelpText(text);
 }

@@ -20,7 +20,7 @@
 #include <variant>
 #include <vector>
 
-class BrowserWindow;
+class Browser;
 class FrequentLocationsModel;
 class IconFetcher;
 class NavigationEvents;
@@ -38,7 +38,7 @@ class AddressBar :
 	private DropTargetDelegate
 {
 public:
-	AddressBar(AddressBarView *view, BrowserWindow *browser, TabEvents *tabEvents,
+	AddressBar(AddressBarView *view, Browser *browser, TabEvents *tabEvents,
 		ShellBrowserEvents *shellBrowserEvents, NavigationEvents *navigationEvents,
 		FrequentLocationsModel *frequentLocationsModel, const Runtime *runtime,
 		IconFetcher *iconFetcher);
@@ -97,7 +97,7 @@ private:
 	DWORD GetDropEffect(DWORD allowedEffects) const;
 
 	AddressBarView *const m_view;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	FrequentLocationsModel *const m_frequentLocationsModel;
 	const Runtime *const m_runtime;
 	IconFetcher *const m_iconFetcher;

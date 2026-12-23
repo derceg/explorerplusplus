@@ -14,9 +14,9 @@ public:
 	ShellBrowserFactoryImpl(AppServices *appServices, HINSTANCE resourceInstance);
 
 	// ShellBrowserFactory
-	std::unique_ptr<ShellBrowser> Create(BrowserWindow *browser, const PidlAbsolute &initialPidl,
+	std::unique_ptr<ShellBrowser> Create(Browser *browser, const PidlAbsolute &initialPidl,
 		const FolderSettings &folderSettings, const FolderColumns *initialColumns) override;
-	std::unique_ptr<ShellBrowser> CreateFromPreserved(BrowserWindow *browser,
+	std::unique_ptr<ShellBrowser> CreateFromPreserved(Browser *browser,
 		const PreservedShellBrowser &preservedShellBrowser) override;
 
 private:

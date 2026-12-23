@@ -67,7 +67,7 @@ public:
 
 private:
 	void ExtractTabPropertiesForCreation(sol::table createProperties, TabSettings &tabSettings,
-		BrowserWindow *targetBrowser);
+		Browser *targetBrowser);
 	void ExtractFolderSettingsForCreation(sol::table folderSettingsTable,
 		::FolderSettings &folderSettings);
 

@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "DrivesToolbar.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "DrivesToolbarView.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/ShellBrowser.h"
@@ -46,7 +46,7 @@ protected:
 		}
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	DrivesToolbarView m_drivesToolbarView;
 	std::unique_ptr<DrivesToolbar> m_drivesToolbar;
 };

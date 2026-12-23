@@ -4,9 +4,9 @@
 
 #include "stdafx.h"
 #include "BrowserCommandTargetManager.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 
-BrowserCommandTargetManager::BrowserCommandTargetManager(const BrowserWindow *browser) :
+BrowserCommandTargetManager::BrowserCommandTargetManager(const Browser *browser) :
 	m_browser(browser)
 {
 }
@@ -53,7 +53,7 @@ void BrowserCommandTargetManager::UpdateCurrentTarget(BrowserCommandTarget *curr
 	// browser won't necessarily be upheld while the browser is initializing or closing. For
 	// example, assumptions about particular windows existing or there being at least one tab may
 	// not hold when the browser is being initialized or when it's being closed.
-	if (m_browser->GetLifecycleState() == BrowserWindow::LifecycleState::Main)
+	if (m_browser->GetLifecycleState() == Browser::LifecycleState::Main)
 	{
 		targetChangedSignal.m_signal();
 	}

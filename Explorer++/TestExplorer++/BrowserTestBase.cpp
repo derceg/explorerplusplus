@@ -4,7 +4,7 @@
 
 #include "pch.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "DriveEnumeratorFake.h"
 #include "MenuRanges.h"
 #include "PidlTestHelper.h"
@@ -25,7 +25,7 @@ BrowserTestBase::BrowserTestBase() :
 	m_frequentLocationsTracker(&m_frequentLocationsModel, &m_navigationEvents),
 	m_shellBrowserFactory(m_shellContext.GetShellEnumerator(),
 		m_shellContext.GetShellLinkResolver(), &m_navigationEvents, &m_config),
-	m_browserWindowFactory(&m_shellBrowserFactory, &m_appServices),
+	m_browserFactory(&m_shellBrowserFactory, &m_appServices),
 	m_tabRestorer(&m_tabEvents, &m_browserList),
 	m_driveModel(std::make_unique<DriveEnumeratorFake>(), &m_driveWatcher),
 	m_pluginCommandManager(&m_acceleratorManager, ACCELERATOR_PLUGIN_START_ID,
@@ -41,7 +41,7 @@ void BrowserTestBase::SetUpAppServices()
 	m_appServices.SetApplicationModel(&m_applicationModel);
 	m_appServices.SetBookmarkTree(&m_bookmarkTree);
 	m_appServices.SetBrowserList(&m_browserList);
-	m_appServices.SetBrowserWindowFactory(&m_browserWindowFactory);
+	m_appServices.SetBrowserFactory(&m_browserFactory);
 	m_appServices.SetCachedIcons(&m_cachedIcons);
 	m_appServices.SetClipboardWatcher(&m_clipboardWatcher);
 	m_appServices.SetColorRuleModel(&m_colorRuleModel);
@@ -74,9 +74,9 @@ void BrowserTestBase::SetUpAppServices()
 
 BrowserTestBase::~BrowserTestBase() = default;
 
-BrowserWindowFake *BrowserTestBase::AddBrowser(const WindowStorageData &storageData)
+BrowserFake *BrowserTestBase::AddBrowser(const WindowStorageData &storageData)
 {
-	return m_browserWindowFactory.CreateBrowserWindow(storageData);
+	return m_browserFactory.CreateBrowser(storageData);
 }
 
 void BrowserTestBase::NavigateTab(Tab *tab, const std::wstring &path, PidlAbsolute *outputPidl)

@@ -5,7 +5,7 @@
 #include "stdafx.h"
 #include "TabBarBackgroundContextMenu.h"
 #include "Bookmarks/BookmarkHelper.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "MainResource.h"
 #include "MenuView.h"
 #include "ResourceLoader.h"
@@ -14,7 +14,7 @@
 
 TabBarBackgroundContextMenu::TabBarBackgroundContextMenu(MenuView *menuView,
 	const AcceleratorManager *acceleratorManager, TabBar *tabBar, TabRestorer *tabRestorer,
-	BookmarkTree *bookmarkTree, BrowserWindow *browser, const ResourceLoader *resourceLoader,
+	BookmarkTree *bookmarkTree, Browser *browser, const ResourceLoader *resourceLoader,
 	PlatformContext *platformContext) :
 	MenuBase(menuView, acceleratorManager),
 	m_tabBar(tabBar),

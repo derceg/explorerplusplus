@@ -4,7 +4,7 @@
 
 #include "stdafx.h"
 #include "AddressBar.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "FrequentLocationsModel.h"
 #include "IconFetcher.h"
 #include "NavigationHelper.h"
@@ -21,7 +21,7 @@
 #include "../Helper/ShellHelper.h"
 #include <glog/logging.h>
 
-AddressBar::AddressBar(AddressBarView *view, BrowserWindow *browser, TabEvents *tabEvents,
+AddressBar::AddressBar(AddressBarView *view, Browser *browser, TabEvents *tabEvents,
 	ShellBrowserEvents *shellBrowserEvents, NavigationEvents *navigationEvents,
 	FrequentLocationsModel *frequentLocationsModel, const Runtime *runtime,
 	IconFetcher *iconFetcher) :

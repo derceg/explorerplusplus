@@ -80,19 +80,19 @@ void AppServices::SetBrowserList(BrowserList *browserList)
 	Set(browserList);
 }
 
-BrowserWindowFactory *AppServices::GetBrowserWindowFactory()
+BrowserFactory *AppServices::GetBrowserFactory()
 {
-	return Get<BrowserWindowFactory>();
+	return Get<BrowserFactory>();
 }
 
-const BrowserWindowFactory *AppServices::GetBrowserWindowFactory() const
+const BrowserFactory *AppServices::GetBrowserFactory() const
 {
-	return Get<BrowserWindowFactory>();
+	return Get<BrowserFactory>();
 }
 
-void AppServices::SetBrowserWindowFactory(BrowserWindowFactory *browserWindowFactory)
+void AppServices::SetBrowserFactory(BrowserFactory *browserFactory)
 {
-	Set(browserWindowFactory);
+	Set(browserFactory);
 }
 
 CachedIcons *AppServices::GetCachedIcons()

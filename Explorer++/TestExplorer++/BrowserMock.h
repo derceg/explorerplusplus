@@ -4,21 +4,21 @@
 
 #pragma once
 
-#include "BrowserWindow.h"
-#include "BrowserWindowFakeView.h"
+#include "Browser.h"
+#include "BrowserViewFake.h"
 #include "RebarBandStorageData.h"
 #include "TabStorage.h"
 #include "WindowStorage.h"
 #include <gmock/gmock.h>
 
-class BrowserWindowMock : public BrowserWindow
+class BrowserMock : public Browser
 {
 public:
-	BrowserWindowMock();
+	BrowserMock();
 
-	// BrowserWindow
-	BrowserWindowFakeView *GetView() override;
-	const BrowserWindowFakeView *GetView() const override;
+	// Browser
+	BrowserViewFake *GetView() override;
+	const BrowserViewFake *GetView() const override;
 	MOCK_METHOD(BrowserCommandController *, GetCommandController, (), (override));
 	MOCK_METHOD(void, OnActivated, (), (override));
 	MOCK_METHOD(BrowserPane *, GetActivePane, (), (const, override));
@@ -46,5 +46,5 @@ public:
 	MOCK_METHOD(void, SetMenuHelpText, (const std::wstring &text), (override));
 
 private:
-	BrowserWindowFakeView m_view;
+	BrowserViewFake m_view;
 };

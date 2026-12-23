@@ -10,7 +10,7 @@
 #include "Bookmarks/UI/BookmarkListViewItem.h"
 #include "Bookmarks/UI/BookmarkListViewModel.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "CopiedBookmark.h"
 #include "GeneratorTestHelper.h"
 #include "LabelEditHandler.h"
@@ -74,7 +74,7 @@ protected:
 		}
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	Tab *const m_tab;
 
 	wil::unique_hwnd m_parentWindow;

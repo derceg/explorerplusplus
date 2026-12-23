@@ -4,9 +4,9 @@
 
 #include "stdafx.h"
 #include "ProcessManager.h"
+#include "Browser.h"
 #include "BrowserList.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "CommandLine.h"
 #include "Config.h"
 #include "TestHelper.h"

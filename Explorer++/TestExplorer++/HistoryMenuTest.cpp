@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "HistoryMenu.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "MenuViewTestHelper.h"
 #include "TestMenuView.h"
 #include <gtest/gtest.h>
@@ -20,7 +20,7 @@ protected:
 	{
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 
 	TestMenuView m_menuView;
 	HistoryMenu m_menu;

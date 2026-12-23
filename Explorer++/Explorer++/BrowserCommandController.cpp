@@ -11,9 +11,9 @@
 #include "AppServices.h"
 #include "Bookmarks/BookmarkHelper.h"
 #include "Bookmarks/UI/ManageBookmarksDialog.h"
+#include "Browser.h"
 #include "BrowserCommands.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "Config.h"
 #include "CustomizeColorsDialog.h"
 #include "DisplayColoursDialog.h"
@@ -65,8 +65,7 @@ static_assert(AreSelectTabItemIdsContiguous());
 
 }
 
-BrowserCommandController::BrowserCommandController(BrowserWindow *browser,
-	AppServices *appServices) :
+BrowserCommandController::BrowserCommandController(Browser *browser, AppServices *appServices) :
 	m_browser(browser),
 	m_appServices(appServices),
 	m_config(appServices->GetConfig())
@@ -200,7 +199,7 @@ void BrowserCommandController::ExecuteCommand(int command, OpenFolderDisposition
 		break;
 
 	case IDM_FILE_NEW_WINDOW:
-		BrowserCommands::NewWindow(m_browser, m_appServices->GetBrowserWindowFactory());
+		BrowserCommands::NewWindow(m_browser, m_appServices->GetBrowserFactory());
 		break;
 
 	case IDM_FILE_CLONEWINDOW:

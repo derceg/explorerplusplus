@@ -5,8 +5,8 @@
 #include "stdafx.h"
 #include "TaskbarTabManager.h"
 #include "AppServices.h"
+#include "Browser.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "Config.h"
 #include "IconFetcher.h"
 #include "ResourceLoader.h"
@@ -63,7 +63,7 @@ private:
 class TaskbarTabManager::TaskbarTabProxy
 {
 public:
-	TaskbarTabProxy(const Tab *tab, BrowserWindow *browser,
+	TaskbarTabProxy(const Tab *tab, Browser *browser,
 		wil::com_ptr_nothrow<ITaskbarList4> taskbarList, TaskbarTabIconProvider *iconProvider,
 		const ThemeManager *themeManager);
 
@@ -91,7 +91,7 @@ private:
 	HRESULT CreateTabBitmap(wil::com_ptr_nothrow<IWICBitmapSource> &output);
 
 	const Tab *const m_tab;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	TaskbarTabIconProvider *const m_iconProvider;
 	const ThemeManager *const m_themeManager;
 	wil::unique_hicon m_icon;
@@ -103,7 +103,7 @@ private:
 	std::unique_ptr<ScopedTaskbarTabRegistration> m_taskbarRegistration;
 };
 
-TaskbarTabManager::TaskbarTabManager(BrowserWindow *browser, AppServices *appServices,
+TaskbarTabManager::TaskbarTabManager(Browser *browser, AppServices *appServices,
 	TaskbarListFactory maybeCreateTaskbarList) :
 	m_browser(browser),
 	m_appServices(appServices),
@@ -333,7 +333,7 @@ const Tab *TaskbarTabManager::GetTabForProxyWindowForTesting(HWND proxyWindow) c
 	return itr->second->GetTab();
 }
 
-TaskbarTabManager::TaskbarTabProxy::TaskbarTabProxy(const Tab *tab, BrowserWindow *browser,
+TaskbarTabManager::TaskbarTabProxy::TaskbarTabProxy(const Tab *tab, Browser *browser,
 	wil::com_ptr_nothrow<ITaskbarList4> taskbarList, TaskbarTabIconProvider *iconProvider,
 	const ThemeManager *themeManager) :
 	m_tab(tab),

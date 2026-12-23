@@ -16,7 +16,7 @@ ShellBrowserFactoryFake::ShellBrowserFactoryFake(const ShellEnumerator *shellEnu
 {
 }
 
-std::unique_ptr<ShellBrowser> ShellBrowserFactoryFake::Create(BrowserWindow *browser,
+std::unique_ptr<ShellBrowser> ShellBrowserFactoryFake::Create(Browser *browser,
 	const PidlAbsolute &initialPidl, const FolderSettings &folderSettings,
 	const FolderColumns *initialColumns)
 {
@@ -26,7 +26,7 @@ std::unique_ptr<ShellBrowser> ShellBrowserFactoryFake::Create(BrowserWindow *bro
 		m_navigationEvents, m_config, folderSettings, initialColumns);
 }
 
-std::unique_ptr<ShellBrowser> ShellBrowserFactoryFake::CreateFromPreserved(BrowserWindow *browser,
+std::unique_ptr<ShellBrowser> ShellBrowserFactoryFake::CreateFromPreserved(Browser *browser,
 	const PreservedShellBrowser &preservedShellBrowser)
 {
 	return std::make_unique<ShellBrowserFake>(browser, preservedShellBrowser, m_shellEnumerator,

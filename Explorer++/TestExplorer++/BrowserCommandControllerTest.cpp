@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "BrowserCommandController.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "MainResource.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/ShellBrowser.h"
@@ -26,7 +26,7 @@ protected:
 	{
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	const std::wstring m_originalPath;
 	Tab *const m_tab;
 	BrowserCommandController m_commandController;

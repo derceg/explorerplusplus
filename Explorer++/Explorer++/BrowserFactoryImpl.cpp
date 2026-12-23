@@ -3,29 +3,29 @@
 // See LICENSE in the top level directory
 
 #include "stdafx.h"
-#include "BrowserWindowFactoryImpl.h"
-#include "Explorer++.h"
+#include "BrowserFactoryImpl.h"
+#include "BrowserImpl.h"
 #include <algorithm>
 
-BrowserWindowFactoryImpl::BrowserWindowFactoryImpl(ShellBrowserFactory *shellBrowserFactory,
+BrowserFactoryImpl::BrowserFactoryImpl(ShellBrowserFactory *shellBrowserFactory,
 	AppServices *appServices) :
 	m_shellBrowserFactory(shellBrowserFactory),
 	m_appServices(appServices)
 {
 }
 
-BrowserWindowFactoryImpl::~BrowserWindowFactoryImpl() = default;
+BrowserFactoryImpl::~BrowserFactoryImpl() = default;
 
-BrowserWindow *BrowserWindowFactoryImpl::CreateBrowserWindow(const WindowStorageData &storageData)
+Browser *BrowserFactoryImpl::CreateBrowser(const WindowStorageData &storageData)
 {
-	auto browser = std::make_unique<Explorerplusplus>(storageData, m_shellBrowserFactory,
-		m_appServices, std::bind_front(&BrowserWindowFactoryImpl::OnBrowserClosed, this));
+	auto browser = std::make_unique<BrowserImpl>(storageData, m_shellBrowserFactory, m_appServices,
+		std::bind_front(&BrowserFactoryImpl::OnBrowserClosed, this));
 	auto *rawBrowser = browser.get();
 	m_browsers.push_back(std::move(browser));
 	return rawBrowser;
 }
 
-void BrowserWindowFactoryImpl::OnBrowserClosed(Explorerplusplus *browser)
+void BrowserFactoryImpl::OnBrowserClosed(BrowserImpl *browser)
 {
 	auto itr = std::ranges::find_if(m_browsers,
 		[browser](const auto &ownedBrowser) { return ownedBrowser.get() == browser; });

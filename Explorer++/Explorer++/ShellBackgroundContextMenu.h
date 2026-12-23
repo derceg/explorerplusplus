@@ -8,7 +8,7 @@
 #include <memory>
 #include <vector>
 
-class BrowserWindow;
+class Browser;
 class ClipboardStore;
 enum class PasteType;
 class ResourceLoader;
@@ -25,7 +25,7 @@ public:
 	};
 
 	ShellBackgroundContextMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-		const PidlAbsolute &directory, IUnknown *site, Flags flags, BrowserWindow *browser,
+		const PidlAbsolute &directory, IUnknown *site, Flags flags, Browser *browser,
 		ClipboardStore *clipboardStore, const ResourceLoader *resourceLoader);
 
 private:
@@ -38,7 +38,7 @@ private:
 	void OnCustomizeDirectory();
 	void ExecuteBrowserCommand(int command);
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	ClipboardStore *const m_clipboardStore;
 	std::vector<std::unique_ptr<MenuBase>> m_childMenus;
 };

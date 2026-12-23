@@ -7,7 +7,7 @@
 #include "../Helper/Pidl.h"
 #include <memory>
 
-class BrowserWindow;
+class Browser;
 struct FolderColumns;
 struct FolderSettings;
 struct PreservedShellBrowser;
@@ -18,9 +18,9 @@ class ShellBrowserFactory
 public:
 	virtual ~ShellBrowserFactory() = default;
 
-	virtual std::unique_ptr<ShellBrowser> Create(BrowserWindow *browser,
+	virtual std::unique_ptr<ShellBrowser> Create(Browser *browser,
 		const PidlAbsolute &initialPidl, const FolderSettings &folderSettings,
 		const FolderColumns *initialColumns) = 0;
-	virtual std::unique_ptr<ShellBrowser> CreateFromPreserved(BrowserWindow *browser,
+	virtual std::unique_ptr<ShellBrowser> CreateFromPreserved(Browser *browser,
 		const PreservedShellBrowser &preservedShellBrowser) = 0;
 };

@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "HistoryTracker.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include <gtest/gtest.h>
 
 using namespace testing;

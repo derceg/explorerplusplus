@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "SearchTabsModel.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "GeneratorTestHelper.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/ShellBrowser.h"

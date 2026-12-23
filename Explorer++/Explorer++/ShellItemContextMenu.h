@@ -10,7 +10,7 @@
 #include <vector>
 
 class BrowserList;
-class BrowserWindow;
+class Browser;
 class ResourceLoader;
 
 // This class can be used to display a shell item context menu (i.e. the menu that's shown when
@@ -30,7 +30,7 @@ public:
 
 	ShellItemContextMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
 		const PidlAbsolute &directory, const std::vector<PidlChild> &items, IUnknown *site,
-		Flags flags, BrowserWindow *browser, const ResourceLoader *resourceLoader,
+		Flags flags, Browser *browser, const ResourceLoader *resourceLoader,
 		MaybeHandleShellMenuItemCallback maybeHandleShellMenuItemCallback = {});
 	ShellItemContextMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
 		const PidlAbsolute &directory, const std::vector<PidlChild> &items, IUnknown *site,
@@ -40,7 +40,7 @@ public:
 private:
 	ShellItemContextMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
 		const PidlAbsolute &directory, const std::vector<PidlChild> &items, IUnknown *site,
-		Flags flags, BrowserWindow *browser, BrowserList *browserList,
+		Flags flags, Browser *browser, BrowserList *browserList,
 		const ResourceLoader *resourceLoader,
 		MaybeHandleShellMenuItemCallback maybeHandleShellMenuItemCallback);
 
@@ -52,10 +52,10 @@ private:
 	bool MaybeHandleShellMenuItem(const std::wstring &verb) override;
 
 	void OnOpenDirectoryInNewTab(const PidlAbsolute &directory);
-	BrowserWindow *GetTargetBrowser() const;
+	Browser *GetTargetBrowser() const;
 
 	const std::vector<PidlChild> m_items;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	BrowserList *const m_browserList;
 	MaybeHandleShellMenuItemCallback m_maybeHandleShellMenuItemCallback;
 };

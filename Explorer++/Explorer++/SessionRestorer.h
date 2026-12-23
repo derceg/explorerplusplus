@@ -6,7 +6,7 @@
 
 #include <vector>
 
-class BrowserWindowFactory;
+class BrowserFactory;
 struct Config;
 class FeatureList;
 class ShellNameParser;
@@ -23,7 +23,7 @@ class SessionRestorer
 {
 public:
 	SessionRestorer(const CommandLine::Settings *commandLineSettings, const Config *config,
-		const FeatureList *featureList, BrowserWindowFactory *browserWindowFactory,
+		const FeatureList *featureList, BrowserFactory *browserFactory,
 		ShellNameParser *shellNameParser);
 
 	void Restore(const std::vector<WindowStorageData> &sessionWindows);
@@ -37,6 +37,6 @@ private:
 	const CommandLine::Settings *const m_commandLineSettings;
 	const Config *const m_config;
 	const FeatureList *const m_featureList;
-	BrowserWindowFactory *const m_browserWindowFactory;
+	BrowserFactory *const m_browserFactory;
 	ShellNameParser *const m_shellNameParser;
 };

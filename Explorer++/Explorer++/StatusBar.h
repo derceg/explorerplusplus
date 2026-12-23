@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-class BrowserWindow;
+class Browser;
 struct Config;
 class NavigationEvents;
 class NavigationRequest;
@@ -22,7 +22,7 @@ class TabEvents;
 class StatusBar
 {
 public:
-	StatusBar(StatusBarView *view, const BrowserWindow *browser, const Config *config,
+	StatusBar(StatusBarView *view, const Browser *browser, const Config *config,
 		TabEvents *tabEvents, ShellBrowserEvents *shellBrowserEvents,
 		NavigationEvents *navigationEvents, const ResourceLoader *resourceLoader);
 
@@ -46,7 +46,7 @@ private:
 	std::wstring CreateDriveFreeSpaceString(const std::wstring &path);
 
 	StatusBarView *const m_view;
-	const BrowserWindow *const m_browser;
+	const Browser *const m_browser;
 	const Config *const m_config;
 	const ResourceLoader *const m_resourceLoader;
 	bool m_showingMenuHelpText = false;

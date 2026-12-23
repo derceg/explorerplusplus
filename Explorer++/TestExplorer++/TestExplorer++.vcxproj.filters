@@ -400,7 +400,7 @@
     <ClCompile Include="BrowserCommandTargetManagerTest.cpp">
       <Filter>Browser\Command Handling</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserWindowFake.cpp">
+    <ClCompile Include="BrowserFake.cpp">
       <Filter>Browser</Filter>
     </ClCompile>
     <ClCompile Include="BrowserCommandControllerTest.cpp">
@@ -532,7 +532,7 @@
     <ClCompile Include="SessionRestorerTest.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserWindowTest.cpp">
+    <ClCompile Include="BrowserTest.cpp">
       <Filter>Browser</Filter>
     </ClCompile>
     <ClCompile Include="AppControllerFake.cpp">
@@ -541,7 +541,7 @@
     <ClCompile Include="DarkModeManagerFake.cpp">
       <Filter>Dark Mode Support</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserWindowFactoryFake.cpp">
+    <ClCompile Include="BrowserFactoryFake.cpp">
       <Filter>Browser</Filter>
     </ClCompile>
     <ClCompile Include="IconFetcherFake.cpp">
@@ -658,7 +658,7 @@
     <ClCompile Include="TestToolbarButton.cpp">
       <Filter>UI\Views\Toolbar</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserWindowFakeView.cpp">
+    <ClCompile Include="BrowserViewFake.cpp">
       <Filter>Browser</Filter>
     </ClCompile>
     <ClCompile Include="ControlTestHelper.cpp" />
@@ -674,7 +674,7 @@
     <ClCompile Include="CustomDropHelperTest.cpp">
       <Filter>Data Exchange</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserWindowMock.cpp">
+    <ClCompile Include="BrowserMock.cpp">
       <Filter>Browser</Filter>
     </ClCompile>
     <ClCompile Include="TreeViewTestApi.cpp">
@@ -1019,10 +1019,10 @@
     <ClInclude Include="BrowserCommandTargetFake.h">
       <Filter>Browser\Command Handling</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserWindowFake.h">
+    <ClInclude Include="BrowserFake.h">
       <Filter>Browser</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserWindowMock.h">
+    <ClInclude Include="BrowserMock.h">
       <Filter>Browser</Filter>
     </ClInclude>
     <ClInclude Include="SimulatedClipboardStore.h" />
@@ -1090,7 +1090,7 @@
     <ClInclude Include="DarkModeManagerFake.h">
       <Filter>Dark Mode Support</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserWindowFactoryFake.h">
+    <ClInclude Include="BrowserFactoryFake.h">
       <Filter>Browser</Filter>
     </ClInclude>
     <ClInclude Include="NoOpClipboardWatcher.h">
@@ -1129,7 +1129,7 @@
     <ClInclude Include="TestToolbarButton.h">
       <Filter>UI\Views\Toolbar</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserWindowFakeView.h">
+    <ClInclude Include="BrowserViewFake.h">
       <Filter>Browser</Filter>
     </ClInclude>
     <ClInclude Include="ControlTestHelper.h" />

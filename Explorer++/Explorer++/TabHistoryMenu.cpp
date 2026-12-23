@@ -4,7 +4,7 @@
 
 #include "stdafx.h"
 #include "TabHistoryMenu.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "MenuView.h"
 #include "NavigationHelper.h"
 #include "ShellBrowser/HistoryEntry.h"
@@ -14,9 +14,9 @@
 #include "../Helper/ShellHelper.h"
 
 TabHistoryMenu::TabHistoryMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-	BrowserWindow *browserWindow, ShellIconLoader *shellIconLoader, MenuType type) :
+	Browser *browser, ShellIconLoader *shellIconLoader, MenuType type) :
 	MenuBase(menuView, acceleratorManager),
-	m_browserWindow(browserWindow)
+	m_browser(browser)
 {
 	BuildMenu(shellIconLoader, type);
 }
@@ -72,7 +72,7 @@ void TabHistoryMenu::NavigateToHistoryEntry(int offset, bool isMiddleButtonDown,
 
 	if (disposition != OpenFolderDisposition::CurrentTab)
 	{
-		m_browserWindow->OpenItem(entry->GetPidl().Raw(), disposition);
+		m_browser->OpenItem(entry->GetPidl().Raw(), disposition);
 		return;
 	}
 
@@ -81,5 +81,5 @@ void TabHistoryMenu::NavigateToHistoryEntry(int offset, bool isMiddleButtonDown,
 
 ShellBrowser *TabHistoryMenu::GetShellBrowser() const
 {
-	return m_browserWindow->GetActiveShellBrowser();
+	return m_browser->GetActiveShellBrowser();
 }

@@ -4,9 +4,9 @@
 
 #include "stdafx.h"
 #include "ToolsMenu.h"
+#include "Browser.h"
 #include "BrowserCommandController.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "FeatureList.h"
 #include "Icon.h"
 #include "MainResource.h"
@@ -17,7 +17,7 @@
 #include "ResourceLoader.h"
 
 ToolsMenu::ToolsMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-	BrowserWindow *browser, const FeatureList *featureList,
+	Browser *browser, const FeatureList *featureList,
 	Plugins::PluginMenuItemsRegistry *pluginMenuItemsRegistry,
 	const ResourceLoader *resourceLoader) :
 	MenuBase(menuView, acceleratorManager),

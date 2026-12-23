@@ -4,15 +4,15 @@
 
 #include "stdafx.h"
 #include "BrowserCommands.h"
-#include "BrowserWindow.h"
-#include "BrowserWindowFactory.h"
+#include "Browser.h"
+#include "BrowserFactory.h"
 #include "RebarBandStorageData.h"
 #include "WindowStorage.h"
 
 namespace BrowserCommands
 {
 
-void NewWindow(BrowserWindow *browser, BrowserWindowFactory *browserFactory,
+void NewWindow(Browser *browser, BrowserFactory *browserFactory,
 	const std::vector<TabStorageData> &tabs)
 {
 	auto initialData = browser->GetStorageData();
@@ -22,7 +22,7 @@ void NewWindow(BrowserWindow *browser, BrowserWindowFactory *browserFactory,
 	constexpr int windowOffsetInPixels = 10;
 	OffsetRect(&initialData.bounds, windowOffsetInPixels, windowOffsetInPixels);
 
-	browserFactory->CreateBrowserWindow(initialData);
+	browserFactory->CreateBrowser(initialData);
 }
 
 }

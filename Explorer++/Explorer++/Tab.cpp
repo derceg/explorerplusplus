@@ -11,7 +11,7 @@
 #include "TabEvents.h"
 #include "TabStorage.h"
 
-Tab::Tab(std::unique_ptr<ShellBrowser> shellBrowser, BrowserWindow *browser, TabBar *tabBar,
+Tab::Tab(std::unique_ptr<ShellBrowser> shellBrowser, Browser *browser, TabBar *tabBar,
 	TabEvents *tabEvents) :
 	Tab(std::move(shellBrowser), browser, tabBar, tabEvents, {})
 {
@@ -33,7 +33,7 @@ Tab::Tab(std::unique_ptr<ShellBrowser> shellBrowser, BrowserWindow *browser, Tab
 // If the ShellBrowser interface expands to cover all the necessary functionality, or
 // ShellBrowserImpl is simplified enough to make it usable in tests, the casting here can be
 // removed.
-Tab::Tab(std::unique_ptr<ShellBrowser> shellBrowser, BrowserWindow *browser, TabBar *tabBar,
+Tab::Tab(std::unique_ptr<ShellBrowser> shellBrowser, Browser *browser, TabBar *tabBar,
 	TabEvents *tabEvents, const InitialData &initialData) :
 	m_id(idCounter++),
 	m_shellBrowser(std::move(shellBrowser)),
@@ -67,7 +67,7 @@ ShellBrowserImpl *Tab::GetShellBrowserImpl() const
 	return m_shellBrowserImpl;
 }
 
-BrowserWindow *Tab::GetBrowser() const
+Browser *Tab::GetBrowser() const
 {
 	return m_browser;
 }

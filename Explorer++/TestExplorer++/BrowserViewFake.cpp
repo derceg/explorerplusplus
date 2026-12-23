@@ -3,15 +3,15 @@
 // See LICENSE in the top level directory
 
 #include "pch.h"
-#include "BrowserWindowFakeView.h"
+#include "BrowserViewFake.h"
 
-BrowserWindowFakeView::BrowserWindowFakeView(const RECT &bounds) :
+BrowserViewFake::BrowserViewFake(const RECT &bounds) :
 	BrowserView(CreateBrowserWindow(bounds)),
 	m_ownedWindow(GetHWND())
 {
 }
 
-HWND BrowserWindowFakeView::CreateBrowserWindow(const RECT &bounds)
+HWND BrowserViewFake::CreateBrowserWindow(const RECT &bounds)
 {
 	static bool classRegistered = false;
 
@@ -40,7 +40,7 @@ HWND BrowserWindowFakeView::CreateBrowserWindow(const RECT &bounds)
 	return hwnd;
 }
 
-void BrowserWindowFakeView::RegisterBrowserWindowClass()
+void BrowserViewFake::RegisterBrowserWindowClass()
 {
 	WNDCLASS windowClass = {};
 	windowClass.lpfnWndProc = DefWindowProc;
@@ -52,37 +52,37 @@ void BrowserWindowFakeView::RegisterBrowserWindowClass()
 	CHECK(atom);
 }
 
-bool BrowserWindowFakeView::IsActive() const
+bool BrowserViewFake::IsActive() const
 {
 	return m_active;
 }
 
-void BrowserWindowFakeView::Activate()
+void BrowserViewFake::Activate()
 {
 	m_activationCount++;
 }
 
-MainToolbarView *BrowserWindowFakeView::GetMainToolbarView() const
+MainToolbarView *BrowserViewFake::GetMainToolbarView() const
 {
 	return nullptr;
 }
 
-AddressBarView *BrowserWindowFakeView::GetAddressBarView() const
+AddressBarView *BrowserViewFake::GetAddressBarView() const
 {
 	return nullptr;
 }
 
-void BrowserWindowFakeView::FocusNextWindow(FocusChangeDirection direction)
+void BrowserViewFake::FocusNextWindow(FocusChangeDirection direction)
 {
 	UNREFERENCED_PARAMETER(direction);
 }
 
-void BrowserWindowFakeView::SetActive(bool active)
+void BrowserViewFake::SetActive(bool active)
 {
 	m_active = active;
 }
 
-int BrowserWindowFakeView::GetActivationCount() const
+int BrowserViewFake::GetActivationCount() const
 {
 	return m_activationCount;
 }

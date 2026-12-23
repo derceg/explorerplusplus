@@ -6,9 +6,9 @@
 #include "MainMenu.h"
 #include "AppServices.h"
 #include "Bookmarks/UI/BookmarksMainMenu.h"
+#include "Browser.h"
 #include "BrowserCommandController.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "Config.h"
 #include "FeatureList.h"
 #include "FrequentLocationsMenu.h"
@@ -29,7 +29,7 @@
 #include "../Helper/ProcessHelper.h"
 #include "../Helper/ShellHelper.h"
 
-MainMenu::MainMenu(MenuView *menuView, BrowserWindow *browser, AppServices *appServices) :
+MainMenu::MainMenu(MenuView *menuView, Browser *browser, AppServices *appServices) :
 	MenuBase(menuView, appServices->GetAcceleratorManager()),
 	m_browser(browser),
 	m_config(appServices->GetConfig()),
@@ -39,7 +39,7 @@ MainMenu::MainMenu(MenuView *menuView, BrowserWindow *browser, AppServices *appS
 	BuildMenu(browser, appServices);
 }
 
-void MainMenu::BuildMenu(BrowserWindow *browser, AppServices *appServices)
+void MainMenu::BuildMenu(Browser *browser, AppServices *appServices)
 {
 	BuildFileMenu(appServices->GetTabRestorer(), appServices->GetFeatureList(),
 		appServices->GetShellIconLoader());
@@ -141,7 +141,7 @@ void MainMenu::BuildSelectionMenu()
 	AppendItem(menuView, IDM_EDIT_WILDCARDDESELECT, IDS_EDIT_WILDCARDDESELECT);
 }
 
-void MainMenu::BuildViewMenu(BrowserWindow *browser, AppServices *appServices)
+void MainMenu::BuildViewMenu(Browser *browser, AppServices *appServices)
 {
 	auto *menuView = AppendSubMenu(m_rootMenuView, IDS_VIEW_POPUP);
 
@@ -217,7 +217,7 @@ void MainMenu::BuildActionsMenu()
 	AppendItem(menuView, IDM_ACTIONS_DESTROYFILES, IDS_ACTIONS_DESTROYFILES);
 }
 
-void MainMenu::BuildGoMenu(BrowserWindow *browser, AppServices *appServices)
+void MainMenu::BuildGoMenu(Browser *browser, AppServices *appServices)
 {
 	auto *menuView = AppendSubMenu(m_rootMenuView, IDS_GO_POPUP);
 
@@ -321,14 +321,14 @@ void MainMenu::AppendGoMenuItem(MenuView *goMenuView, WORD id, const PidlAbsolut
 			.SetSelectedCallback([this, id] { ExecuteCommand(id); }));
 }
 
-void MainMenu::BuildBookmarksMenu(BrowserWindow *browser, AppServices *appServices)
+void MainMenu::BuildBookmarksMenu(Browser *browser, AppServices *appServices)
 {
 	auto *menuView = AppendSubMenu(m_rootMenuView, IDS_BOOKMARKS_POPUP);
 
 	m_childMenus.push_back(std::make_unique<BookmarksMainMenu>(menuView, browser, appServices));
 }
 
-void MainMenu::BuildToolsMenu(BrowserWindow *browser, const FeatureList *featureList,
+void MainMenu::BuildToolsMenu(Browser *browser, const FeatureList *featureList,
 	Plugins::PluginMenuItemsRegistry *pluginMenuItemsRegistry)
 {
 	auto *menuView = AppendSubMenu(m_rootMenuView, IDS_TOOLS_POPUP);

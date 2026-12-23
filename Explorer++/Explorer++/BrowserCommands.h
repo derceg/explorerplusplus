@@ -7,13 +7,13 @@
 #include "TabStorage.h"
 #include <vector>
 
-class BrowserWindow;
-class BrowserWindowFactory;
+class Browser;
+class BrowserFactory;
 
 namespace BrowserCommands
 {
 
-void NewWindow(BrowserWindow *browser, BrowserWindowFactory *browserFactory,
+void NewWindow(Browser *browser, BrowserFactory *browserFactory,
 	const std::vector<TabStorageData> &tabs = {});
 
 }

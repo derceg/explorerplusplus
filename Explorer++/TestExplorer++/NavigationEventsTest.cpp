@@ -4,7 +4,7 @@
 
 #include "pch.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "NavigationRequestDelegateMock.h"
 #include "PidlTestHelper.h"
 #include "ShellEnumeratorFake.h"
@@ -42,11 +42,11 @@ protected:
 			m_manualExecutorCurrent, navigateParams, m_stopSource.get_token() };
 	}
 
-	BrowserWindowFake *const m_browser1;
+	BrowserFake *const m_browser1;
 	Tab *const m_tab1;
 	Tab *const m_tab2;
 
-	BrowserWindowFake *const m_browser2;
+	BrowserFake *const m_browser2;
 	Tab *const m_tab3;
 
 	NiceMock<NavigationRequestDelegateMock> m_requestDelegate;

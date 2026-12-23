@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "SearchTabsListViewModel.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "LabelEditHandler.h"
 #include "ListView.h"
 #include "NoOpMenuHelpTextHost.h"

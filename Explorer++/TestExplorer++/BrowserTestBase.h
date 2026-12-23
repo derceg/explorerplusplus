@@ -10,7 +10,7 @@
 #include "ApplicationModel.h"
 #include "Bookmarks/BookmarkTree.h"
 #include "BrowserList.h"
-#include "BrowserWindowFactoryFake.h"
+#include "BrowserFactoryFake.h"
 #include "ColorRuleModel.h"
 #include "CommandLine.h"
 #include "Config.h"
@@ -49,7 +49,7 @@
 #include <gtest/gtest.h>
 #include <string>
 
-class BrowserWindowFake;
+class BrowserFake;
 class Tab;
 
 class BrowserTestBase : public testing::Test
@@ -58,7 +58,7 @@ protected:
 	BrowserTestBase();
 	~BrowserTestBase();
 
-	BrowserWindowFake *AddBrowser(const WindowStorageData &storageData = {});
+	BrowserFake *AddBrowser(const WindowStorageData &storageData = {});
 
 	static void NavigateTab(Tab *tab, const std::wstring &path, PidlAbsolute *outputPidl = nullptr);
 
@@ -95,7 +95,7 @@ protected:
 	FrequentLocationsTracker m_frequentLocationsTracker;
 	BrowserList m_browserList;
 	ShellBrowserFactoryFake m_shellBrowserFactory;
-	BrowserWindowFactoryFake m_browserWindowFactory;
+	BrowserFactoryFake m_browserFactory;
 	TabRestorer m_tabRestorer;
 
 	DriveWatcherFake m_driveWatcher;

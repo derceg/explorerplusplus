@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "SessionRestorer.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "PidlTestHelper.h"
 #include "RebarBandStorageData.h"
 #include "ShellBrowser/ShellBrowser.h"
@@ -21,11 +21,11 @@ class SessionRestorerTest : public BrowserTestBase
 protected:
 	SessionRestorerTest() :
 		m_sessionRestorer(&m_commandLineSettings, &m_config, &m_featureList,
-			&m_browserWindowFactory, &m_shellNameParser)
+			&m_browserFactory, &m_shellNameParser)
 	{
 	}
 
-	static void VerifyTabs(BrowserWindow *browser,
+	static void VerifyTabs(Browser *browser,
 		const std::vector<std::wstring> &expectedTabDirectories)
 	{
 		auto *tabBar = browser->GetActiveTabBar();

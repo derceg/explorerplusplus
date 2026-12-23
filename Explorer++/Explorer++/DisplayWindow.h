@@ -10,7 +10,7 @@
 
 class AcceleratorManager;
 class AppServices;
-class BrowserWindow;
+class Browser;
 struct Config;
 class DisplayWindowView;
 class IconFetcher;
@@ -21,7 +21,7 @@ class ShellBrowserImpl;
 class DisplayWindow : private DisplayWindowViewDelegate
 {
 public:
-	DisplayWindow(DisplayWindowView *view, BrowserWindow *browser, AppServices *appServices);
+	DisplayWindow(DisplayWindowView *view, Browser *browser, AppServices *appServices);
 
 private:
 	void UpdateView();
@@ -35,7 +35,7 @@ private:
 	void OnShowBackgroundContextMenu(const POINT &ptScreen) override;
 
 	DisplayWindowView *const m_view;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	IconFetcher *const m_iconFetcher;
 	Config *const m_config;
 	const AcceleratorManager *const m_acceleratorManager;

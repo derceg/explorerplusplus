@@ -5,8 +5,8 @@
 #include "stdafx.h"
 #include "DisplayWindow.h"
 #include "AppServices.h"
+#include "Browser.h"
 #include "BrowserPane.h"
-#include "BrowserWindow.h"
 #include "Config.h"
 #include "DisplayWindowContextMenu.h"
 #include "DisplayWindowView.h"
@@ -25,8 +25,7 @@
 #include "../Helper/Helper.h"
 #include "../Helper/StringHelper.h"
 
-DisplayWindow::DisplayWindow(DisplayWindowView *view, BrowserWindow *browser,
-	AppServices *appServices) :
+DisplayWindow::DisplayWindow(DisplayWindowView *view, Browser *browser, AppServices *appServices) :
 	m_view(view),
 	m_browser(browser),
 	m_iconFetcher(appServices->GetIconFetcher()),

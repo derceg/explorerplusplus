@@ -4,8 +4,8 @@
 
 #include "stdafx.h"
 #include "SearchResultsItemContextMenu.h"
+#include "Browser.h"
 #include "BrowserList.h"
-#include "BrowserWindow.h"
 #include "MainResource.h"
 #include "ResourceLoader.h"
 #include "../Helper/ShellHelper.h"

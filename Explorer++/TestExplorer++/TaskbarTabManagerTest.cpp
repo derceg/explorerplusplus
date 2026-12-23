@@ -6,7 +6,7 @@
 #include "TaskbarTabManager.h"
 #include "BrowserTestBase.h"
 #include "BrowserView.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "../Helper/WinRTBaseWrapper.h"
 #include "../Helper/WindowHelper.h"
 #include <gtest/gtest.h>
@@ -305,7 +305,7 @@ protected:
 
 	UINT m_taskbarButtonCreatedMessage;
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 
 	wil::com_ptr_nothrow<TaskbarListFake> m_taskbarList;
 	std::unique_ptr<TaskbarTabManager> m_taskbarTabManager;

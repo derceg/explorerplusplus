@@ -17,9 +17,9 @@
 #include "stdafx.h"
 #include "ShellTreeView.h"
 #include "AppServices.h"
+#include "Browser.h"
 #include "BrowserPane.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "ClipboardOperations.h"
 #include "Config.h"
 #include "DialogHelper.h"
@@ -54,12 +54,12 @@
 #include <propkey.h>
 #include <windowsx.h>
 
-ShellTreeView *ShellTreeView::Create(HWND parent, BrowserWindow *browser, AppServices *appServices)
+ShellTreeView *ShellTreeView::Create(HWND parent, Browser *browser, AppServices *appServices)
 {
 	return new ShellTreeView(parent, browser, appServices);
 }
 
-ShellTreeView::ShellTreeView(HWND parent, BrowserWindow *browser, AppServices *appServices) :
+ShellTreeView::ShellTreeView(HWND parent, Browser *browser, AppServices *appServices) :
 	m_hTreeView(CreateTreeView(parent)),
 	m_browser(browser),
 	m_appServices(appServices),
@@ -91,9 +91,9 @@ ShellTreeView::ShellTreeView(HWND parent, BrowserWindow *browser, AppServices *a
 	AddRootItems();
 
 	m_connections.push_back(m_browser->AddLifecycleStateChangedObserver(
-		[this](BrowserWindow::LifecycleState updatedState)
+		[this](Browser::LifecycleState updatedState)
 		{
-			if (updatedState != BrowserWindow::LifecycleState::Main)
+			if (updatedState != Browser::LifecycleState::Main)
 			{
 				return;
 			}
@@ -578,7 +578,7 @@ void ShellTreeView::OnSelectionChanged(const NMTREEVIEW *eventInfo)
 {
 	using namespace std::chrono_literals;
 
-	if (m_browser->GetLifecycleState() != BrowserWindow::LifecycleState::Main)
+	if (m_browser->GetLifecycleState() != Browser::LifecycleState::Main)
 	{
 		// This class will select an item initially (to ensure that there's always a selected item).
 		// That will take place before the application has finished initializing. That initial
@@ -1490,7 +1490,7 @@ void ShellTreeView::CopySelectedItemToFolder(TransferAction action)
 
 void ShellTreeView::UpdateSelection()
 {
-	if (m_browser->GetLifecycleState() != BrowserWindow::LifecycleState::Main
+	if (m_browser->GetLifecycleState() != Browser::LifecycleState::Main
 		|| !m_config->synchronizeTreeview.get() || !m_config->showFolders.get())
 	{
 		return;

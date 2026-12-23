@@ -5,7 +5,7 @@
 #include "stdafx.h"
 #include "ShellBrowserFactoryImpl.h"
 #include "ShellBrowserImpl.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 
 ShellBrowserFactoryImpl::ShellBrowserFactoryImpl(AppServices *appServices,
 	HINSTANCE resourceInstance) :
@@ -14,7 +14,7 @@ ShellBrowserFactoryImpl::ShellBrowserFactoryImpl(AppServices *appServices,
 {
 }
 
-std::unique_ptr<ShellBrowser> ShellBrowserFactoryImpl::Create(BrowserWindow *browser,
+std::unique_ptr<ShellBrowser> ShellBrowserFactoryImpl::Create(Browser *browser,
 	const PidlAbsolute &initialPidl, const FolderSettings &folderSettings,
 	const FolderColumns *initialColumns)
 {
@@ -22,7 +22,7 @@ std::unique_ptr<ShellBrowser> ShellBrowserFactoryImpl::Create(BrowserWindow *bro
 		m_appServices, m_resourceInstance);
 }
 
-std::unique_ptr<ShellBrowser> ShellBrowserFactoryImpl::CreateFromPreserved(BrowserWindow *browser,
+std::unique_ptr<ShellBrowser> ShellBrowserFactoryImpl::CreateFromPreserved(Browser *browser,
 	const PreservedShellBrowser &preservedShellBrowser)
 {
 	return std::make_unique<ShellBrowserImpl>(preservedShellBrowser, browser, m_appServices,

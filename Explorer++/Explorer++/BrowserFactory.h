@@ -4,13 +4,13 @@
 
 #pragma once
 
-class BrowserWindow;
+class Browser;
 struct WindowStorageData;
 
-class BrowserWindowFactory
+class BrowserFactory
 {
 public:
-	virtual ~BrowserWindowFactory() = default;
+	virtual ~BrowserFactory() = default;
 
-	virtual BrowserWindow *CreateBrowserWindow(const WindowStorageData &storageData) = 0;
+	virtual Browser *CreateBrowser(const WindowStorageData &storageData) = 0;
 };

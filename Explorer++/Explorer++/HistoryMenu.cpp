@@ -7,9 +7,9 @@
 #include "HistoryModel.h"
 
 HistoryMenu::HistoryMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-	HistoryModel *historyModel, BrowserWindow *browserWindow, ShellIconLoader *shellIconLoader,
+	HistoryModel *historyModel, Browser *browser, ShellIconLoader *shellIconLoader,
 	const ResourceLoader *resourceLoader) :
-	ShellItemsMenu(menuView, acceleratorManager, GetHistoryItems(historyModel), browserWindow,
+	ShellItemsMenu(menuView, acceleratorManager, GetHistoryItems(historyModel), browser,
 		shellIconLoader, resourceLoader),
 	m_historyModel(historyModel)
 {

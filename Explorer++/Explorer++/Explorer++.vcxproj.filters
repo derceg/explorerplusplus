@@ -46,7 +46,7 @@
     <ClCompile Include="SearchDialog.cpp">
       <Filter>Dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="Explorer++.cpp">
+    <ClCompile Include="BrowserImpl.cpp">
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="stdafx.cpp">
@@ -646,7 +646,7 @@
     <ClCompile Include="DarkModeColorProvider.cpp">
       <Filter>Theming</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserWindow.cpp">
+    <ClCompile Include="Browser.cpp">
       <Filter>Browser</Filter>
     </ClCompile>
     <ClCompile Include="BrowserCommandController.cpp">
@@ -772,7 +772,7 @@
     <ClCompile Include="SessionRestorer.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserWindowFactoryImpl.cpp">
+    <ClCompile Include="BrowserFactoryImpl.cpp">
       <Filter>Browser</Filter>
     </ClCompile>
     <ClCompile Include="App.cpp">
@@ -996,7 +996,7 @@
     <ClInclude Include="DisplayColoursDialog.h">
       <Filter>Dialogs</Filter>
     </ClInclude>
-    <ClInclude Include="Explorer++.h">
+    <ClInclude Include="BrowserImpl.h">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="FilterDialog.h">
@@ -1725,7 +1725,7 @@
     <ClInclude Include="ScopedBrowserCommandTarget.h">
       <Filter>Browser\Command Handling</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserWindow.h">
+    <ClInclude Include="Browser.h">
       <Filter>Browser</Filter>
     </ClInclude>
     <ClInclude Include="BrowserCommandController.h">
@@ -1905,10 +1905,10 @@
     <ClInclude Include="SessionRestorer.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserWindowFactory.h">
+    <ClInclude Include="BrowserFactory.h">
       <Filter>Browser</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserWindowFactoryImpl.h">
+    <ClInclude Include="BrowserFactoryImpl.h">
       <Filter>Browser</Filter>
     </ClInclude>
     <ClInclude Include="App.h">

@@ -4,8 +4,8 @@
 
 #include "stdafx.h"
 #include "SearchDialog.h"
+#include "Browser.h"
 #include "BrowserList.h"
-#include "BrowserWindow.h"
 #include "DialogConstants.h"
 #include "MainResource.h"
 #include "NoOpMenuHelpTextHost.h"

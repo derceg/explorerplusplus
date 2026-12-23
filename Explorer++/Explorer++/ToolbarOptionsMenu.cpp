@@ -9,8 +9,8 @@
 #include "Bookmarks/BookmarkClipboard.h"
 #include "Bookmarks/BookmarkHelper.h"
 #include "Bookmarks/BookmarkTree.h"
+#include "Browser.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "Config.h"
 #include "MainResource.h"
 #include "MainToolbarView.h"
@@ -19,7 +19,7 @@
 #include "ResourceLoader.h"
 #include "../Helper/ClipboardStore.h"
 
-ToolbarOptionsMenu::ToolbarOptionsMenu(MenuView *menuView, Source source, BrowserWindow *browser,
+ToolbarOptionsMenu::ToolbarOptionsMenu(MenuView *menuView, Source source, Browser *browser,
 	AppServices *appServices) :
 	MenuBase(menuView, appServices->GetAcceleratorManager()),
 	m_browser(browser),

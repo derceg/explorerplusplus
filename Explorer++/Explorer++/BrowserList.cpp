@@ -4,10 +4,10 @@
 
 #include "stdafx.h"
 #include "BrowserList.h"
+#include "Browser.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 
-void BrowserList::AddBrowser(BrowserWindow *browser)
+void BrowserList::AddBrowser(Browser *browser)
 {
 	// Browsers should only be added a single time.
 	auto [itr, didInsert] = m_browsers.insert(browser);
@@ -21,7 +21,7 @@ void BrowserList::AddBrowser(BrowserWindow *browser)
 	browserAddedSignal.m_signal(browser);
 }
 
-void BrowserList::WillRemoveBrowser(BrowserWindow *browser)
+void BrowserList::WillRemoveBrowser(Browser *browser)
 {
 	// The browser should still exist in the list at this point.
 	DCHECK(m_browsers.contains(browser));
@@ -29,7 +29,7 @@ void BrowserList::WillRemoveBrowser(BrowserWindow *browser)
 	willRemoveBrowserSignal.m_signal(browser);
 }
 
-void BrowserList::RemoveBrowser(BrowserWindow *browser)
+void BrowserList::RemoveBrowser(Browser *browser)
 {
 	auto numRemoved = m_browsers.erase(browser);
 	DCHECK_EQ(numRemoved, 1u);
@@ -38,7 +38,7 @@ void BrowserList::RemoveBrowser(BrowserWindow *browser)
 }
 
 // TODO: This should use std::generator once C++23 support is available.
-concurrencpp::generator<BrowserWindow *> BrowserList::GetList() const
+concurrencpp::generator<Browser *> BrowserList::GetList() const
 {
 	for (const auto &browserData : m_browsers)
 	{
@@ -46,7 +46,7 @@ concurrencpp::generator<BrowserWindow *> BrowserList::GetList() const
 	}
 }
 
-BrowserWindow *BrowserList::MaybeGetById(int id) const
+Browser *BrowserList::MaybeGetById(int id) const
 {
 	auto &idIndex = m_browsers.get<ById>();
 	auto itr = idIndex.find(id);
@@ -59,7 +59,7 @@ BrowserWindow *BrowserList::MaybeGetById(int id) const
 	return itr->GetMutableBrowser();
 }
 
-BrowserWindow *BrowserList::GetLastActive() const
+Browser *BrowserList::GetLastActive() const
 {
 	if (m_browsers.empty())
 	{
@@ -70,7 +70,7 @@ BrowserWindow *BrowserList::GetLastActive() const
 	return activeTimeIndex.begin()->GetMutableBrowser();
 }
 
-void BrowserList::SetLastActive(BrowserWindow *browser)
+void BrowserList::SetLastActive(Browser *browser)
 {
 	auto itr = m_browsers.find(browser);
 
@@ -93,16 +93,16 @@ bool BrowserList::IsEmpty() const
 	return m_browsers.empty();
 }
 
-BrowserList::BrowserData::BrowserData(BrowserWindow *browser) : m_browser(browser)
+BrowserList::BrowserData::BrowserData(Browser *browser) : m_browser(browser)
 {
 }
 
-const BrowserWindow *BrowserList::BrowserData::GetBrowser() const
+const Browser *BrowserList::BrowserData::GetBrowser() const
 {
 	return m_browser;
 }
 
-BrowserWindow *BrowserList::BrowserData::GetMutableBrowser() const
+Browser *BrowserList::BrowserData::GetMutableBrowser() const
 {
 	return m_browser;
 }

@@ -5,7 +5,7 @@
 #include "stdafx.h"
 #include "MainRebar.h"
 #include "AppServices.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "Config.h"
 #include "MainRebarView.h"
 #include "PopupMenuView.h"
@@ -14,7 +14,7 @@
 #include <wil/common.h>
 
 MainRebar::MainRebar(MainRebarView *view, const std::vector<BandDefinition> &bandDefinitions,
-	const std::vector<RebarBandStorageData> &storageData, BrowserWindow *browser,
+	const std::vector<RebarBandStorageData> &storageData, Browser *browser,
 	AppServices *appServices) :
 	m_view(view),
 	m_browser(browser),

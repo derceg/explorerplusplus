@@ -4,12 +4,12 @@
 
 #include "stdafx.h"
 #include "ShellItemContextMenuHelper.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "PopupMenuView.h"
 #include "../Helper/ShellHelper.h"
 
 void ShowShellContextMenuForItem(const PidlAbsolute &pidl, HWND ownerWindow, const POINT &ptScreen,
-	ShellItemContextMenu::Flags flags, BrowserWindow *browser,
+	ShellItemContextMenu::Flags flags, Browser *browser,
 	const AcceleratorManager *acceleratorManager, const ResourceLoader *resourceLoader,
 	ShellItemContextMenu::MaybeHandleShellMenuItemCallback maybeHandleShellMenuItemCallback,
 	IUnknown *site)

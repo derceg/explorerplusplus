@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "ShellItemsMenu.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "MenuViewTestApi.h"
 #include "MenuViewTestHelper.h"
 #include "PidlTestHelper.h"
@@ -34,7 +34,7 @@ protected:
 		return pidls;
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	Tab *const m_tab;
 };
 

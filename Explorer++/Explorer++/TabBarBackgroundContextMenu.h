@@ -7,7 +7,7 @@
 #include "MenuBase.h"
 
 class BookmarkTree;
-class BrowserWindow;
+class Browser;
 class MenuView;
 class PlatformContext;
 class ResourceLoader;
@@ -19,7 +19,7 @@ class TabBarBackgroundContextMenu : public MenuBase
 public:
 	TabBarBackgroundContextMenu(MenuView *menuView,
 		const AcceleratorManager *acceleratorManager, TabBar *tabBar, TabRestorer *tabRestorer,
-		BookmarkTree *bookmarkTree, BrowserWindow *browser, const ResourceLoader *resourceLoader,
+		BookmarkTree *bookmarkTree, Browser *browser, const ResourceLoader *resourceLoader,
 		PlatformContext *platformContext);
 
 private:
@@ -28,7 +28,7 @@ private:
 	TabBar *const m_tabBar;
 	TabRestorer *const m_tabRestorer;
 	BookmarkTree *const m_bookmarkTree;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	const ResourceLoader *const m_resourceLoader;
 	PlatformContext *const m_platformContext;
 };

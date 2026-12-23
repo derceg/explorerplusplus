@@ -4,7 +4,7 @@
 
 #include "stdafx.h"
 #include "StatusBar.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "Config.h"
 #include "FmtWrapper.h"
 #include "MainResource.h"
@@ -18,7 +18,7 @@
 #include <wil/common.h>
 #include <format>
 
-StatusBar::StatusBar(StatusBarView *view, const BrowserWindow *browser, const Config *config,
+StatusBar::StatusBar(StatusBarView *view, const Browser *browser, const Config *config,
 	TabEvents *tabEvents, ShellBrowserEvents *shellBrowserEvents,
 	NavigationEvents *navigationEvents, const ResourceLoader *resourceLoader) :
 	m_view(view),

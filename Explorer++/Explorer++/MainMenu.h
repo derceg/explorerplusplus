@@ -13,7 +13,7 @@
 #include <vector>
 
 class AppServices;
-class BrowserWindow;
+class Browser;
 class ClipboardStore;
 struct Config;
 class FeatureList;
@@ -33,26 +33,26 @@ class PluginMenuItemsRegistry;
 class MainMenu : public MenuBase
 {
 public:
-	MainMenu(MenuView *menuView, BrowserWindow *browser, AppServices *appServices);
+	MainMenu(MenuView *menuView, Browser *browser, AppServices *appServices);
 
 private:
-	void BuildMenu(BrowserWindow *browser, AppServices *appServices);
+	void BuildMenu(Browser *browser, AppServices *appServices);
 	void BuildFileMenu(TabRestorer *tabRestorer, const FeatureList *featureList,
 		ShellIconLoader *shellIconLoader);
 	void BuildEditMenu();
 	void BuildSelectionMenu();
-	void BuildViewMenu(BrowserWindow *browser, AppServices *appServices);
+	void BuildViewMenu(Browser *browser, AppServices *appServices);
 	void BuildFilterSubMenu(MenuView *filterMenuView);
 	void BuildActionsMenu();
-	void BuildGoMenu(BrowserWindow *browser, AppServices *appServices);
+	void BuildGoMenu(Browser *browser, AppServices *appServices);
 	void AppendGoMenuItem(MenuView *goMenuView, WORD id, const KNOWNFOLDERID &folderId,
 		ShellIconLoader *shellIconLoader);
 	void AppendGoMenuItem(MenuView *goMenuView, WORD id, const std::wstring &path,
 		ShellIconLoader *shellIconLoader);
 	void AppendGoMenuItem(MenuView *goMenuView, WORD id, const PidlAbsolute &pidl,
 		ShellIconLoader *shellIconLoader);
-	void BuildBookmarksMenu(BrowserWindow *browser, AppServices *appServices);
-	void BuildToolsMenu(BrowserWindow *browser, const FeatureList *featureList,
+	void BuildBookmarksMenu(Browser *browser, AppServices *appServices);
+	void BuildToolsMenu(Browser *browser, const FeatureList *featureList,
 		Plugins::PluginMenuItemsRegistry *pluginMenuItemsRegistry);
 	void BuildWindowMenu();
 	void BuildHelpMenu();
@@ -65,7 +65,7 @@ private:
 	MenuItemCheckedCallback MaybeGetCheckedCallback(WORD id) const;
 	void ExecuteCommand(WORD id);
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	const Config *const m_config;
 	const ClipboardStore *const m_clipboardStore;
 	const ResourceLoader *const m_resourceLoader;

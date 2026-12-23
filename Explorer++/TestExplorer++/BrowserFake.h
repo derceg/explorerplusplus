@@ -4,8 +4,8 @@
 
 #pragma once
 
-#include "BrowserWindow.h"
-#include "BrowserWindowFakeView.h"
+#include "Browser.h"
+#include "BrowserViewFake.h"
 #include "TabBar.h"
 #include "TabBarView.h"
 #include "../Helper/Pidl.h"
@@ -17,16 +17,15 @@ struct Config;
 class ShellBrowserFactory;
 struct WindowStorageData;
 
-class BrowserWindowFake : public BrowserWindow
+class BrowserFake : public Browser
 {
 public:
-	using ClosedCallback = std::function<void(BrowserWindowFake *browser)>;
+	using ClosedCallback = std::function<void(BrowserFake *browser)>;
 
-	BrowserWindowFake(const WindowStorageData &storageData,
-		ShellBrowserFactory *shellBrowserFactory, AppServices *appServices,
-		ClosedCallback closedCallback);
+	BrowserFake(const WindowStorageData &storageData, ShellBrowserFactory *shellBrowserFactory,
+		AppServices *appServices, ClosedCallback closedCallback);
 
-	// BrowserWindow
+	// Browser
 	BrowserView *GetView() override;
 	const BrowserView *GetView() const override;
 	BrowserCommandController *GetCommandController() override;
@@ -47,7 +46,7 @@ public:
 	void TryClose() override;
 	void Close() override;
 
-	using BrowserWindow::SetLifecycleState;
+	using Browser::SetLifecycleState;
 
 	// MenuHelpTextHost
 	void NotifyTopLevelMenuShown() override;
@@ -63,7 +62,7 @@ public:
 
 private:
 	ClosedCallback m_closedCallback;
-	BrowserWindowFakeView m_view;
+	BrowserViewFake m_view;
 	const Config *const m_config;
 	BrowserList *const m_browserList;
 

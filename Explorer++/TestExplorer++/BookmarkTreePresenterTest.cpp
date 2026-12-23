@@ -9,7 +9,7 @@
 #include "Bookmarks/UI//BookmarkTreeViewNode.h"
 #include "Bookmarks/UI/BookmarkTreeViewAdapter.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "CopiedBookmark.h"
 #include "LabelEditHandler.h"
 #include "PidlTestHelper.h"
@@ -76,7 +76,7 @@ protected:
 		}
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 
 	wil::unique_hwnd m_parentWindow;
 

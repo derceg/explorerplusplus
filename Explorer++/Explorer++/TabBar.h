@@ -17,7 +17,7 @@
 #include <unordered_map>
 
 class AppServices;
-class BrowserWindow;
+class Browser;
 struct Config;
 struct NavigateParams;
 class NavigationRequest;
@@ -48,7 +48,7 @@ public:
 		Next
 	};
 
-	TabBar(TabBarView *view, BrowserWindow *browser, ShellBrowserFactory *shellBrowserFactory,
+	TabBar(TabBarView *view, Browser *browser, ShellBrowserFactory *shellBrowserFactory,
 		AppServices *appServices);
 
 	TabBarView *GetView();
@@ -143,7 +143,7 @@ private:
 	void OnDropScrollTimer();
 
 	TabBarView *const m_view;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	ShellBrowserFactory *const m_shellBrowserFactory;
 	AppServices *const m_appServices;
 	TabEvents *const m_tabEvents;

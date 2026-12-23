@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "TabHistoryMenu.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "MenuViewTestApi.h"
 #include "PidlTestHelper.h"
 #include "RootMenuViewTestApi.h"
@@ -25,7 +25,7 @@ protected:
 		NavigateTab(m_tab, L"c:\\fake3");
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	Tab *const m_tab;
 };
 

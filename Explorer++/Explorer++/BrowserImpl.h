@@ -5,10 +5,10 @@
 #pragma once
 
 #include "ApplicationExecutorImpl.h"
+#include "Browser.h"
 #include "BrowserCommandController.h"
 #include "BrowserPane.h"
 #include "BrowserViewImpl.h"
-#include "BrowserWindow.h"
 #include "Tab.h"
 #include "TaskbarTabManager.h"
 #include "WindowStorage.h"
@@ -49,16 +49,16 @@ class ApplicationToolbar;
 
 }
 
-class Explorerplusplus : public BrowserWindow
+class BrowserImpl : public Browser
 {
 public:
-	using ClosedCallback = std::function<void(Explorerplusplus *browser)>;
+	using ClosedCallback = std::function<void(BrowserImpl *browser)>;
 
-	Explorerplusplus(const WindowStorageData &storageData, ShellBrowserFactory *shellBrowserFactory,
+	BrowserImpl(const WindowStorageData &storageData, ShellBrowserFactory *shellBrowserFactory,
 		AppServices *appServices, ClosedCallback closedCallback);
-	~Explorerplusplus();
+	~BrowserImpl();
 
-	// BrowserWindow
+	// Browser
 	BrowserView *GetView() override;
 	const BrowserView *GetView() const override;
 	BrowserCommandController *GetCommandController() override;
@@ -67,8 +67,8 @@ public:
 	TabBar *GetActiveTabBar() override;
 	const TabBar *GetActiveTabBar() const override;
 	Tab *CreateTabFromPreservedTab(const PreservedTab *tab) override;
-	using BrowserWindow::OpenDefaultItem;
-	using BrowserWindow::OpenItem;
+	using Browser::OpenDefaultItem;
+	using Browser::OpenItem;
 	void OpenDefaultItem(OpenFolderDisposition openFolderDisposition) override;
 	void OpenItem(const std::wstring &itemPath,
 		OpenFolderDisposition openFolderDisposition) override;
@@ -112,7 +112,7 @@ private:
 
 	bool ConfirmClose();
 	void BeginShutdown();
-	static concurrencpp::null_result ScheduleFinishShutdown(WeakPtr<Explorerplusplus> self,
+	static concurrencpp::null_result ScheduleFinishShutdown(WeakPtr<BrowserImpl> self,
 		Runtime *runtime);
 	void FinishShutdown();
 
@@ -151,5 +151,5 @@ private:
 
 	TaskbarTabManager m_taskbarTabManager;
 
-	WeakPtrFactory<Explorerplusplus> m_weakPtrFactory{ this };
+	WeakPtrFactory<BrowserImpl> m_weakPtrFactory{ this };
 };

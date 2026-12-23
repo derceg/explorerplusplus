@@ -7,14 +7,14 @@
 #include "TabBarBackingViewDelegate.h"
 
 class AppServices;
-class BrowserWindow;
+class Browser;
 class TabBar;
 class TabBarBackingView;
 
 class TabBarBacking : private TabBarBackingViewDelegate
 {
 public:
-	TabBarBacking(TabBarBackingView *view, BrowserWindow *browser, TabBar *tabBar,
+	TabBarBacking(TabBarBackingView *view, Browser *browser, TabBar *tabBar,
 		AppServices *appServices);
 
 private:
@@ -23,7 +23,7 @@ private:
 	void OnShowContextMenu(const POINT &ptScreen) override;
 
 	TabBarBackingView *const m_view;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	TabBar *const m_tabBar;
 	AppServices *const m_appServices;
 };

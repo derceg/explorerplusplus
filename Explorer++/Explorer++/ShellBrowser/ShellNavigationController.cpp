@@ -4,7 +4,7 @@
 
 #include "stdafx.h"
 #include "ShellNavigationController.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "NavigationEvents.h"
 #include "NavigationManager.h"
 #include "NavigationRequest.h"
@@ -12,8 +12,8 @@
 #include "../Helper/ShellHelper.h"
 
 ShellNavigationController::ShellNavigationController(const ShellBrowser *shellBrowser,
-	BrowserWindow *browser, NavigationManager *navigationManager,
-	NavigationEvents *navigationEvents, const PidlAbsolute &initialPidl) :
+	Browser *browser, NavigationManager *navigationManager, NavigationEvents *navigationEvents,
+	const PidlAbsolute &initialPidl) :
 	m_browser(browser),
 	m_navigationManager(navigationManager)
 {
@@ -24,8 +24,7 @@ ShellNavigationController::ShellNavigationController(const ShellBrowser *shellBr
 }
 
 ShellNavigationController::ShellNavigationController(const ShellBrowser *shellBrowser,
-	BrowserWindow *browser, NavigationManager *navigationManager,
-	NavigationEvents *navigationEvents,
+	Browser *browser, NavigationManager *navigationManager, NavigationEvents *navigationEvents,
 	const std::vector<std::unique_ptr<PreservedHistoryEntry>> &preservedEntries, int currentEntry) :
 	NavigationController(CopyPreservedHistoryEntries(preservedEntries), currentEntry),
 	m_browser(browser),

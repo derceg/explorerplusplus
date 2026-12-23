@@ -13,7 +13,7 @@
 #include <concurrencpp/concurrencpp.h>
 #include <chrono>
 
-class BrowserWindow;
+class Browser;
 
 // Maintains an unordered list of top-level browser windows. The last active browser window can also
 // be retrieved.
@@ -23,22 +23,22 @@ public:
 	// Note that the browser window should be in a fully constructed state when passed to both of
 	// these functions. That is, AddBrowser() shouldn't be called until the window is completely
 	// constructed and RemoveBrowser() should be called before the window destruction begins.
-	void AddBrowser(BrowserWindow *browser);
-	void RemoveBrowser(BrowserWindow *browser);
+	void AddBrowser(Browser *browser);
+	void RemoveBrowser(Browser *browser);
 
-	void WillRemoveBrowser(BrowserWindow *browser);
+	void WillRemoveBrowser(Browser *browser);
 
-	concurrencpp::generator<BrowserWindow *> GetList() const;
-	BrowserWindow *MaybeGetById(int id) const;
-	BrowserWindow *GetLastActive() const;
-	void SetLastActive(BrowserWindow *browser);
+	concurrencpp::generator<Browser *> GetList() const;
+	Browser *MaybeGetById(int id) const;
+	Browser *GetLastActive() const;
+	void SetLastActive(Browser *browser);
 	size_t GetSize() const;
 	bool IsEmpty() const;
 
 	// Signals
-	SignalWrapper<BrowserList, void(BrowserWindow *browser)> browserAddedSignal;
-	SignalWrapper<BrowserList, void(BrowserWindow *browser)> willRemoveBrowserSignal;
-	SignalWrapper<BrowserList, void(BrowserWindow *browser)> browserRemovedSignal;
+	SignalWrapper<BrowserList, void(Browser *browser)> browserAddedSignal;
+	SignalWrapper<BrowserList, void(Browser *browser)> willRemoveBrowserSignal;
+	SignalWrapper<BrowserList, void(Browser *browser)> browserRemovedSignal;
 
 private:
 	class BrowserData
@@ -46,15 +46,15 @@ private:
 	public:
 		using Clock = std::chrono::steady_clock;
 
-		BrowserData(BrowserWindow *browser);
+		BrowserData(Browser *browser);
 
-		const BrowserWindow *GetBrowser() const;
-		BrowserWindow *GetMutableBrowser() const;
+		const Browser *GetBrowser() const;
+		Browser *GetMutableBrowser() const;
 		Clock::time_point GetLastActiveTime() const;
 		void UpdateLastActiveTime();
 
 	private:
-		BrowserWindow *const m_browser;
+		Browser *const m_browser;
 		Clock::time_point m_lastActiveTime;
 	};
 
@@ -82,7 +82,7 @@ private:
 			// A non-sorted index of unique browsers.
 			boost::multi_index::hashed_unique<
 				boost::multi_index::tag<ByBrowser>,
-				boost::multi_index::const_mem_fun<BrowserData, const BrowserWindow *, &BrowserData::GetBrowser>
+				boost::multi_index::const_mem_fun<BrowserData, const Browser *, &BrowserData::GetBrowser>
 			>,
 			// A non-sorted index of browsers, based on their unique ID.
 			boost::multi_index::hashed_unique<

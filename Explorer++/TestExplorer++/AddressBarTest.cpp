@@ -7,7 +7,7 @@
 #include "AddressBarView.h"
 #include "AddressBarViewTestApi.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellNavigationController.h"
@@ -33,7 +33,7 @@ protected:
 	{
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	std::unique_ptr<AddressBarView> m_addressBarView;
 	std::unique_ptr<AddressBar> m_addressBar;
 	std::unique_ptr<AddressBarViewTestApi> m_addressBarViewTestApi;

@@ -5,7 +5,7 @@
 #include "stdafx.h"
 #include "TabBar.h"
 #include "AppServices.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "Config.h"
 #include "IconFetcher.h"
 #include "PopupMenuView.h"
@@ -175,7 +175,7 @@ private:
 
 }
 
-TabBar::TabBar(TabBarView *view, BrowserWindow *browser, ShellBrowserFactory *shellBrowserFactory,
+TabBar::TabBar(TabBarView *view, Browser *browser, ShellBrowserFactory *shellBrowserFactory,
 	AppServices *appServices) :
 	m_view(view),
 	m_browser(browser),

@@ -4,8 +4,8 @@
 
 #pragma once
 
+#include "Browser.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "DisplayWindowView.h"
 #include "LayoutDefaults.h"
 #include "Literals.h"
@@ -68,7 +68,7 @@ public:
 		int displayWindowHeight = LayoutDefaults::DEFAULT_DISPLAY_WINDOW_HEIGHT;
 	};
 
-	BrowserViewImpl(BrowserWindow *browser, const RECT &bounds, const PanelSizes &layoutSizes,
+	BrowserViewImpl(Browser *browser, const RECT &bounds, const PanelSizes &layoutSizes,
 		AppServices *appServices);
 	~BrowserViewImpl();
 
@@ -145,7 +145,7 @@ private:
 	std::optional<int> MaybeGetCommandForAppCommand(UINT appCommand);
 	void OnDpiChanged(const RECT *updatedWindowRect);
 
-	void OnBrowserLifecycleStateChanged(BrowserWindow::LifecycleState updatedState);
+	void OnBrowserLifecycleStateChanged(Browser::LifecycleState updatedState);
 	void UpdateWindowText();
 	void OnTabSelected(const Tab &tab, const Tab *optPreviousTab);
 
@@ -157,7 +157,7 @@ private:
 
 	PanelSizes m_panelSizes;
 	const WindowSubclass m_subclass;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	AppController *const m_appController;
 	const Runtime *const m_runtime;
 	const Config *const m_config;

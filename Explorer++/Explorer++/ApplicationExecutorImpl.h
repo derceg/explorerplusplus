@@ -7,7 +7,7 @@
 #include "ApplicationExecutor.h"
 #include <string>
 
-class BrowserWindow;
+class Browser;
 
 namespace Applications
 {
@@ -22,12 +22,12 @@ public:
 	// ensures that the overload is directly visible to users of this class.
 	using ApplicationExecutor::Execute;
 
-	ApplicationExecutorImpl(BrowserWindow *browser);
+	ApplicationExecutorImpl(Browser *browser);
 
 	void Execute(const Application *application, std::wstring extraParameters) override;
 
 private:
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 };
 
 }

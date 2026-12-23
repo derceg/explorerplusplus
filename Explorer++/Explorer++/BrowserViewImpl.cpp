@@ -39,7 +39,7 @@
 #include "../Helper/WindowLayoutBatch.h"
 #include <ranges>
 
-BrowserViewImpl::BrowserViewImpl(BrowserWindow *browser, const RECT &bounds,
+BrowserViewImpl::BrowserViewImpl(Browser *browser, const RECT &bounds,
 	const PanelSizes &layoutSizes, AppServices *appServices) :
 	BrowserView(CreateBrowserWindow(bounds)),
 	m_panelSizes(layoutSizes),
@@ -356,9 +356,9 @@ LRESULT BrowserViewImpl::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 	// That method will then dispatch non-queued messages, with WM_CLOSE being one such message.
 	//
 	// That's an issue, as it means if a WM_CLOSE message is in the message queue when a COM method
-	// is called, the WM_CLOSE message could be processed, the main window destroyed and
-	// Explorerplusplus instance deleted, all within the call to the COM method. Once the COM method
-	// returns, the application isn't going to be in a valid state and will crash.
+	// is called, the WM_CLOSE message could be processed, the main window destroyed and BrowserImpl
+	// instance deleted, all within the call to the COM method. Once the COM method returns, the
+	// application isn't going to be in a valid state and will crash.
 	//
 	// PeekMessage() won't, however, dispatch posted (i.e. queued) messages. So the message that's
 	// posted here will only be processed in the normal message loop. If a COM modal loop is
@@ -439,7 +439,7 @@ void BrowserViewImpl::UpdateLayout()
 {
 	m_layoutRequired = false;
 
-	if (m_browser->GetLifecycleState() != BrowserWindow::LifecycleState::Main)
+	if (m_browser->GetLifecycleState() != Browser::LifecycleState::Main)
 	{
 		return;
 	}
@@ -625,9 +625,9 @@ void BrowserViewImpl::OnDpiChanged(const RECT *updatedWindowRect)
 		SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
-void BrowserViewImpl::OnBrowserLifecycleStateChanged(BrowserWindow::LifecycleState updatedState)
+void BrowserViewImpl::OnBrowserLifecycleStateChanged(Browser::LifecycleState updatedState)
 {
-	if (updatedState == BrowserWindow::LifecycleState::Main)
+	if (updatedState == Browser::LifecycleState::Main)
 	{
 		m_themeWindowTracker =
 			std::make_unique<ThemeWindowTracker>(GetHWND(), m_windowThemeManager);
@@ -639,7 +639,7 @@ void BrowserViewImpl::OnBrowserLifecycleStateChanged(BrowserWindow::LifecycleSta
 
 void BrowserViewImpl::UpdateWindowText()
 {
-	if (m_browser->GetLifecycleState() != BrowserWindow::LifecycleState::Main)
+	if (m_browser->GetLifecycleState() != Browser::LifecycleState::Main)
 	{
 		return;
 	}

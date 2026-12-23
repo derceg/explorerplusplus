@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "EventScope.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include <gtest/gtest.h>
 
 class EventScopeTest : public BrowserTestBase
@@ -20,11 +20,11 @@ protected:
 	{
 	}
 
-	BrowserWindowFake *const m_browser1;
+	BrowserFake *const m_browser1;
 	Tab *const m_tab1;
 	Tab *const m_tab2;
 
-	BrowserWindowFake *const m_browser2;
+	BrowserFake *const m_browser2;
 	Tab *const m_tab3;
 };
 

@@ -4,7 +4,7 @@
 
 #include "pch.h"
 #include "BrowserList.h"
-#include "BrowserWindowMock.h"
+#include "BrowserMock.h"
 #include "GeneratorTestHelper.h"
 #include <gtest/gtest.h>
 
@@ -20,7 +20,7 @@ TEST_F(BrowserListTest, IsEmpty)
 {
 	EXPECT_TRUE(m_browserList.IsEmpty());
 
-	BrowserWindowMock browser;
+	BrowserMock browser;
 	m_browserList.AddBrowser(&browser);
 	EXPECT_FALSE(m_browserList.IsEmpty());
 
@@ -30,11 +30,11 @@ TEST_F(BrowserListTest, IsEmpty)
 
 TEST_F(BrowserListTest, AddRemoveBrowser)
 {
-	BrowserWindowMock browser1;
+	BrowserMock browser1;
 	m_browserList.AddBrowser(&browser1);
 	EXPECT_THAT(GeneratorToVector(m_browserList.GetList()), UnorderedElementsAre(&browser1));
 
-	BrowserWindowMock browser2;
+	BrowserMock browser2;
 	m_browserList.AddBrowser(&browser2);
 	EXPECT_THAT(GeneratorToVector(m_browserList.GetList()),
 		UnorderedElementsAre(&browser1, &browser2));
@@ -48,25 +48,25 @@ TEST_F(BrowserListTest, AddRemoveBrowser)
 
 TEST_F(BrowserListTest, AddedSignal)
 {
-	MockFunction<void(BrowserWindow *)> callback;
+	MockFunction<void(Browser *)> callback;
 	m_browserList.browserAddedSignal.AddObserver(callback.AsStdFunction());
 
-	BrowserWindowMock browser1;
+	BrowserMock browser1;
 	EXPECT_CALL(callback, Call(&browser1));
 	m_browserList.AddBrowser(&browser1);
 
-	BrowserWindowMock browser2;
+	BrowserMock browser2;
 	EXPECT_CALL(callback, Call(&browser2));
 	m_browserList.AddBrowser(&browser2);
 }
 
 TEST_F(BrowserListTest, RemovedSignal)
 {
-	MockFunction<void(BrowserWindow *)> callback;
+	MockFunction<void(Browser *)> callback;
 	m_browserList.browserRemovedSignal.AddObserver(callback.AsStdFunction());
 
-	BrowserWindowMock browser1;
-	BrowserWindowMock browser2;
+	BrowserMock browser1;
+	BrowserMock browser2;
 	m_browserList.AddBrowser(&browser1);
 	m_browserList.AddBrowser(&browser2);
 
@@ -81,11 +81,11 @@ TEST_F(BrowserListTest, RemovedSignal)
 
 TEST_F(BrowserListTest, WillRemoveSignal)
 {
-	MockFunction<void(BrowserWindow *)> callback;
+	MockFunction<void(Browser *)> callback;
 	m_browserList.willRemoveBrowserSignal.AddObserver(callback.AsStdFunction());
 
-	BrowserWindowMock browser1;
-	BrowserWindowMock browser2;
+	BrowserMock browser1;
+	BrowserMock browser2;
 	m_browserList.AddBrowser(&browser1);
 	m_browserList.AddBrowser(&browser2);
 
@@ -102,9 +102,9 @@ TEST_F(BrowserListTest, LastActive)
 {
 	EXPECT_THAT(m_browserList.GetLastActive(), IsNull());
 
-	BrowserWindowMock browser1;
-	BrowserWindowMock browser2;
-	BrowserWindowMock browser3;
+	BrowserMock browser1;
+	BrowserMock browser2;
+	BrowserMock browser3;
 	m_browserList.AddBrowser(&browser1);
 	m_browserList.AddBrowser(&browser2);
 	m_browserList.AddBrowser(&browser3);
@@ -124,7 +124,7 @@ TEST_F(BrowserListTest, LastActive)
 	m_browserList.RemoveBrowser(&browser1);
 	EXPECT_EQ(m_browserList.GetLastActive(), &browser3);
 
-	BrowserWindowMock browser4;
+	BrowserMock browser4;
 	browser4.GetView()->SetActive(true);
 	m_browserList.AddBrowser(&browser4);
 	EXPECT_EQ(m_browserList.GetLastActive(), &browser4);
@@ -132,8 +132,8 @@ TEST_F(BrowserListTest, LastActive)
 
 TEST_F(BrowserListTest, MaybeGetById)
 {
-	BrowserWindowMock browser1;
-	BrowserWindowMock browser2;
+	BrowserMock browser1;
+	BrowserMock browser2;
 	m_browserList.AddBrowser(&browser1);
 	m_browserList.AddBrowser(&browser2);
 
@@ -151,11 +151,11 @@ TEST_F(BrowserListTest, GetSize)
 {
 	EXPECT_EQ(m_browserList.GetSize(), 0u);
 
-	BrowserWindowMock browser1;
+	BrowserMock browser1;
 	m_browserList.AddBrowser(&browser1);
 	EXPECT_EQ(m_browserList.GetSize(), 1u);
 
-	BrowserWindowMock browser2;
+	BrowserMock browser2;
 	m_browserList.AddBrowser(&browser2);
 	EXPECT_EQ(m_browserList.GetSize(), 2u);
 

@@ -6,7 +6,7 @@
 #include "BrowserCommandTargetManager.h"
 #include "BrowserCommandTargetFake.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
@@ -21,7 +21,7 @@ protected:
 	{
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	BrowserCommandTargetManager *const m_targetManager;
 };
 
@@ -56,7 +56,7 @@ TEST_F(BrowserCommandTargetManagerTest, ChangeSignal)
 		EXPECT_CALL(changeCallback, Call());
 	}
 
-	m_browser->SetLifecycleState(BrowserWindow::LifecycleState::Main);
+	m_browser->SetLifecycleState(Browser::LifecycleState::Main);
 
 	BrowserCommandTargetFake target;
 	m_targetManager->SetCurrentTarget(&target);
@@ -82,14 +82,14 @@ TEST_F(BrowserCommandTargetManagerTest, ChangeSignalOutsideOfMainLifecycle)
 	m_targetManager->SetCurrentTarget(&target);
 	check.Call(1);
 
-	m_browser->SetLifecycleState(BrowserWindow::LifecycleState::Main);
+	m_browser->SetLifecycleState(Browser::LifecycleState::Main);
 
 	// This is the only call that occurs during the main lifetime of the browser, so it's the only
 	// one that should trigger a change notification.
 	m_targetManager->ClearCurrentTarget();
 	check.Call(2);
 
-	m_browser->SetLifecycleState(BrowserWindow::LifecycleState::WillClose);
+	m_browser->SetLifecycleState(Browser::LifecycleState::WillClose);
 
 	m_targetManager->SetCurrentTarget(&target);
 }

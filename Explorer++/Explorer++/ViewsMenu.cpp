@@ -4,7 +4,7 @@
 
 #include "stdafx.h"
 #include "ViewsMenu.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "MenuView.h"
 #include "ResourceLoader.h"
 #include "ShellBrowser/ShellBrowser.h"
@@ -12,7 +12,7 @@
 #include "ViewModeHelper.h"
 
 ViewsMenu::ViewsMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-	BrowserWindow *browser, const ResourceLoader *resourceLoader) :
+	Browser *browser, const ResourceLoader *resourceLoader) :
 	MenuBase(menuView, acceleratorManager),
 	m_browser(browser)
 {

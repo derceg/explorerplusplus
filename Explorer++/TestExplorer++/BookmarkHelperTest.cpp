@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "Bookmarks/BookmarkHelper.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include "../Helper/ShellHelper.h"
 #include <boost/range/combine.hpp>

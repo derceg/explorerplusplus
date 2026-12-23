@@ -6,7 +6,7 @@
 
 #include "MenuBase.h"
 
-class BrowserWindow;
+class Browser;
 struct Config;
 class ResourceLoader;
 
@@ -14,12 +14,12 @@ class DisplayWindowContextMenu : public MenuBase
 {
 public:
 	DisplayWindowContextMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-		BrowserWindow *browser, Config *config, const ResourceLoader *resourceLoader);
+		Browser *browser, Config *config, const ResourceLoader *resourceLoader);
 
 private:
 	void BuildMenu(const ResourceLoader *resourceLoader);
 	void OnChangeColors();
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	Config *const m_config;
 };

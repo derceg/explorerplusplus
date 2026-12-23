@@ -4,8 +4,8 @@
 
 #include "stdafx.h"
 #include "Plugins/TabsApi/TabsApi.h"
+#include "Browser.h"
 #include "BrowserList.h"
-#include "BrowserWindow.h"
 #include "Config.h"
 #include "Plugins/TabsApi/TabProperties.h"
 #include "ShellBrowser/FolderSettings.h"
@@ -144,7 +144,7 @@ int Plugins::TabsApi::Create(sol::table createProperties)
 }
 
 void Plugins::TabsApi::ExtractTabPropertiesForCreation(sol::table createProperties,
-	TabSettings &tabSettings, BrowserWindow *targetBrowser)
+	TabSettings &tabSettings, Browser *targetBrowser)
 {
 	sol::optional<std::wstring> name = createProperties[TabConstants::NAME];
 

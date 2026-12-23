@@ -8,7 +8,7 @@
 #include <boost/signals2.hpp>
 #include <vector>
 
-class BrowserWindow;
+class Browser;
 class ResourceLoader;
 class ShellBrowser;
 enum class SortDirection;
@@ -32,7 +32,7 @@ public:
 	};
 
 	SortGroupMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-		BrowserWindow *browser, Mode mode, const ResourceLoader *resourceLoader);
+		Browser *browser, Mode mode, const ResourceLoader *resourceLoader);
 
 private:
 	void OnPopupWillShow();
@@ -55,7 +55,7 @@ private:
 	ShellBrowser *GetActiveShellBrowser();
 	const ShellBrowser *GetActiveShellBrowser() const;
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	const Mode m_mode;
 	const ResourceLoader *const m_resourceLoader;
 	std::vector<boost::signals2::scoped_connection> m_connections;

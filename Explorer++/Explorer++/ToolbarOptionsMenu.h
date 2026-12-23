@@ -8,7 +8,7 @@
 #include "MenuBase.h"
 
 class AppServices;
-class BrowserWindow;
+class Browser;
 struct Config;
 class ResourceLoader;
 
@@ -28,7 +28,7 @@ public:
 		Other
 	};
 
-	ToolbarOptionsMenu(MenuView *menuView, Source source, BrowserWindow *browser,
+	ToolbarOptionsMenu(MenuView *menuView, Source source, Browser *browser,
 		AppServices *appServices);
 
 private:
@@ -39,7 +39,7 @@ private:
 	void OnPasteBookmark();
 	void OnNewApplication();
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	AppServices *const m_appServices;
 	Config *const m_config;
 };

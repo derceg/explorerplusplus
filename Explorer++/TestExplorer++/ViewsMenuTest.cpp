@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "ViewsMenu.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "MenuViewTestApi.h"
 #include "MenuViewTestHelper.h"
 #include "RootMenuViewTestApi.h"
@@ -39,7 +39,7 @@ protected:
 		}
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	Tab *const m_tab;
 };
 

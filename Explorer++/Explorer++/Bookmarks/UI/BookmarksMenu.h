@@ -12,7 +12,7 @@
 class BookmarkIconManager;
 class BookmarkItem;
 class BookmarkTree;
-class BrowserWindow;
+class Browser;
 class PlatformContext;
 class ResourceLoader;
 
@@ -25,7 +25,7 @@ public:
 	// folder. That is, the predicate doesn't apply recursively.
 	BookmarksMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
 		BookmarkTree *bookmarkTree, BookmarkItem *bookmarkFolder,
-		BookmarkIconManager *bookmarkIconManager, BrowserWindow *browser,
+		BookmarkIconManager *bookmarkIconManager, Browser *browser,
 		PlatformContext *platformContext, const ResourceLoader *resourceLoader,
 		IncludePredicate includePredicate = {});
 
@@ -55,7 +55,7 @@ private:
 
 	BookmarkTree *const m_bookmarkTree;
 	BookmarkIconManager *const m_bookmarkIconManager;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	PlatformContext *const m_platformContext;
 	const ResourceLoader *const m_resourceLoader;
 };

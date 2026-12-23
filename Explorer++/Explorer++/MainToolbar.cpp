@@ -124,7 +124,7 @@ UINT GetCommandIdForButton(MainToolbarButtonId buttonId);
 class MainToolbarButton : public ToolbarButton
 {
 public:
-	MainToolbarButton(MainToolbarButtonId buttonId, int imageIndex, BrowserWindow *browser,
+	MainToolbarButton(MainToolbarButtonId buttonId, int imageIndex, Browser *browser,
 		const ResourceLoader *resourceLoader) :
 		ToolbarButton(std::bind(&MainToolbarButton::OnClicked, this)),
 		m_buttonId(buttonId),
@@ -169,7 +169,7 @@ public:
 
 protected:
 	const MainToolbarButtonId m_buttonId;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	const ResourceLoader *const m_resourceLoader;
 
 private:
@@ -192,7 +192,7 @@ public:
 		Forward
 	};
 
-	MainToolbarHistoryButton(HistoryType historyType, int imageIndex, BrowserWindow *browser,
+	MainToolbarHistoryButton(HistoryType historyType, int imageIndex, Browser *browser,
 		const AcceleratorManager *acceleratorManager, ShellIconLoader *shellIconLoader,
 		const ResourceLoader *resourceLoader) :
 		MainToolbarButton(historyType == HistoryType::Back ? MainToolbarButtonId::Back
@@ -274,7 +274,7 @@ private:
 class MainToolbarUpButton : public MainToolbarButton
 {
 public:
-	MainToolbarUpButton(int imageIndex, BrowserWindow *browser,
+	MainToolbarUpButton(int imageIndex, Browser *browser,
 		const AcceleratorManager *acceleratorManager, ShellIconLoader *shellIconLoader,
 		const ResourceLoader *resourceLoader) :
 		MainToolbarButton(MainToolbarButtonId::Up, imageIndex, browser, resourceLoader),
@@ -348,7 +348,7 @@ private:
 class MainToolbarFoldersButton : public MainToolbarButton
 {
 public:
-	MainToolbarFoldersButton(int imageIndex, BrowserWindow *browser, const Config *config,
+	MainToolbarFoldersButton(int imageIndex, Browser *browser, const Config *config,
 		const ResourceLoader *resourceLoader) :
 		MainToolbarButton(MainToolbarButtonId::Folders, imageIndex, browser, resourceLoader),
 		m_config(config)
@@ -380,7 +380,7 @@ private:
 class MainToolbarViewsButton : public MainToolbarButton
 {
 public:
-	MainToolbarViewsButton(int imageIndex, BrowserWindow *browser,
+	MainToolbarViewsButton(int imageIndex, Browser *browser,
 		const AcceleratorManager *acceleratorManager, const ResourceLoader *resourceLoader) :
 		MainToolbarButton(MainToolbarButtonId::Views, imageIndex, browser, resourceLoader),
 		m_acceleratorManager(acceleratorManager)
@@ -408,7 +408,7 @@ private:
 }
 
 MainToolbar::MainToolbar(MainToolbarView *view,
-	const std::optional<MainToolbarLayout> &initialLayout, BrowserWindow *browser,
+	const std::optional<MainToolbarLayout> &initialLayout, Browser *browser,
 	AppServices *appServices, ShellIconLoader *shellIconLoader) :
 	ToolbarBase(view, browser, appServices->GetAcceleratorManager()),
 	m_view(view),
@@ -598,9 +598,9 @@ std::vector<MainToolbarButtonId> MainToolbar::GetDefaultButtons() const
 	return { std::begin(DEFAULT_TOOLBAR_BUTTONS), std::end(DEFAULT_TOOLBAR_BUTTONS) };
 }
 
-void MainToolbar::OnBrowserLifecycleStateChanged(BrowserWindow::LifecycleState updatedState)
+void MainToolbar::OnBrowserLifecycleStateChanged(Browser::LifecycleState updatedState)
 {
-	if (updatedState == BrowserWindow::LifecycleState::Main)
+	if (updatedState == Browser::LifecycleState::Main)
 	{
 		UpdateToolbarButtonStates();
 	}
@@ -615,7 +615,7 @@ void MainToolbar::OnUseLargeToolbarIconsUpdated(BOOL newValue)
 
 void MainToolbar::UpdateToolbarButtonStates()
 {
-	if (m_browser->GetLifecycleState() != BrowserWindow::LifecycleState::Main)
+	if (m_browser->GetLifecycleState() != Browser::LifecycleState::Main)
 	{
 		return;
 	}
@@ -633,7 +633,7 @@ void MainToolbar::UpdateToolbarButtonStates()
 
 void MainToolbar::OnClipboardUpdate()
 {
-	if (m_browser->GetLifecycleState() != BrowserWindow::LifecycleState::Main)
+	if (m_browser->GetLifecycleState() != Browser::LifecycleState::Main)
 	{
 		return;
 	}

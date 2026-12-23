@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "MainToolbar.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "MainToolbarView.h"
 
 class MainToolbarTest : public BrowserTestBase
@@ -15,7 +15,7 @@ protected:
 	{
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 };
 
 TEST_F(MainToolbarTest, GetLayoutForStorage)

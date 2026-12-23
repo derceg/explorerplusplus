@@ -4,17 +4,17 @@
 
 #include "stdafx.h"
 #include "TabParentItemsMenu.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellNavigationController.h"
 #include "../Helper/ShellHelper.h"
 
 TabParentItemsMenu::TabParentItemsMenu(MenuView *menuView,
-	const AcceleratorManager *acceleratorManager, BrowserWindow *browserWindow,
+	const AcceleratorManager *acceleratorManager, Browser *browser,
 	ShellIconLoader *shellIconLoader, const ResourceLoader *resourceLoader) :
 	ShellItemsMenu(menuView, acceleratorManager,
-		GetParentPidlCollection(browserWindow->GetActiveShellBrowser()), browserWindow,
-		shellIconLoader, resourceLoader)
+		GetParentPidlCollection(browser->GetActiveShellBrowser()), browser, shellIconLoader,
+		resourceLoader)
 {
 }
 

@@ -7,7 +7,7 @@
 #include "MenuBase.h"
 #include "MenuItemCallbacks.h"
 
-class BrowserWindow;
+class Browser;
 class PidlAbsolute;
 class ResourceLoader;
 class ShellIconLoader;
@@ -19,7 +19,7 @@ class ShellItemsMenu : public MenuBase
 {
 public:
 	ShellItemsMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-		const std::vector<PidlAbsolute> &pidls, BrowserWindow *browser,
+		const std::vector<PidlAbsolute> &pidls, Browser *browser,
 		ShellIconLoader *shellIconLoader, const ResourceLoader *resourceLoader);
 
 	void RebuildMenu(const std::vector<PidlAbsolute> &pidls);
@@ -32,7 +32,7 @@ private:
 	void OnItemRightClicked(const PidlAbsolute &pidl, const POINT &ptScreen);
 	MenuDragAction OnItemDragged(const PidlAbsolute &pidl);
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	ShellIconLoader *const m_shellIconLoader;
 	const ResourceLoader *const m_resourceLoader;
 };

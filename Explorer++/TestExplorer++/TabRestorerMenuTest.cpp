@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "TabRestorerMenu.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "MenuViewTestHelper.h"
 #include "RootMenuViewTestApi.h"
 #include "TestMenuView.h"

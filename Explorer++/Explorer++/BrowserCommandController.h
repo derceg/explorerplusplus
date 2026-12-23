@@ -10,14 +10,14 @@
 #include <boost/core/noncopyable.hpp>
 
 class AppServices;
-class BrowserWindow;
+class Browser;
 struct Config;
 class ShellBrowser;
 
 class BrowserCommandController : private boost::noncopyable
 {
 public:
-	BrowserCommandController(BrowserWindow *browser, AppServices *appServices);
+	BrowserCommandController(Browser *browser, AppServices *appServices);
 
 	bool IsCommandEnabled(int command) const;
 	void ExecuteCommand(int command,
@@ -68,7 +68,7 @@ private:
 	ShellBrowser *GetActiveShellBrowser();
 	const ShellBrowser *GetActiveShellBrowser() const;
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	AppServices *const m_appServices;
 	Config *const m_config;
 };

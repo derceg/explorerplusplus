@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "TabContextMenu.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "MainResource.h"
 #include "PidlTestHelper.h"
 #include "RootMenuViewTestApi.h"
@@ -44,7 +44,7 @@ protected:
 		EXPECT_EQ(currentEntry->GetPidl(), snapshot.pidl);
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	TabBar *const m_tabBar;
 };
 

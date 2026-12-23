@@ -9,7 +9,7 @@
 #include "AppServices.h"
 #include "ApplicationModel.h"
 #include "BrowserList.h"
-#include "BrowserWindowFactoryImpl.h"
+#include "BrowserFactoryImpl.h"
 #include "CommandLine.h"
 #include "Config.h"
 #include "DarkModeManagerImpl.h"
@@ -117,7 +117,7 @@ private:
 	ShellIconLoaderImpl m_shellIconLoader;
 	BrowserList m_browserList;
 	std::unique_ptr<ShellBrowserFactoryImpl> m_shellBrowserFactory;
-	std::unique_ptr<BrowserWindowFactoryImpl> m_browserWindowFactory;
+	std::unique_ptr<BrowserFactoryImpl> m_browserFactory;
 	ModelessDialogList m_modelessDialogList;
 	std::unique_ptr<BookmarkTree> m_bookmarkTree;
 	std::unique_ptr<ColorRuleModel> m_colorRuleModel;

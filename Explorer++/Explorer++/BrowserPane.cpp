@@ -6,7 +6,7 @@
 #include "BrowserPane.h"
 #include "AppServices.h"
 
-BrowserPane::BrowserPane(ViewBase *parent, BrowserWindow *browser,
+BrowserPane::BrowserPane(ViewBase *parent, Browser *browser,
 	ShellBrowserFactory *shellBrowserFactory, AppServices *appServices) :
 	m_view(parent, appServices->GetThemeManager(), appServices->GetConfig(),
 		appServices->GetResourceLoader()),

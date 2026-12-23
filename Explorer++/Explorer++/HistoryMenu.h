@@ -13,7 +13,7 @@ class HistoryMenu : public ShellItemsMenu
 {
 public:
 	HistoryMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-		HistoryModel *historyModel, BrowserWindow *browserWindow, ShellIconLoader *shellIconLoader,
+		HistoryModel *historyModel, Browser *browser, ShellIconLoader *shellIconLoader,
 		const ResourceLoader *resourceLoader);
 
 private:

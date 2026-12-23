@@ -6,7 +6,7 @@
 
 #include "MenuBase.h"
 
-class BrowserWindow;
+class Browser;
 class HistoryEntry;
 class ShellBrowser;
 class ShellIconLoader;
@@ -25,7 +25,7 @@ public:
 	};
 
 	TabHistoryMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-		BrowserWindow *browserWindow, ShellIconLoader *shellIconLoader, MenuType type);
+		Browser *browser, ShellIconLoader *shellIconLoader, MenuType type);
 
 private:
 	void BuildMenu(ShellIconLoader *shellIconLoader, MenuType type);
@@ -34,5 +34,5 @@ private:
 		bool isShiftKeyDown);
 	ShellBrowser *GetShellBrowser() const;
 
-	BrowserWindow *m_browserWindow = nullptr;
+	Browser *m_browser = nullptr;
 };

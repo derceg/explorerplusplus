@@ -4,7 +4,7 @@
 
 #include "stdafx.h"
 #include "DrivesToolbar.h"
-#include "BrowserWindow.h"
+#include "Browser.h"
 #include "DriveModel.h"
 #include "DrivesToolbarView.h"
 #include "NavigationHelper.h"
@@ -63,9 +63,8 @@ private:
 
 }
 
-DrivesToolbar::DrivesToolbar(DrivesToolbarView *view, DriveModel *driveModel,
-	BrowserWindow *browser, const AcceleratorManager *acceleratorManager,
-	const ResourceLoader *resourceLoader) :
+DrivesToolbar::DrivesToolbar(DrivesToolbarView *view, DriveModel *driveModel, Browser *browser,
+	const AcceleratorManager *acceleratorManager, const ResourceLoader *resourceLoader) :
 	ToolbarBase(view, browser, acceleratorManager),
 	m_view(view),
 	m_driveModel(driveModel),

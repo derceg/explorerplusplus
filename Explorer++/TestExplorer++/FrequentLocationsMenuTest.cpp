@@ -4,8 +4,8 @@
 
 #include "pch.h"
 #include "FrequentLocationsMenu.h"
+#include "BrowserFake.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
 #include "MenuViewTestHelper.h"
 #include "PidlTestHelper.h"
 #include "TestMenuView.h"
@@ -21,7 +21,7 @@ protected:
 	{
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 
 	TestMenuView m_menuView;
 	FrequentLocationsMenu m_menu;

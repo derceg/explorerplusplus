@@ -4,7 +4,7 @@
 
 #include "pch.h"
 #include "Tab.h"
-#include "BrowserWindowMock.h"
+#include "BrowserMock.h"
 #include "Config.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/NavigationEvents.h"
@@ -33,7 +33,7 @@ protected:
 	ShellLinkResolverFake m_shellLinkResolver;
 	NavigationEvents m_navigationEvents;
 	TabEvents m_tabEvents;
-	BrowserWindowMock m_browser;
+	BrowserMock m_browser;
 };
 
 TEST_F(TabTest, InitialData)

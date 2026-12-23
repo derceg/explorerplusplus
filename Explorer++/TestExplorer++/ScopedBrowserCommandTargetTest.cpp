@@ -7,7 +7,7 @@
 #include "BrowserCommandTargetFake.h"
 #include "BrowserCommandTargetManager.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include <gtest/gtest.h>
 
 class ScopedBrowserCommandTargetTest : public BrowserTestBase
@@ -19,7 +19,7 @@ protected:
 	{
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	BrowserCommandTargetManager *const m_targetManager;
 };
 

@@ -8,8 +8,8 @@
 #include "ApplicationEditorDialog.h"
 #include "ApplicationExecutor.h"
 #include "ApplicationModel.h"
+#include "Browser.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "MainResource.h"
 #include "MenuView.h"
 #include "ResourceLoader.h"
@@ -19,7 +19,7 @@ namespace Applications
 
 ApplicationContextMenu::ApplicationContextMenu(MenuView *menuView,
 	const AcceleratorManager *acceleratorManager, ApplicationModel *model, Application *application,
-	ApplicationExecutor *applicationExecutor, const BrowserWindow *browser,
+	ApplicationExecutor *applicationExecutor, const Browser *browser,
 	const ResourceLoader *resourceLoader) :
 	MenuBase(menuView, acceleratorManager),
 	m_model(model),

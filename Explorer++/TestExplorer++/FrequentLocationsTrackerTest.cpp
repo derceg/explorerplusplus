@@ -4,7 +4,7 @@
 
 #include "pch.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include <gtest/gtest.h>
 
 using namespace std::chrono_literals;

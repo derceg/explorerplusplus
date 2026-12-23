@@ -1176,8 +1176,8 @@
     <ClCompile Include="BrowserCommands.cpp" />
     <ClCompile Include="BrowserCommandTargetManager.cpp" />
     <ClCompile Include="BrowserPaneView.cpp" />
-    <ClCompile Include="BrowserWindow.cpp" />
-    <ClCompile Include="BrowserWindowFactoryImpl.cpp" />
+    <ClCompile Include="Browser.cpp" />
+    <ClCompile Include="BrowserFactoryImpl.cpp" />
     <ClCompile Include="ClangCLLibs.cpp" />
     <ClCompile Include="ComStaThreadPoolExecutor.cpp" />
     <ClCompile Include="ConfigRegistryStorage.cpp" />
@@ -1414,7 +1414,7 @@
     <ClCompile Include="DisplayColoursDialog.cpp" />
     <ClCompile Include="DrivesToolbar.cpp" />
     <ClCompile Include="Plugins\Event.cpp" />
-    <ClCompile Include="Explorer++.cpp" />
+    <ClCompile Include="BrowserImpl.cpp" />
     <ClCompile Include="FilterDialog.cpp" />
     <ClCompile Include="DriveWatcherImpl.cpp" />
     <ClCompile Include="FoldersPaneView.cpp" />
@@ -1553,8 +1553,8 @@
     <ClInclude Include="Bookmarks\UI\OrganizeBookmarksContextMenuDelegate.h" />
     <ClInclude Include="BrowserCommands.h" />
     <ClInclude Include="BrowserPaneView.h" />
-    <ClInclude Include="BrowserWindowFactory.h" />
-    <ClInclude Include="BrowserWindowFactoryImpl.h" />
+    <ClInclude Include="BrowserFactory.h" />
+    <ClInclude Include="BrowserFactoryImpl.h" />
     <ClInclude Include="ChangeNotifyMode.h" />
     <ClInclude Include="ClangCLLibs.h" />
     <ClInclude Include="ColorProvider.h" />
@@ -1664,7 +1664,7 @@
     <ClInclude Include="Bookmarks\UI\BookmarkMenuDropTarget.h" />
     <ClInclude Include="BrowserCommandController.h" />
     <ClInclude Include="BrowserPane.h" />
-    <ClInclude Include="BrowserWindow.h" />
+    <ClInclude Include="Browser.h" />
     <ClInclude Include="ClipboardOperations.h" />
     <ClInclude Include="ColorRule.h" />
     <ClInclude Include="ColorRuleListView.h" />
@@ -1826,7 +1826,7 @@
     <ClInclude Include="DisplayColoursDialog.h" />
     <ClInclude Include="DrivesToolbar.h" />
     <ClInclude Include="Plugins\Event.h" />
-    <ClInclude Include="Explorer++.h" />
+    <ClInclude Include="BrowserImpl.h" />
     <ClInclude Include="Explorer++VersionInfo.h" />
     <ClInclude Include="FilterDialog.h" />
     <ClInclude Include="DriveWatcherImpl.h" />

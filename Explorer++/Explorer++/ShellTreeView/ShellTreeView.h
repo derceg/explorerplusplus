@@ -23,7 +23,7 @@
 #include <optional>
 
 class AppServices;
-class BrowserWindow;
+class Browser;
 class CachedIcons;
 class ClipboardStore;
 struct Config;
@@ -33,7 +33,7 @@ class ShellTreeNode;
 class ShellTreeView : public BrowserCommandTarget, private ShellDropTargetDelegate<HTREEITEM>
 {
 public:
-	static ShellTreeView *Create(HWND parent, BrowserWindow *browser, AppServices *appServices);
+	static ShellTreeView *Create(HWND parent, Browser *browser, AppServices *appServices);
 
 	HWND GetHWND() const;
 
@@ -101,7 +101,7 @@ private:
 		wil::com_ptr_nothrow<IDataObject> m_clipboardDataObject;
 	};
 
-	ShellTreeView(HWND parent, BrowserWindow *browser, AppServices *appServices);
+	ShellTreeView(HWND parent, Browser *browser, AppServices *appServices);
 	~ShellTreeView();
 
 	static HWND CreateTreeView(HWND parent);
@@ -214,7 +214,7 @@ private:
 	ShellBrowser *GetSelectedShellBrowser() const;
 
 	HWND m_hTreeView;
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	AppServices *const m_appServices;
 	HTREEITEM m_quickAccessRootItem = nullptr;
 	BOOL m_bShowHidden;

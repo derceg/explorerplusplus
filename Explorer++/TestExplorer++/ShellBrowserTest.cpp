@@ -5,7 +5,7 @@
 #include "pch.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include "BrowserTestBase.h"
-#include "BrowserWindowFake.h"
+#include "BrowserFake.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/ShellNavigationController.h"
 #include <gtest/gtest.h>
@@ -25,7 +25,7 @@ protected:
 		EXPECT_EQ(tab->GetShellBrowser()->GetDirectory(), pidl);
 	}
 
-	BrowserWindowFake *const m_browser;
+	BrowserFake *const m_browser;
 	Tab *const m_tab;
 };
 

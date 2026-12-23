@@ -4,8 +4,8 @@
 
 #include "stdafx.h"
 #include "TabContextMenu.h"
+#include "Browser.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "MainResource.h"
 #include "MenuView.h"
 #include "RenameTabDialog.h"

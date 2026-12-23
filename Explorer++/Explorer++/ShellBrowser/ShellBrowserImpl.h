@@ -44,7 +44,7 @@
 class AcceleratorManager;
 class AppServices;
 struct BasicItemInfo_t;
-class BrowserWindow;
+class Browser;
 class ClipboardStore;
 struct Config;
 class NavigationRequest;
@@ -69,10 +69,10 @@ class ShellBrowserImpl :
 	private boost::noncopyable
 {
 public:
-	ShellBrowserImpl(const PreservedShellBrowser &preservedShellBrowser, BrowserWindow *browser,
+	ShellBrowserImpl(const PreservedShellBrowser &preservedShellBrowser, Browser *browser,
 		AppServices *appServices, HINSTANCE resourceInstance);
 	ShellBrowserImpl(const PidlAbsolute &initialPidl, const FolderSettings &folderSettings,
-		const FolderColumns *initialColumns, BrowserWindow *browser, AppServices *appServices,
+		const FolderColumns *initialColumns, Browser *browser, AppServices *appServices,
 		HINSTANCE resourceInstance);
 	~ShellBrowserImpl();
 
@@ -372,7 +372,7 @@ private:
 	static const UINT WM_APP_INFO_TIP_READY = WM_APP + 152;
 
 	ShellBrowserImpl(const FolderSettings &folderSettings, const FolderColumns *initialColumns,
-		BrowserWindow *browser, AppServices *appServices, HINSTANCE resourceInstance);
+		Browser *browser, AppServices *appServices, HINSTANCE resourceInstance);
 
 	void InitializeListView();
 	void ChangeToInitialFolder();
@@ -651,7 +651,7 @@ private:
 	HWND m_listView;
 	HWND m_owner;
 
-	BrowserWindow *const m_browser;
+	Browser *const m_browser;
 	AppServices *const m_appServices;
 
 	NavigationManager m_navigationManager;

@@ -8,16 +8,16 @@
 #include "Bookmarks/BookmarkIconManager.h"
 #include "Bookmarks/BookmarkTree.h"
 #include "Bookmarks/UI/BookmarksMenu.h"
+#include "Browser.h"
 #include "BrowserCommandController.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "MainResource.h"
 #include "MenuView.h"
 #include "ResourceIconModel.h"
 #include "ResourceLoader.h"
 #include "../Helper/DpiCompatibility.h"
 
-BookmarksMainMenu::BookmarksMainMenu(MenuView *menuView, BrowserWindow *browser,
+BookmarksMainMenu::BookmarksMainMenu(MenuView *menuView, Browser *browser,
 	AppServices *appServices) :
 	MenuBase(menuView, appServices->GetAcceleratorManager()),
 	m_bookmarkTree(appServices->GetBookmarkTree()),

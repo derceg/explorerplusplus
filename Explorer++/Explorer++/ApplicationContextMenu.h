@@ -6,7 +6,7 @@
 
 #include "MenuBase.h"
 
-class BrowserWindow;
+class Browser;
 class MenuView;
 class ResourceLoader;
 
@@ -22,7 +22,7 @@ class ApplicationContextMenu : public MenuBase
 public:
 	ApplicationContextMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
 		ApplicationModel *model, Application *application, ApplicationExecutor *applicationExecutor,
-		const BrowserWindow *browser, const ResourceLoader *resourceLoader);
+		const Browser *browser, const ResourceLoader *resourceLoader);
 
 private:
 	void BuildMenu();
@@ -35,7 +35,7 @@ private:
 	ApplicationModel *const m_model;
 	Application *const m_application;
 	ApplicationExecutor *const m_applicationExecutor;
-	const BrowserWindow *const m_browser;
+	const Browser *const m_browser;
 	const ResourceLoader *const m_resourceLoader;
 };
 

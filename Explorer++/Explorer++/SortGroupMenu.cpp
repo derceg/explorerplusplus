@@ -4,8 +4,8 @@
 
 #include "stdafx.h"
 #include "SortGroupMenu.h"
+#include "Browser.h"
 #include "BrowserView.h"
-#include "BrowserWindow.h"
 #include "MainResource.h"
 #include "MenuView.h"
 #include "ResourceLoader.h"
@@ -16,7 +16,7 @@
 #include "../Helper/SortDirection.h"
 
 SortGroupMenu::SortGroupMenu(MenuView *menuView, const AcceleratorManager *acceleratorManager,
-	BrowserWindow *browser, Mode mode, const ResourceLoader *resourceLoader) :
+	Browser *browser, Mode mode, const ResourceLoader *resourceLoader) :
 	MenuBase(menuView, acceleratorManager),
 	m_browser(browser),
 	m_mode(mode),
