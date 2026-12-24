@@ -20,7 +20,7 @@ extensions = [
 ]
 
 templates_path = ['_templates']
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'global.rst']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'global.rst', '.venv']
 
 # global.rst contains some global declarations that may be used across the
 # project.
