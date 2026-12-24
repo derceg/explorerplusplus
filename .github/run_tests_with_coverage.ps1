@@ -15,6 +15,7 @@ $PSNativeCommandUseErrorActionPreference = $true
 # initialized here.
 Initialize-DeveloperEnvironment -Platform $Platform
 
+$executable = ".\Explorer++\Explorer++\${Platform}\${Configuration}\Explorer++.exe"
 $testExecutable = ".\Explorer++\TestExplorer++\${Platform}\${Configuration}\TestExplorer++.exe"
 $rawProfile = 'coverage.profraw'
 $indexedProfile = 'coverage.profdata'
@@ -28,4 +29,7 @@ if (!(Test-Path -LiteralPath $rawProfile -PathType Leaf)) {
 }
 
 & llvm-profdata merge -sparse $rawProfile -o $indexedProfile
-& llvm-cov export $testExecutable "-instr-profile=$indexedProfile" -format=lcov > coverage.lcov
+
+# Including the main executable is important, as otherwise, code that's not linked into the test executable will be
+# excluded.
+& llvm-cov export $testExecutable "-object=$executable" "-instr-profile=$indexedProfile" -format=lcov > coverage.lcov
