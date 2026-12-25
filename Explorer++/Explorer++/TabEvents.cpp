@@ -54,12 +54,12 @@ void TabEvents::NotifyCreated(Tab &tab)
 	m_createdSignal(tab);
 }
 
-void TabEvents::NotifySelected(const Tab &tab, const Tab *optPreviousTab)
+void TabEvents::NotifySelected(Tab &tab, Tab *optPreviousTab)
 {
 	m_selectedSignal(tab, optPreviousTab);
 }
 
-void TabEvents::NotifyMoved(const Tab &tab, int fromIndex, int toIndex)
+void TabEvents::NotifyMoved(Tab &tab, int fromIndex, int toIndex)
 {
 	m_movedSignal(tab, fromIndex, toIndex);
 }
@@ -74,7 +74,7 @@ void TabEvents::NotifyRemoved(const Tab &tab)
 	m_removedSignal(tab);
 }
 
-void TabEvents::NotifyUpdated(const Tab &tab, Tab::PropertyType propertyType)
+void TabEvents::NotifyUpdated(Tab &tab, Tab::PropertyType propertyType)
 {
 	m_updatedSignal(tab, propertyType);
 }

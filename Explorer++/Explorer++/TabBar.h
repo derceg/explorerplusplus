@@ -119,7 +119,7 @@ private:
 	void OnTabMiddleClicked(Tab *tab, const MouseEvent &event);
 	void OnTabRightClicked(Tab *tab, const MouseEvent &event);
 
-	void OnTabSelected(const Tab &tab);
+	void OnTabSelected(Tab &tab);
 
 	bool CloseTab(const Tab &tab, CloseMode closeMode);
 	void RemoveTabFromControl(const Tab &tab);
@@ -152,7 +152,7 @@ private:
 	const Config *const m_config;
 
 	std::vector<int> m_tabSelectionHistory;
-	const Tab *m_selectedTab = nullptr;
+	Tab *m_selectedTab = nullptr;
 
 	// Drop handling
 	std::optional<DropTargetContext> m_dropTargetContext;

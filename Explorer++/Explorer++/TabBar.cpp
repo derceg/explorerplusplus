@@ -214,7 +214,7 @@ void TabBar::OnTabRightClicked(Tab *tab, const MouseEvent &event)
 	popupMenu.Show(event.ptScreen);
 }
 
-void TabBar::OnTabSelected(const Tab &tab)
+void TabBar::OnTabSelected(Tab &tab)
 {
 	if (m_selectedTab)
 	{
@@ -629,7 +629,7 @@ Tab &TabBar::DuplicateTab(const Tab &tab)
 
 void TabBar::OnTabMoved(int fromIndex, int toIndex)
 {
-	const Tab &tab = GetTabByIndex(toIndex);
+	Tab &tab = GetTabByIndex(toIndex);
 	m_tabEvents->NotifyMoved(tab, fromIndex, toIndex);
 }
 

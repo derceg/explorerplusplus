@@ -35,14 +35,13 @@ public:
 
 	// Note that, when the first tab is selected, there won't be any previously selected tab and
 	// optPreviousTab will be null.
-	using SelectedSignal = boost::signals2::signal<void(const Tab &tab, const Tab *optPreviousTab)>;
+	using SelectedSignal = boost::signals2::signal<void(Tab &tab, Tab *optPreviousTab)>;
 
-	using MovedSignal = boost::signals2::signal<void(const Tab &tab, int fromIndex, int toIndex)>;
+	using MovedSignal = boost::signals2::signal<void(Tab &tab, int fromIndex, int toIndex)>;
 	using PreRemovalSignal = boost::signals2::signal<void(const Tab &tab, int index)>;
 	using RemovedSignal = boost::signals2::signal<void(const Tab &tab)>;
 
-	using UpdatedSignal =
-		boost::signals2::signal<void(const Tab &tab, Tab::PropertyType propertyType)>;
+	using UpdatedSignal = boost::signals2::signal<void(Tab &tab, Tab::PropertyType propertyType)>;
 
 	boost::signals2::connection AddCreatedObserver(const CreatedSignal::slot_type &observer,
 		const TabEventScope &scope,
@@ -71,12 +70,12 @@ public:
 		SlotGroup slotGroup = SlotGroup::Default);
 
 	void NotifyCreated(Tab &tab);
-	void NotifySelected(const Tab &tab, const Tab *optPreviousTab);
-	void NotifyMoved(const Tab &tab, int fromIndex, int toIndex);
+	void NotifySelected(Tab &tab, Tab *optPreviousTab);
+	void NotifyMoved(Tab &tab, int fromIndex, int toIndex);
 	void NotifyPreRemoval(const Tab &tab, int index);
 	void NotifyRemoved(const Tab &tab);
 
-	void NotifyUpdated(const Tab &tab, Tab::PropertyType propertyType);
+	void NotifyUpdated(Tab &tab, Tab::PropertyType propertyType);
 
 private:
 	template <typename Observer>
