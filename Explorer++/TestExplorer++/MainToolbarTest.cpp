@@ -4,8 +4,9 @@
 
 #include "pch.h"
 #include "MainToolbar.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
+#include "BrowserView.h"
 #include "MainToolbarView.h"
 
 class MainToolbarTest : public BrowserTestBase

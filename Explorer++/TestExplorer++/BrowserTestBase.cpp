@@ -4,7 +4,6 @@
 
 #include "pch.h"
 #include "BrowserTestBase.h"
-#include "BrowserFake.h"
 #include "DriveEnumeratorFake.h"
 #include "MenuRanges.h"
 #include "PidlTestHelper.h"
@@ -13,7 +12,7 @@
 #include "ShellBrowser/ShellNavigationController.h"
 #include <wil/common.h>
 
-BrowserTestBase::BrowserTestBase() :
+BrowserTestBase::BrowserTestBase(BrowserFake::ViewType viewType) :
 	m_runtime(BuildRuntimeForTest()),
 	m_resourceLoader(GetModuleHandle(nullptr), IconSet::Color, nullptr, nullptr),
 	m_themeManager(&m_darkModeManager),
@@ -25,7 +24,7 @@ BrowserTestBase::BrowserTestBase() :
 	m_frequentLocationsTracker(&m_frequentLocationsModel, &m_navigationEvents),
 	m_shellBrowserFactory(m_shellContext.GetShellEnumerator(),
 		m_shellContext.GetShellLinkResolver(), &m_navigationEvents, &m_config),
-	m_browserFactory(&m_shellBrowserFactory, &m_appServices),
+	m_browserFactory(viewType, &m_shellBrowserFactory, &m_appServices),
 	m_tabRestorer(&m_tabEvents, &m_browserList),
 	m_driveModel(std::make_unique<DriveEnumeratorFake>(), &m_driveWatcher),
 	m_pluginCommandManager(&m_acceleratorManager, ACCELERATOR_PLUGIN_START_ID,

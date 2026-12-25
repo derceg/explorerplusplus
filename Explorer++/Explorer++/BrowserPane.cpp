@@ -24,3 +24,8 @@ TabBar *BrowserPane::GetTabBar()
 {
 	return &m_tabBar;
 }
+
+const TabBar *BrowserPane::GetTabBar() const
+{
+	return &m_tabBar;
+}

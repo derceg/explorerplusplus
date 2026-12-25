@@ -6,6 +6,9 @@
 #include "BrowserFake.h"
 #include "AppServices.h"
 #include "BrowserList.h"
+#include "BrowserView.h"
+#include "BrowserViewFake.h"
+#include "BrowserViewImpl.h"
 #include "Config.h"
 #include "PidlTestHelper.h"
 #include "RebarBandStorageData.h"
@@ -17,16 +20,14 @@
 #include "TabStorage.h"
 #include "WindowStorage.h"
 
-BrowserFake::BrowserFake(const WindowStorageData &storageData,
+BrowserFake::BrowserFake(const WindowStorageData &storageData, ViewType viewType,
 	ShellBrowserFactory *shellBrowserFactory, AppServices *appServices,
 	ClosedCallback closedCallback) :
 	m_closedCallback(std::move(closedCallback)),
-	m_view(storageData.bounds),
+	m_view(CreateView(storageData, viewType, appServices)),
 	m_config(appServices->GetConfig()),
 	m_browserList(appServices->GetBrowserList()),
-	m_tabBarView(&m_view, appServices->GetThemeManager(), appServices->GetConfig(),
-		appServices->GetResourceLoader()),
-	m_tabBar(&m_tabBarView, this, shellBrowserFactory, appServices)
+	m_browserPane(m_view.get(), this, shellBrowserFactory, appServices)
 {
 	for (const auto &tab : storageData.tabs)
 	{
@@ -50,14 +51,30 @@ BrowserFake::BrowserFake(const WindowStorageData &storageData,
 	m_browserList->AddBrowser(this);
 }
 
+BrowserFake::~BrowserFake() = default;
+
+std::unique_ptr<BrowserView> BrowserFake::CreateView(const WindowStorageData &storageData,
+	ViewType viewType, AppServices *appServices)
+{
+	if (viewType == ViewType::Real)
+	{
+		return std::make_unique<BrowserViewImpl>(this, storageData.bounds,
+			BrowserViewImpl::PanelSizes{}, appServices);
+	}
+	else
+	{
+		return std::make_unique<BrowserViewFake>(storageData.bounds);
+	}
+}
+
 BrowserView *BrowserFake::GetView()
 {
-	return &m_view;
+	return m_view.get();
 }
 
 const BrowserView *BrowserFake::GetView() const
 {
-	return &m_view;
+	return m_view.get();
 }
 
 BrowserCommandController *BrowserFake::GetCommandController()
@@ -69,19 +86,24 @@ void BrowserFake::OnActivated()
 {
 }
 
-BrowserPane *BrowserFake::GetActivePane() const
+BrowserPane *BrowserFake::GetActivePane()
 {
-	return nullptr;
+	return &m_browserPane;
+}
+
+const BrowserPane *BrowserFake::GetActivePane() const
+{
+	return &m_browserPane;
 }
 
 TabBar *BrowserFake::GetActiveTabBar()
 {
-	return &m_tabBar;
+	return GetActivePane()->GetTabBar();
 }
 
 const TabBar *BrowserFake::GetActiveTabBar() const
 {
-	return &m_tabBar;
+	return GetActivePane()->GetTabBar();
 }
 
 Tab *BrowserFake::CreateTabFromPreservedTab(const PreservedTab *tab)
@@ -101,8 +123,7 @@ void BrowserFake::OpenItem(const std::wstring &itemPath,
 	OpenItem(pidl.Raw(), openFolderDisposition);
 }
 
-void BrowserFake::OpenItem(PCIDLIST_ABSOLUTE pidlItem,
-	OpenFolderDisposition openFolderDisposition)
+void BrowserFake::OpenItem(PCIDLIST_ABSOLUTE pidlItem, OpenFolderDisposition openFolderDisposition)
 {
 	SFGAOF attributes = SFGAO_FOLDER | SFGAO_STREAM;
 	HRESULT hr = GetItemAttributes(pidlItem, &attributes);
@@ -200,7 +221,7 @@ WindowStorageData BrowserFake::GetStorageData() const
 {
 	WINDOWPLACEMENT placement = {};
 	placement.length = sizeof(placement);
-	BOOL res = GetWindowPlacement(m_view.GetHWND(), &placement);
+	BOOL res = GetWindowPlacement(m_view->GetHWND(), &placement);
 	CHECK(res);
 
 	const auto *tabBar = GetActiveTabBar();
@@ -219,6 +240,7 @@ void BrowserFake::Close()
 {
 	GetActiveTabBar()->CloseAllTabs();
 	m_browserList->RemoveBrowser(this);
+	m_view->Destroy();
 	m_closedCallback(this);
 }
 
@@ -239,12 +261,12 @@ void BrowserFake::SetWorkspaceBounds(const RECT &bounds)
 {
 	WINDOWPLACEMENT placement = {};
 	placement.length = sizeof(placement);
-	BOOL res = GetWindowPlacement(m_view.GetHWND(), &placement);
+	BOOL res = GetWindowPlacement(m_view->GetHWND(), &placement);
 	CHECK(res);
 
 	placement.showCmd = SW_HIDE;
 	placement.rcNormalPosition = bounds;
-	res = SetWindowPlacement(m_view.GetHWND(), &placement);
+	res = SetWindowPlacement(m_view->GetHWND(), &placement);
 	CHECK(res);
 }
 

@@ -63,7 +63,8 @@ public:
 	const BrowserView *GetView() const override;
 	BrowserCommandController *GetCommandController() override;
 	void OnActivated() override;
-	BrowserPane *GetActivePane() const override;
+	BrowserPane *GetActivePane() override;
+	const BrowserPane *GetActivePane() const override;
 	TabBar *GetActiveTabBar() override;
 	const TabBar *GetActiveTabBar() const override;
 	Tab *CreateTabFromPreservedTab(const PreservedTab *tab) override;

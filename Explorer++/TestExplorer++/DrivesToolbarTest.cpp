@@ -4,8 +4,9 @@
 
 #include "pch.h"
 #include "DrivesToolbar.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
+#include "BrowserView.h"
 #include "DrivesToolbarView.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/ShellBrowser.h"

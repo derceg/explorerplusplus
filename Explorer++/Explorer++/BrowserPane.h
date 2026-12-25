@@ -22,6 +22,7 @@ public:
 
 	BrowserPaneView *GetView();
 	TabBar *GetTabBar();
+	const TabBar *GetTabBar() const;
 
 private:
 	BrowserPaneView m_view;

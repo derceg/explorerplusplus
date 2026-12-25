@@ -6,8 +6,9 @@
 #include "ApplicationToolbar.h"
 #include "ApplicationExecutorMock.h"
 #include "ApplicationToolbarView.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
+#include "BrowserView.h"
 #include "PidlTestHelper.h"
 #include "../Helper/DragDropHelper.h"
 #include <boost/range/combine.hpp>

@@ -596,7 +596,12 @@ void BrowserImpl::OnActivated()
 	}
 }
 
-BrowserPane *BrowserImpl::GetActivePane() const
+BrowserPane *BrowserImpl::GetActivePane()
+{
+	return m_browserPane.get();
+}
+
+const BrowserPane *BrowserImpl::GetActivePane() const
 {
 	return m_browserPane.get();
 }

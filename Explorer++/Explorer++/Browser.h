@@ -65,7 +65,8 @@ public:
 	virtual BrowserCommandController *GetCommandController() = 0;
 	virtual void OnActivated() = 0;
 
-	virtual BrowserPane *GetActivePane() const = 0;
+	virtual BrowserPane *GetActivePane() = 0;
+	virtual const BrowserPane *GetActivePane() const = 0;
 	virtual TabBar *GetActiveTabBar() = 0;
 	virtual const TabBar *GetActiveTabBar() const = 0;
 	virtual Tab *CreateTabFromPreservedTab(const PreservedTab *tab) = 0;

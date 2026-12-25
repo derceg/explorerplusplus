@@ -5,7 +5,6 @@
 #pragma once
 
 #include "BrowserView.h"
-#include <wil/resource.h>
 
 class BrowserViewFake : public BrowserView
 {
@@ -28,7 +27,6 @@ private:
 	static HWND CreateBrowserWindow(const RECT &bounds);
 	static void RegisterBrowserWindowClass();
 
-	wil::unique_hwnd m_ownedWindow;
 	bool m_active = false;
 	int m_activationCount = 0;
 };

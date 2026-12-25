@@ -5,14 +5,14 @@
 #pragma once
 
 #include "Browser.h"
-#include "BrowserViewFake.h"
-#include "TabBar.h"
-#include "TabBarView.h"
+#include "BrowserPane.h"
 #include "../Helper/Pidl.h"
 #include <functional>
+#include <memory>
 
 class AppServices;
 class BrowserList;
+class BrowserView;
 struct Config;
 class ShellBrowserFactory;
 struct WindowStorageData;
@@ -22,15 +22,24 @@ class BrowserFake : public Browser
 public:
 	using ClosedCallback = std::function<void(BrowserFake *browser)>;
 
-	BrowserFake(const WindowStorageData &storageData, ShellBrowserFactory *shellBrowserFactory,
-		AppServices *appServices, ClosedCallback closedCallback);
+	enum class ViewType
+	{
+		Fake,
+		Real
+	};
+
+	BrowserFake(const WindowStorageData &storageData, ViewType viewType,
+		ShellBrowserFactory *shellBrowserFactory, AppServices *appServices,
+		ClosedCallback closedCallback);
+	~BrowserFake();
 
 	// Browser
 	BrowserView *GetView() override;
 	const BrowserView *GetView() const override;
 	BrowserCommandController *GetCommandController() override;
 	void OnActivated() override;
-	BrowserPane *GetActivePane() const override;
+	BrowserPane *GetActivePane() override;
+	const BrowserPane *GetActivePane() const override;
 	TabBar *GetActiveTabBar() override;
 	const TabBar *GetActiveTabBar() const override;
 	Tab *CreateTabFromPreservedTab(const PreservedTab *tab) override;
@@ -61,11 +70,13 @@ public:
 	Tab *AddTab(const PidlAbsolute &pidl, const TabSettings &tabSettings = {});
 
 private:
+	std::unique_ptr<BrowserView> CreateView(const WindowStorageData &storageData, ViewType viewType,
+		AppServices *appServices);
+
 	ClosedCallback m_closedCallback;
-	BrowserViewFake m_view;
+	std::unique_ptr<BrowserView> m_view;
 	const Config *const m_config;
 	BrowserList *const m_browserList;
 
-	TabBarView m_tabBarView;
-	TabBar m_tabBar;
+	BrowserPane m_browserPane;
 };

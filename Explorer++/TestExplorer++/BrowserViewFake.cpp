@@ -5,9 +5,7 @@
 #include "pch.h"
 #include "BrowserViewFake.h"
 
-BrowserViewFake::BrowserViewFake(const RECT &bounds) :
-	BrowserView(CreateBrowserWindow(bounds)),
-	m_ownedWindow(GetHWND())
+BrowserViewFake::BrowserViewFake(const RECT &bounds) : BrowserView(CreateBrowserWindow(bounds))
 {
 }
 

@@ -4,8 +4,9 @@
 
 #include "pch.h"
 #include "MainRebar.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
+#include "BrowserView.h"
 #include "MainRebarView.h"
 #include "RebarBand.h"
 #include "RebarBandView.h"

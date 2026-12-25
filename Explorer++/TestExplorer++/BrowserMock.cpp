@@ -9,6 +9,11 @@ BrowserMock::BrowserMock() : m_view({ 0, 0, 0, 0 })
 {
 }
 
+BrowserMock::~BrowserMock()
+{
+	m_view.Destroy();
+}
+
 BrowserViewFake *BrowserMock::GetView()
 {
 	return &m_view;

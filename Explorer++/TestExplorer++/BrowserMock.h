@@ -15,13 +15,15 @@ class BrowserMock : public Browser
 {
 public:
 	BrowserMock();
+	~BrowserMock();
 
 	// Browser
 	BrowserViewFake *GetView() override;
 	const BrowserViewFake *GetView() const override;
 	MOCK_METHOD(BrowserCommandController *, GetCommandController, (), (override));
 	MOCK_METHOD(void, OnActivated, (), (override));
-	MOCK_METHOD(BrowserPane *, GetActivePane, (), (const, override));
+	MOCK_METHOD(BrowserPane *, GetActivePane, (), (override));
+	MOCK_METHOD(const BrowserPane *, GetActivePane, (), (const, override));
 	MOCK_METHOD(TabBar *, GetActiveTabBar, (), (override));
 	MOCK_METHOD(const TabBar *, GetActiveTabBar, (), (const, override));
 	MOCK_METHOD(Tab *, CreateTabFromPreservedTab, (const PreservedTab *tab), (override));
