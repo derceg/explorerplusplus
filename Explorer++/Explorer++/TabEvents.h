@@ -33,6 +33,8 @@ class TabEvents : private boost::noncopyable
 public:
 	using CreatedSignal = boost::signals2::signal<void(Tab &tab)>;
 
+	using DeselectedSignal = boost::signals2::signal<void(Tab &tab)>;
+
 	// Note that, when the first tab is selected, there won't be any previously selected tab and
 	// optPreviousTab will be null.
 	using SelectedSignal = boost::signals2::signal<void(Tab &tab, Tab *optPreviousTab)>;
@@ -44,6 +46,10 @@ public:
 	using UpdatedSignal = boost::signals2::signal<void(Tab &tab, Tab::PropertyType propertyType)>;
 
 	boost::signals2::connection AddCreatedObserver(const CreatedSignal::slot_type &observer,
+		const TabEventScope &scope,
+		boost::signals2::connect_position position = boost::signals2::at_back,
+		SlotGroup slotGroup = SlotGroup::Default);
+	boost::signals2::connection AddDeselectedObserver(const DeselectedSignal::slot_type &observer,
 		const TabEventScope &scope,
 		boost::signals2::connect_position position = boost::signals2::at_back,
 		SlotGroup slotGroup = SlotGroup::Default);
@@ -70,6 +76,7 @@ public:
 		SlotGroup slotGroup = SlotGroup::Default);
 
 	void NotifyCreated(Tab &tab);
+	void NotifyDeselected(Tab &tab);
 	void NotifySelected(Tab &tab, Tab *optPreviousTab);
 	void NotifyMoved(Tab &tab, int fromIndex, int toIndex);
 	void NotifyPreRemoval(const Tab &tab, int index);
@@ -95,6 +102,7 @@ private:
 	}
 
 	CreatedSignal m_createdSignal;
+	DeselectedSignal m_deselectedSignal;
 	SelectedSignal m_selectedSignal;
 	MovedSignal m_movedSignal;
 	PreRemovalSignal m_preRemovalSignal;

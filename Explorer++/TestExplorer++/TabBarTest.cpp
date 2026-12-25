@@ -4,8 +4,8 @@
 
 #include "pch.h"
 #include "TabBar.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
 #include "ControlTestHelper.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/ShellBrowser.h"
@@ -563,6 +563,29 @@ TEST_F(TabBarTest, CreatedSignal)
 		.WillOnce([&callbackTab](const auto &createdTab) { callbackTab = &createdTab; });
 	const auto *tab = m_browser->AddTab(L"c:\\");
 	EXPECT_EQ(tab, callbackTab);
+}
+
+TEST_F(TabBarTest, DeselectedSignal)
+{
+	const auto *tab1 = m_browser->AddTab(L"c:\\");
+	const auto *tab2 = m_browser->AddTab(L"d:\\");
+
+	MockFunction<void(const Tab &tab)> callback;
+	m_tabEvents.AddDeselectedObserver(callback.AsStdFunction(),
+		TabEventScope::ForBrowser(*m_browser));
+
+	MockFunction<void(int)> check;
+	{
+		InSequence seq;
+
+		EXPECT_CALL(callback, Call(Ref(*tab1)));
+		EXPECT_CALL(check, Call(1));
+		EXPECT_CALL(callback, Call(Ref(*tab2)));
+	}
+
+	m_tabBar->SelectTab(*tab2);
+	check.Call(1);
+	m_tabBar->SelectTabAtIndex(0);
 }
 
 TEST_F(TabBarTest, SelectedSignal)

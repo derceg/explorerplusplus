@@ -222,6 +222,12 @@ void TabBar::OnTabSelected(Tab &tab)
 	}
 
 	auto *previouslySelectedTab = m_selectedTab;
+
+	if (previouslySelectedTab)
+	{
+		m_tabEvents->NotifyDeselected(*previouslySelectedTab);
+	}
+
 	m_selectedTab = &tab;
 
 	m_tabEvents->NotifySelected(tab, previouslySelectedTab);

@@ -3,8 +3,8 @@
 // See LICENSE in the top level directory
 
 #include "pch.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
 #include <gtest/gtest.h>
 
 using namespace testing;
@@ -54,6 +54,19 @@ TEST_F(TabEventsTest, UpdatedSignal)
 
 	tab1->SetCustomName(L"Custom name");
 	tab2->SetLockState(Tab::LockState::AddressLocked);
+}
+
+TEST_F(TabEventsTest, DeselectedSignal)
+{
+	auto *tab1 = m_browser1->AddTab(L"c:\\");
+	auto *tab2 = m_browser1->AddTab(L"c:\\");
+
+	MockFunction<void(const Tab &tab)> tabDeselectedCallback;
+	m_tabEvents.AddDeselectedObserver(tabDeselectedCallback.AsStdFunction(),
+		TabEventScope::Global());
+	EXPECT_CALL(tabDeselectedCallback, Call(Ref(*tab1)));
+
+	m_browser1->GetActiveTabBar()->SelectTab(*tab2);
 }
 
 TEST_F(TabEventsTest, SelectedSignal)

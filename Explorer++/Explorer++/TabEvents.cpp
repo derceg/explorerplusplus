@@ -12,6 +12,14 @@ boost::signals2::connection TabEvents::AddCreatedObserver(const CreatedSignal::s
 		MakeFilteredObserver(observer, scope), position);
 }
 
+boost::signals2::connection TabEvents::AddDeselectedObserver(
+	const DeselectedSignal::slot_type &observer, const TabEventScope &scope,
+	boost::signals2::connect_position position, SlotGroup slotGroup)
+{
+	return m_deselectedSignal.connect(static_cast<int>(slotGroup),
+		MakeFilteredObserver(observer, scope), position);
+}
+
 boost::signals2::connection TabEvents::AddSelectedObserver(
 	const SelectedSignal::slot_type &observer, const TabEventScope &scope,
 	boost::signals2::connect_position position, SlotGroup slotGroup)
@@ -52,6 +60,11 @@ boost::signals2::connection TabEvents::AddUpdatedObserver(const UpdatedSignal::s
 void TabEvents::NotifyCreated(Tab &tab)
 {
 	m_createdSignal(tab);
+}
+
+void TabEvents::NotifyDeselected(Tab &tab)
+{
+	m_deselectedSignal(tab);
 }
 
 void TabEvents::NotifySelected(Tab &tab, Tab *optPreviousTab)
