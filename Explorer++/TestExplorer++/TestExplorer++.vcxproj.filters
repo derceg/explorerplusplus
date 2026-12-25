@@ -689,6 +689,9 @@
     <ClCompile Include="AddressBarViewTestApi.cpp">
       <Filter>Address Bar\UI\Views</Filter>
     </ClCompile>
+    <ClCompile Include="UserDataStoreTest.cpp">
+      <Filter>Helper\Miscellaneous</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Bookmarks">

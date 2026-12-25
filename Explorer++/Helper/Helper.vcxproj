@@ -937,6 +937,7 @@
     <ClInclude Include="Helper.h" />
     <ClInclude Include="DataObjectImpl.h" />
     <ClInclude Include="DropSourceImpl.h" />
+    <ClInclude Include="UserDataStore.h" />
     <ClInclude Include="WindowDropTarget.h" />
     <ClInclude Include="EnumFormatEtcImpl.h" />
     <ClInclude Include="ImageHelper.h" />
