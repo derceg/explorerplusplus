@@ -24,8 +24,9 @@
 #include "ResourceLoader.h"
 #include "Runtime.h"
 #include "ShellBrowser/NavigationEvents.h"
+#include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellBrowserEvents.h"
-#include "ShellBrowser/ShellBrowserImpl.h"
+#include "ShellBrowser/ShellBrowserView.h"
 #include "StatusBarView.h"
 #include "TabBar.h"
 #include "TabEvents.h"
@@ -649,9 +650,7 @@ void BrowserViewImpl::UpdateWindowText()
 
 	std::wstring folderDisplayName;
 
-	/* Don't show full paths for virtual folders (as only the folders
-	GUID will be shown). */
-	if (m_config->showFullTitlePath.get() && !tab.GetShellBrowserImpl()->InVirtualFolder())
+	if (m_config->showFullTitlePath.get() && DoesItemHaveAttributes(pidl.Raw(), SFGAO_FILESYSTEM))
 	{
 		GetDisplayName(pidl.Raw(), SHGDN_FORPARSING, folderDisplayName);
 	}
