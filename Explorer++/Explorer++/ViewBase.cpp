@@ -24,6 +24,29 @@ HWND ViewBase::GetHWND() const
 	return m_hwnd;
 }
 
+bool ViewBase::IsVisible() const
+{
+	return IsWindowVisible(GetHWND());
+}
+
+bool ViewBase::IsVisibleInWindow() const
+{
+	if (!m_parent)
+	{
+		return true;
+	}
+
+	return HasVisibleStyle() && m_parent->IsVisibleInWindow();
+}
+
+bool ViewBase::HasVisibleStyle() const
+{
+	auto style = GetWindowLongPtr(GetHWND(), GWL_STYLE);
+	CHECK(style != 0);
+
+	return WI_IsFlagSet(style, WS_VISIBLE);
+}
+
 void ViewBase::Show()
 {
 	ShowWindow(GetHWND(), SW_SHOW);
@@ -34,14 +57,29 @@ void ViewBase::Hide()
 	ShowWindow(GetHWND(), SW_HIDE);
 }
 
+bool ViewBase::HasFocus() const
+{
+	return GetFocus() == GetHWND();
+}
+
+bool ViewBase::ContainsFocus() const
+{
+	return HasFocus() || IsChild(GetHWND(), GetFocus());
+}
+
 void ViewBase::Focus()
 {
-	if (!IsWindowVisible(GetHWND()))
+	if (!IsVisibleInWindow())
 	{
 		return;
 	}
 
-	SetFocus(GetHWND());
+	SetFocus(GetFocusTarget());
+}
+
+HWND ViewBase::GetFocusTarget() const
+{
+	return GetHWND();
 }
 
 void ViewBase::InvalidateLayout()

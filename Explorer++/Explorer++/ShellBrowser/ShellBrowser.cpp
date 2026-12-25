@@ -17,13 +17,19 @@ int ShellBrowser::GetId() const
 	return m_id;
 }
 
+Tab *ShellBrowser::GetTab()
+{
+	CHECK(m_tab);
+	return m_tab;
+}
+
 const Tab *ShellBrowser::GetTab() const
 {
 	CHECK(m_tab);
 	return m_tab;
 }
 
-void ShellBrowser::SetTab(const Tab *tab)
+void ShellBrowser::SetTab(Tab *tab)
 {
 	CHECK(!m_tab);
 	m_tab = tab;

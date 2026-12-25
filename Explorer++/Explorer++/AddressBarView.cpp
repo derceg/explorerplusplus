@@ -174,6 +174,11 @@ AddressBarView::TextSelection AddressBarView::GetSelection() const
 	return selection;
 }
 
+void AddressBarView::SetSelection(const TextSelection &selection)
+{
+	SendMessage(GetEditControl(), EM_SETSEL, selection.start, selection.end);
+}
+
 void AddressBarView::SetPermanentTextAndIcon(const std::wstring &text, int iconIndex)
 {
 	m_permanentContents = { text, iconIndex };
@@ -236,12 +241,12 @@ void AddressBarView::RevertText()
 
 void AddressBarView::ShowDropDown()
 {
-	if (!IsWindowVisible(GetHWND()))
+	if (!IsVisible())
 	{
 		return;
 	}
 
-	Focus();
+	SetFocus(GetHWND());
 	SendMessage(GetHWND(), CB_SHOWDROPDOWN, true, 0);
 }
 
@@ -363,4 +368,9 @@ void AddressBarView::MarkModified(bool modified)
 void AddressBarView::OnFontOrDpiUpdated()
 {
 	NotifySizeRequirementsChanged();
+}
+
+HWND AddressBarView::GetFocusTarget() const
+{
+	return GetEditControl();
 }

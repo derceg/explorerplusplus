@@ -60,12 +60,52 @@ void BrowserViewFake::Activate()
 	m_activationCount++;
 }
 
+MenuView *BrowserViewFake::GetMainMenuView() const
+{
+	return nullptr;
+}
+
+MainRebarView *BrowserViewFake::GetMainRebarView() const
+{
+	return nullptr;
+}
+
 MainToolbarView *BrowserViewFake::GetMainToolbarView() const
 {
 	return nullptr;
 }
 
 AddressBarView *BrowserViewFake::GetAddressBarView() const
+{
+	return nullptr;
+}
+
+BookmarksToolbarView *BrowserViewFake::GetBookmarksToolbarView() const
+{
+	return nullptr;
+}
+
+DrivesToolbarView *BrowserViewFake::GetDrivesToolbarView() const
+{
+	return nullptr;
+}
+
+Applications::ApplicationToolbarView *BrowserViewFake::GetApplicationToolbarView() const
+{
+	return nullptr;
+}
+
+FoldersPaneView *BrowserViewFake::GetFoldersPaneView() const
+{
+	return nullptr;
+}
+
+DisplayWindowView *BrowserViewFake::GetDisplayWindowView() const
+{
+	return nullptr;
+}
+
+StatusBarView *BrowserViewFake::GetStatusBarView() const
 {
 	return nullptr;
 }

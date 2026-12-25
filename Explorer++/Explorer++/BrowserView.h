@@ -7,7 +7,21 @@
 #include "ViewBase.h"
 
 class AddressBarView;
+class BookmarksToolbarView;
+class DisplayWindowView;
+class DrivesToolbarView;
+class FoldersPaneView;
+class MainRebarView;
 class MainToolbarView;
+class MenuView;
+class StatusBarView;
+
+namespace Applications
+{
+
+class ApplicationToolbarView;
+
+}
 
 class BrowserView : public ViewBase
 {
@@ -25,8 +39,18 @@ public:
 	virtual bool IsActive() const = 0;
 	virtual void Activate() = 0;
 
+	virtual MenuView *GetMainMenuView() const = 0;
+
+	virtual MainRebarView *GetMainRebarView() const = 0;
 	virtual MainToolbarView *GetMainToolbarView() const = 0;
 	virtual AddressBarView *GetAddressBarView() const = 0;
+	virtual BookmarksToolbarView *GetBookmarksToolbarView() const = 0;
+	virtual DrivesToolbarView *GetDrivesToolbarView() const = 0;
+	virtual Applications::ApplicationToolbarView *GetApplicationToolbarView() const = 0;
+
+	virtual FoldersPaneView *GetFoldersPaneView() const = 0;
+	virtual DisplayWindowView *GetDisplayWindowView() const = 0;
+	virtual StatusBarView *GetStatusBarView() const = 0;
 
 	virtual void FocusNextWindow(FocusChangeDirection direction) = 0;
 };

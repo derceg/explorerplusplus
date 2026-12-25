@@ -41,8 +41,9 @@ public:
 
 	virtual ShellBrowserView *GetView() = 0;
 
+	Tab *GetTab();
 	const Tab *GetTab() const;
-	void SetTab(const Tab *tab);
+	void SetTab(Tab *tab);
 
 	const PidlAbsolute &GetDirectory() const;
 	std::wstring GetDirectoryPath() const;
@@ -140,5 +141,5 @@ private:
 	static inline int idCounter = 1;
 	const int m_id;
 
-	const Tab *m_tab = nullptr;
+	Tab *m_tab = nullptr;
 };

@@ -42,6 +42,9 @@ void AddressBar::Initialize(TabEvents *tabEvents, ShellBrowserEvents *shellBrows
 	m_view->SetDelegate(this);
 	m_view->EnableDropTarget(this);
 
+	m_connections.push_back(
+		tabEvents->AddDeselectedObserver(std::bind_front(&AddressBar::OnTabDeselected, this),
+			TabEventScope::ForBrowser(*m_browser)));
 	m_connections.push_back(tabEvents->AddSelectedObserver(
 		std::bind_front(&AddressBar::OnTabSelected, this), TabEventScope::ForBrowser(*m_browser)));
 
@@ -51,7 +54,7 @@ void AddressBar::Initialize(TabEvents *tabEvents, ShellBrowserEvents *shellBrows
 
 	m_connections.push_back(navigationEvents->AddCommittedObserver(
 		std::bind_front(&AddressBar::OnNavigationCommitted, this),
-		NavigationEventScope::ForActiveShellBrowser(*m_browser)));
+		NavigationEventScope::ForBrowser(*m_browser)));
 }
 
 AddressBarView *AddressBar::GetView()
@@ -166,16 +169,58 @@ void AddressBar::OnDropDownItemSelected(const PidlAbsolute &pidl)
 	FocusActiveTab();
 }
 
+void AddressBar::OnTabDeselected(Tab &tab)
+{
+	SaveStateToTab(tab);
+}
+
 void AddressBar::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
 {
 	UNREFERENCED_PARAMETER(optPreviousTab);
 
 	UpdateTextAndIcon(tab.GetShellBrowser());
+	RestoreStateFromTab(tab);
+}
+
+void AddressBar::SaveStateToTab(Tab &tab)
+{
+	std::optional<std::wstring> userText;
+
+	if (m_view->IsTextModified())
+	{
+		userText = m_view->GetText();
+	}
+
+	tab.GetUserData()->Set(ViewState{ .userText = userText, .selection = m_view->GetSelection() });
+}
+
+void AddressBar::RestoreStateFromTab(const Tab &tab)
+{
+	const auto *state = tab.GetUserData()->MaybeGet<ViewState>();
+
+	if (!state)
+	{
+		return;
+	}
+
+	if (state->userText)
+	{
+		m_view->SetUserText(*state->userText);
+	}
+
+	m_view->SetSelection(state->selection);
 }
 
 void AddressBar::OnNavigationCommitted(const NavigationRequest *request)
 {
-	UpdateTextAndIcon(request->GetShellBrowser());
+	auto *shellBrowser = request->GetShellBrowser();
+	auto *tab = shellBrowser->GetTab();
+	tab->GetUserData()->Remove<ViewState>();
+
+	if (shellBrowser == m_browser->GetActiveShellBrowser())
+	{
+		UpdateTextAndIcon(request->GetShellBrowser());
+	}
 }
 
 void AddressBar::OnDirectoryPropertiesChanged(const ShellBrowser *shellBrowser)

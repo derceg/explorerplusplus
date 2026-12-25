@@ -58,6 +58,9 @@ BrowserViewImpl::BrowserViewImpl(Browser *browser, const RECT &bounds,
 
 	auto *tabEvents = appServices->GetTabEvents();
 	m_connections.push_back(
+		tabEvents->AddDeselectedObserver(std::bind_front(&BrowserViewImpl::OnTabDeselected, this),
+			TabEventScope::ForBrowser(*m_browser)));
+	m_connections.push_back(
 		tabEvents->AddSelectedObserver(std::bind_front(&BrowserViewImpl::OnTabSelected, this),
 			TabEventScope::ForBrowser(*m_browser), boost::signals2::at_front));
 
@@ -175,17 +178,17 @@ void BrowserViewImpl::SetUpLayoutListeners(TabEvents *tabEvents)
 			TabEventScope::ForBrowser(*m_browser), boost::signals2::at_front));
 
 	m_connections.push_back(
-		m_config->showStatusBar.addObserver(std::bind(&BrowserViewImpl::UpdateLayout, this)));
-	m_connections.push_back(
 		m_config->showFolders.addObserver(std::bind(&BrowserViewImpl::UpdateLayout, this)));
 	m_connections.push_back(
 		m_config->showDisplayWindow.addObserver(std::bind(&BrowserViewImpl::UpdateLayout, this)));
-	m_connections.push_back(m_config->displayWindowVertical.addObserver(
-		std::bind(&BrowserViewImpl::UpdateLayout, this)));
+	m_connections.push_back(
+		m_config->showStatusBar.addObserver(std::bind(&BrowserViewImpl::UpdateLayout, this)));
 	m_connections.push_back(
 		m_config->showTabBarAtBottom.addObserver(std::bind(&BrowserViewImpl::UpdateLayout, this)));
 	m_connections.push_back(
 		m_config->extendTabControl.addObserver(std::bind(&BrowserViewImpl::UpdateLayout, this)));
+	m_connections.push_back(m_config->displayWindowVertical.addObserver(
+		std::bind(&BrowserViewImpl::UpdateLayout, this)));
 }
 
 void BrowserViewImpl::CreateViews(const ThemeManager *themeManager)
@@ -199,7 +202,7 @@ void BrowserViewImpl::CreateViews(const ThemeManager *themeManager)
 	m_foldersPaneView->SetResizeRequestedCallback(
 		std::bind_front(&BrowserViewImpl::OnFoldersPaneResizeRequested, this));
 
-	m_displayWindowView = std::make_unique<DisplayWindowView>(GetHWND(), m_config);
+	m_displayWindowView = std::make_unique<DisplayWindowView>(this, m_config);
 	m_displayWindowView->SetResizeRequestedCallback(
 		std::bind_front(&BrowserViewImpl::OnDisplayWindowResizeRequested, this));
 
@@ -711,6 +714,11 @@ void BrowserViewImpl::UpdateWindowText()
 	SetWindowText(GetHWND(), title.c_str());
 }
 
+void BrowserViewImpl::OnTabDeselected(Tab &tab)
+{
+	SaveStateToTab(tab);
+}
+
 void BrowserViewImpl::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
 {
 	if (optPreviousTab)
@@ -718,9 +726,33 @@ void BrowserViewImpl::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
 		optPreviousTab->GetShellBrowser()->GetView()->Hide();
 	}
 
-	auto *view = tab.GetShellBrowser()->GetView();
-	view->Show();
-	view->Focus();
+	tab.GetShellBrowser()->GetView()->Show();
+	RestoreStateFromTab(tab);
+}
+
+void BrowserViewImpl::SaveStateToTab(Tab &tab)
+{
+	auto target =
+		m_addressBarView->ContainsFocus() ? TabFocusTarget::AddressBar : TabFocusTarget::ListView;
+	tab.GetUserData()->Set(target);
+}
+
+void BrowserViewImpl::RestoreStateFromTab(const Tab &tab)
+{
+	ViewBase *targetView = tab.GetShellBrowser()->GetView();
+
+	auto *focusTarget = tab.GetUserData()->MaybeGet<TabFocusTarget>();
+
+	if (focusTarget && *focusTarget == TabFocusTarget::AddressBar
+		&& m_addressBarView->IsVisibleInWindow())
+	{
+		targetView = m_addressBarView.get();
+	}
+
+	if (!targetView->ContainsFocus())
+	{
+		targetView->Focus();
+	}
 }
 
 void BrowserViewImpl::Show(WindowShowState showState)

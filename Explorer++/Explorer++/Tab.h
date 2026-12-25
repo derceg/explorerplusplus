@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "../Helper/UserDataStore.h"
 #include "../Helper/WeakPtrFactory.h"
 #include <boost/core/noncopyable.hpp>
 #include <memory>
@@ -69,6 +70,9 @@ public:
 	// Returns true if the tab is locked, or address locked.
 	bool IsLocked() const;
 
+	UserDataStore *GetUserData();
+	const UserDataStore *GetUserData() const;
+
 	TabStorageData GetStorageData() const;
 
 	WeakPtr<Tab> GetWeakPtr();
@@ -102,6 +106,10 @@ private:
 	bool m_useCustomName;
 	std::wstring m_customName;
 	LockState m_lockState;
+
+	// Allows callers to store arbitrary data on the Tab object, with the data persisting for the
+	// lifetime of the tab.
+	UserDataStore m_userData;
 
 	WeakPtrFactory<Tab> m_weakPtrFactory{ this };
 };

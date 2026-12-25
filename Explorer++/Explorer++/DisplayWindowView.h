@@ -27,6 +27,7 @@ public:
 
 	using ResizeRequestedCallback = std::function<void(ResizeDimension dimension, int updatedSize)>;
 
+	DisplayWindowView(ViewBase *parent, const Config *config);
 	DisplayWindowView(HWND parent, const Config *config);
 	~DisplayWindowView();
 
@@ -53,6 +54,8 @@ private:
 
 	static HWND CreateDisplayWindow(HWND parent);
 	static ATOM RegisterDisplayWindowClass();
+
+	DisplayWindowView(HWND parent, ViewBase *parentView, const Config *config);
 
 	LRESULT CALLBACK WndProc(HWND displayWindow, UINT msg, WPARAM wParam, LPARAM lParam);
 

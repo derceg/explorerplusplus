@@ -17,6 +17,7 @@
 #include <boost/signals2.hpp>
 #include <concurrencpp/concurrencpp.h>
 #include <memory>
+#include <optional>
 #include <variant>
 #include <vector>
 
@@ -64,6 +65,12 @@ private:
 		AlwaysFetch
 	};
 
+	struct ViewState
+	{
+		std::optional<std::wstring> userText;
+		AddressBarView::TextSelection selection;
+	};
+
 	void Initialize(TabEvents *tabEvents, ShellBrowserEvents *shellBrowserEvents,
 		NavigationEvents *navigationEvents);
 
@@ -77,7 +84,10 @@ private:
 	void OnEnterPressed();
 	void OnEscapePressed();
 	void FocusActiveTab();
+	void OnTabDeselected(Tab &tab);
 	void OnTabSelected(const Tab &tab, const Tab *optPreviousTab);
+	void SaveStateToTab(Tab &tab);
+	void RestoreStateFromTab(const Tab &tab);
 	void OnNavigationCommitted(const NavigationRequest *request);
 	void OnDirectoryPropertiesChanged(const ShellBrowser *shellBrowser);
 	void UpdateTextAndIcon(const ShellBrowser *shellBrowser,

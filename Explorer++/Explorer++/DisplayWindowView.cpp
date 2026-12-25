@@ -47,8 +47,18 @@ can float. */
 at the top and bottom of the thumbnail. */
 #define THUMB_HEIGHT_DELTA 20
 
+DisplayWindowView::DisplayWindowView(ViewBase *parent, const Config *config) :
+	DisplayWindowView(parent->GetHWND(), parent, config)
+{
+}
+
 DisplayWindowView::DisplayWindowView(HWND parent, const Config *config) :
-	ViewBase(CreateDisplayWindow(parent), nullptr),
+	DisplayWindowView(parent, nullptr, config)
+{
+}
+
+DisplayWindowView::DisplayWindowView(HWND parent, ViewBase *parentView, const Config *config) :
+	ViewBase(CreateDisplayWindow(parent), parentView),
 	m_config(config),
 	m_font(CreateFontIndirect(&m_config->displayWindowFont.get()))
 {

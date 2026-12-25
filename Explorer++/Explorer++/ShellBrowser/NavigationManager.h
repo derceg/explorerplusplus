@@ -23,7 +23,7 @@ class ShellLinkResolver;
 class NavigationManager : private NavigationRequestDelegate
 {
 public:
-	NavigationManager(const ShellBrowser *shellBrowser, NavigationEvents *navigationEvents,
+	NavigationManager(ShellBrowser *shellBrowser, NavigationEvents *navigationEvents,
 		const ShellEnumerator *shellEnumerator, HWND embedder,
 		const ShellLinkResolver *shellLinkResolver,
 		std::shared_ptr<concurrencpp::executor> enumerationExecutor,
@@ -70,7 +70,7 @@ private:
 
 	bool ActiveNavigationFilter(const std::unique_ptr<NavigationRequest> &pendingNavigation) const;
 
-	const ShellBrowser *const m_shellBrowser;
+	ShellBrowser *const m_shellBrowser;
 	NavigationEvents *const m_navigationEvents;
 	const ShellEnumerator *const m_shellEnumerator;
 	const HWND m_embedder;

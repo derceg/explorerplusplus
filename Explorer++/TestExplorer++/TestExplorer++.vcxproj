@@ -226,6 +226,7 @@
     <ClCompile Include="ApplicationToolbarTest.cpp" />
     <ClCompile Include="ApplicationToolbarXmlStorageTest.cpp" />
     <ClCompile Include="BrowserMock.cpp" />
+    <ClCompile Include="BrowserViewImplTest.cpp" />
     <ClCompile Include="CustomDropHelperTest.cpp" />
     <ClCompile Include="FileActionHandlerFake.cpp" />
     <ClCompile Include="IconFetcherFake.cpp" />

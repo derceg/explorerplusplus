@@ -692,6 +692,9 @@
     <ClCompile Include="BrowserViewFake.cpp">
       <Filter>Browser\UI\Views</Filter>
     </ClCompile>
+    <ClCompile Include="BrowserViewImplTest.cpp">
+      <Filter>Browser\UI\Views</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Bookmarks">

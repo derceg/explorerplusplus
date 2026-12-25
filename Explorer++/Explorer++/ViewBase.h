@@ -19,8 +19,21 @@ public:
 
 	HWND GetHWND() const;
 
+	// Returns true if this view and its parents are all visible.
+	bool IsVisible() const;
+
+	// Returns true if this view and its parents are all visible, excluding the top-level view. That
+	// is, this will return true even if the top-level view is hidden.
+	bool IsVisibleInWindow() const;
+
 	void Show();
 	void Hide();
+
+	// Returns true if this view has focus.
+	bool HasFocus() const;
+
+	// Returns true if this view has focus, or one of its children has focus.
+	bool ContainsFocus() const;
 
 	void Focus();
 
@@ -35,6 +48,10 @@ protected:
 	void AddSubclass(std::unique_ptr<WindowSubclass> subclass);
 
 private:
+	bool HasVisibleStyle() const;
+
+	virtual HWND GetFocusTarget() const;
+
 	LRESULT WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 	void OnNcDestroy();
 

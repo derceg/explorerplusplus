@@ -75,6 +75,21 @@ TEST_F(AddressBarTest, DisplayUpdateAfterTabSwitch)
 	EXPECT_THAT(m_addressBarView->GetText(), StrCaseEq(path2));
 }
 
+TEST_F(AddressBarTest, TextSelectionAfterTabSwitch)
+{
+	m_browser->AddTab(L"c:\\path\\to\\folder");
+	m_browser->AddTab(L"d:\\");
+
+	AddressBarView::TextSelection selection = { 2, 6 };
+	m_addressBarView->SetSelection(selection);
+
+	m_browser->GetActiveTabBar()->SelectTabAtIndex(1);
+
+	// Switching back to the original tab should result in the text selection being restored.
+	m_browser->GetActiveTabBar()->SelectTabAtIndex(0);
+	EXPECT_EQ(m_addressBarView->GetSelection(), selection);
+}
+
 TEST_F(AddressBarTest, UserTextAfterNavigation)
 {
 	auto *tab1 = m_browser->AddTab(L"c:\\");
@@ -103,9 +118,33 @@ TEST_F(AddressBarTest, UserTextAfterTabSwitch)
 	std::wstring path = L"d:\\";
 	m_browser->AddTab(path);
 
+	std::wstring userText = L"c:\\updated\\path";
+	m_addressBarView->SetUserText(userText);
+
+	m_browser->GetActiveTabBar()->SelectTabAtIndex(1);
+	EXPECT_THAT(m_addressBarView->GetText(), StrCaseEq(path));
+	EXPECT_FALSE(m_addressBarView->IsTextModified());
+
+	// Switching back to the original tab should result in the user text being restored.
+	m_browser->GetActiveTabBar()->SelectTabAtIndex(0);
+	EXPECT_EQ(m_addressBarView->GetText(), userText);
+	EXPECT_TRUE(m_addressBarView->IsTextModified());
+}
+
+TEST_F(AddressBarTest, UserTextAfterTabSwitchAndNavigation)
+{
+	auto *tab1 = m_browser->AddTab(L"c:\\");
+	m_browser->AddTab(L"d:\\");
+
 	m_addressBarView->SetUserText(L"c:\\updated\\path");
 
 	m_browser->GetActiveTabBar()->SelectTabAtIndex(1);
+
+	std::wstring path = L"c:\\path\\to\\folder";
+	NavigateTab(tab1, path);
+
+	// As the original tab was navigated, the user text should be dropped.
+	m_browser->GetActiveTabBar()->SelectTabAtIndex(0);
 	EXPECT_THAT(m_addressBarView->GetText(), StrCaseEq(path));
 	EXPECT_FALSE(m_addressBarView->IsTextModified());
 }

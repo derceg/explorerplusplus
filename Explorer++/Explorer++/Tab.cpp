@@ -151,6 +151,16 @@ bool Tab::IsLocked() const
 	return m_lockState == LockState::Locked || m_lockState == LockState::AddressLocked;
 }
 
+UserDataStore *Tab::GetUserData()
+{
+	return &m_userData;
+}
+
+const UserDataStore *Tab::GetUserData() const
+{
+	return &m_userData;
+}
+
 TabStorageData Tab::GetStorageData() const
 {
 	TabStorageData storageData;

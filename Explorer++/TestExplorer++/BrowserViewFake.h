@@ -14,8 +14,16 @@ public:
 	// BrowserView
 	bool IsActive() const override;
 	void Activate() override;
+	MenuView *GetMainMenuView() const override;
+	MainRebarView *GetMainRebarView() const override;
 	MainToolbarView *GetMainToolbarView() const override;
 	AddressBarView *GetAddressBarView() const override;
+	BookmarksToolbarView *GetBookmarksToolbarView() const override;
+	DrivesToolbarView *GetDrivesToolbarView() const override;
+	Applications::ApplicationToolbarView *GetApplicationToolbarView() const override;
+	FoldersPaneView *GetFoldersPaneView() const override;
+	DisplayWindowView *GetDisplayWindowView() const override;
+	StatusBarView *GetStatusBarView() const override;
 	void FocusNextWindow(FocusChangeDirection direction) override;
 
 	void SetActive(bool active);

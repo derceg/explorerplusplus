@@ -23,31 +23,18 @@
 class AddressBarView;
 class AppController;
 class AppServices;
-class BookmarksToolbarView;
 struct Config;
-class DrivesToolbarView;
-class FoldersPaneView;
-class MainRebarView;
 class MainToolbarView;
-class MenuView;
 class NavigationEvents;
 class NavigationRequest;
 class ResourceLoader;
 class Runtime;
 class ShellBrowser;
 class ShellBrowserEvents;
-class StatusBarView;
 class TabEvents;
 class ThemeManager;
 class ThemeWindowTracker;
 class WindowThemeManager;
-
-namespace Applications
-{
-
-class ApplicationToolbarView;
-
-}
 
 namespace Plugins
 {
@@ -72,28 +59,25 @@ public:
 		AppServices *appServices);
 	~BrowserViewImpl();
 
-	MenuView *GetMainMenuView() const;
-
-	MainRebarView *GetMainRebarView() const;
-	BookmarksToolbarView *GetBookmarksToolbarView() const;
-	DrivesToolbarView *GetDrivesToolbarView() const;
-	Applications::ApplicationToolbarView *GetApplicationToolbarView() const;
-
-	FoldersPaneView *GetFoldersPaneView() const;
-	DisplayWindowView *GetDisplayWindowView() const;
-	StatusBarView *GetStatusBarView() const;
+	// BrowserView
+	bool IsActive() const override;
+	void Activate() override;
+	MenuView *GetMainMenuView() const override;
+	MainRebarView *GetMainRebarView() const override;
+	MainToolbarView *GetMainToolbarView() const override;
+	AddressBarView *GetAddressBarView() const override;
+	BookmarksToolbarView *GetBookmarksToolbarView() const override;
+	DrivesToolbarView *GetDrivesToolbarView() const override;
+	Applications::ApplicationToolbarView *GetApplicationToolbarView() const override;
+	FoldersPaneView *GetFoldersPaneView() const override;
+	DisplayWindowView *GetDisplayWindowView() const override;
+	StatusBarView *GetStatusBarView() const override;
+	void FocusNextWindow(FocusChangeDirection direction) override;
 
 	void Show(WindowShowState showState);
 	void RedrawMenuBar();
 
 	const PanelSizes &GetPanelSizes() const;
-
-	// BrowserView
-	bool IsActive() const override;
-	void Activate() override;
-	MainToolbarView *GetMainToolbarView() const override;
-	AddressBarView *GetAddressBarView() const override;
-	void FocusNextWindow(FocusChangeDirection direction) override;
 
 	// ViewBase
 	void InvalidateLayout() override;
@@ -115,6 +99,12 @@ private:
 		RECT tabContent;
 		std::optional<RECT> displayWindow;
 		std::optional<RECT> statusBar;
+	};
+
+	enum class TabFocusTarget
+	{
+		ListView,
+		AddressBar
 	};
 
 	static HWND CreateBrowserWindow(const RECT &bounds);
@@ -147,7 +137,10 @@ private:
 
 	void OnBrowserLifecycleStateChanged(Browser::LifecycleState updatedState);
 	void UpdateWindowText();
+	void OnTabDeselected(Tab &tab);
 	void OnTabSelected(const Tab &tab, const Tab *optPreviousTab);
+	void SaveStateToTab(Tab &tab);
+	void RestoreStateFromTab(const Tab &tab);
 
 	// DropTargetDelegate
 	DWORD DragEnter(IDataObject *dataObject, DWORD keyState, POINT pt, DWORD effect) override;

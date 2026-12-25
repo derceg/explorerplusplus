@@ -34,7 +34,7 @@ public:
 		Cancelled
 	};
 
-	NavigationRequest(const ShellBrowser *shellBrowser, NavigationEvents *navigationEvents,
+	NavigationRequest(ShellBrowser *shellBrowser, NavigationEvents *navigationEvents,
 		NavigationRequestDelegate *delegate, const ShellEnumerator *shellEnumerator, HWND embedder,
 		const ShellLinkResolver *shellLinkResolver,
 		std::shared_ptr<concurrencpp::executor> enumerationExecutor,
@@ -48,7 +48,7 @@ public:
 
 	State GetState() const;
 	const NavigateParams &GetNavigateParams() const;
-	const ShellBrowser *GetShellBrowser() const;
+	ShellBrowser *GetShellBrowser() const;
 
 	// This will return the set of enumerated items, to be used when the navigation is in the
 	// `WillCommit` or `Committed` state.
@@ -64,7 +64,7 @@ private:
 
 	void SetState(State state);
 
-	const ShellBrowser *const m_shellBrowser;
+	ShellBrowser *const m_shellBrowser;
 	NavigationEvents *const m_navigationEvents;
 	NavigationRequestDelegate *const m_delegate;
 	const ShellEnumerator *const m_shellEnumerator;

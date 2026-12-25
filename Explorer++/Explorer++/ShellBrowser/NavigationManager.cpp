@@ -12,8 +12,8 @@
 #include <algorithm>
 #include <ranges>
 
-NavigationManager::NavigationManager(const ShellBrowser *shellBrowser,
-	NavigationEvents *navigationEvents, const ShellEnumerator *shellEnumerator, HWND embedder,
+NavigationManager::NavigationManager(ShellBrowser *shellBrowser, NavigationEvents *navigationEvents,
+	const ShellEnumerator *shellEnumerator, HWND embedder,
 	const ShellLinkResolver *shellLinkResolver,
 	std::shared_ptr<concurrencpp::executor> enumerationExecutor,
 	std::shared_ptr<concurrencpp::executor> originalExecutor) :

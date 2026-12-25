@@ -43,6 +43,7 @@ public:
 	bool IsTextModified() const;
 	void SelectAllText();
 	TextSelection GetSelection() const;
+	void SetSelection(const TextSelection &selection);
 	void SetPermanentTextAndIcon(const std::wstring &text, int iconIndex);
 	void SetPermanentIcon(int iconIndex);
 	void SetUserText(const std::wstring &text);
@@ -74,6 +75,9 @@ private:
 	HWND GetEditControl() const;
 	void MarkModified(bool modified);
 	void OnFontOrDpiUpdated();
+
+	// ViewBase
+	HWND GetFocusTarget() const override;
 
 	const Runtime *const m_runtime;
 	AddressBarViewDelegate *m_delegate = nullptr;

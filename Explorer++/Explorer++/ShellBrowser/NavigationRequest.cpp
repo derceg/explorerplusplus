@@ -11,9 +11,8 @@
 #include "ShellEnumerator.h"
 #include "ShellLinkResolver.h"
 
-NavigationRequest::NavigationRequest(const ShellBrowser *shellBrowser,
-	NavigationEvents *navigationEvents, NavigationRequestDelegate *delegate,
-	const ShellEnumerator *shellEnumerator, HWND embedder,
+NavigationRequest::NavigationRequest(ShellBrowser *shellBrowser, NavigationEvents *navigationEvents,
+	NavigationRequestDelegate *delegate, const ShellEnumerator *shellEnumerator, HWND embedder,
 	const ShellLinkResolver *shellLinkResolver,
 	std::shared_ptr<concurrencpp::executor> enumerationExecutor,
 	std::shared_ptr<concurrencpp::executor> originalExecutor, const NavigateParams &navigateParams,
@@ -77,7 +76,7 @@ const NavigateParams &NavigationRequest::GetNavigateParams() const
 	return m_navigateParams;
 }
 
-const ShellBrowser *NavigationRequest::GetShellBrowser() const
+ShellBrowser *NavigationRequest::GetShellBrowser() const
 {
 	return m_shellBrowser;
 }
