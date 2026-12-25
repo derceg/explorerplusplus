@@ -46,9 +46,6 @@
     <ClCompile Include="SearchDialog.cpp">
       <Filter>Dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserImpl.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
     <ClCompile Include="stdafx.cpp">
       <Filter>Core</Filter>
     </ClCompile>
@@ -391,9 +388,6 @@
     <ClCompile Include="FeatureList.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserPane.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
     <ClCompile Include="LabelEditHandler.cpp">
       <Filter>Core</Filter>
     </ClCompile>
@@ -482,9 +476,6 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="StartupCommandLineProcessor.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
-    <ClCompile Include="BrowserList.cpp">
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="ModelessDialogList.cpp">
@@ -646,9 +637,6 @@
     <ClCompile Include="DarkModeColorProvider.cpp">
       <Filter>Theming</Filter>
     </ClCompile>
-    <ClCompile Include="Browser.cpp">
-      <Filter>Browser</Filter>
-    </ClCompile>
     <ClCompile Include="BrowserCommandController.cpp">
       <Filter>Browser\Command Handling</Filter>
     </ClCompile>
@@ -771,9 +759,6 @@
     </ClCompile>
     <ClCompile Include="SessionRestorer.cpp">
       <Filter>Core</Filter>
-    </ClCompile>
-    <ClCompile Include="BrowserFactoryImpl.cpp">
-      <Filter>Browser</Filter>
     </ClCompile>
     <ClCompile Include="App.cpp">
       <Filter>App</Filter>
@@ -925,9 +910,6 @@
     <ClCompile Include="TabBarBackingView.cpp">
       <Filter>Tab Backing\UI\Views</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserPaneView.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
     <ClCompile Include="LightModeColorProvider.cpp">
       <Filter>Theming</Filter>
     </ClCompile>
@@ -982,6 +964,24 @@
     <ClCompile Include="ShellBrowser\ShellBrowserView.cpp">
       <Filter>ShellBrowser</Filter>
     </ClCompile>
+    <ClCompile Include="Browser.cpp">
+      <Filter>Browser\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="BrowserFactoryImpl.cpp">
+      <Filter>Browser\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="BrowserImpl.cpp">
+      <Filter>Browser\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="BrowserPane.cpp">
+      <Filter>Browser\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="BrowserPaneView.cpp">
+      <Filter>Browser\UI\Views</Filter>
+    </ClCompile>
+    <ClCompile Include="BrowserList.cpp">
+      <Filter>Browser</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bookmarks\BookmarkHelper.h">
@@ -995,9 +995,6 @@
     </ClInclude>
     <ClInclude Include="DisplayColoursDialog.h">
       <Filter>Dialogs</Filter>
-    </ClInclude>
-    <ClInclude Include="BrowserImpl.h">
-      <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="FilterDialog.h">
       <Filter>Dialogs</Filter>
@@ -1416,9 +1413,6 @@
     <ClInclude Include="Feature.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserPane.h">
-      <Filter>Core</Filter>
-    </ClInclude>
     <ClInclude Include="LabelEditHandler.h">
       <Filter>Core</Filter>
     </ClInclude>
@@ -1534,9 +1528,6 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="StartupCommandLineProcessor.h">
-      <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="BrowserList.h">
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="ModelessDialogList.h">
@@ -1725,9 +1716,6 @@
     <ClInclude Include="ScopedBrowserCommandTarget.h">
       <Filter>Browser\Command Handling</Filter>
     </ClInclude>
-    <ClInclude Include="Browser.h">
-      <Filter>Browser</Filter>
-    </ClInclude>
     <ClInclude Include="BrowserCommandController.h">
       <Filter>Browser\Command Handling</Filter>
     </ClInclude>
@@ -1904,12 +1892,6 @@
     </ClInclude>
     <ClInclude Include="SessionRestorer.h">
       <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="BrowserFactory.h">
-      <Filter>Browser</Filter>
-    </ClInclude>
-    <ClInclude Include="BrowserFactoryImpl.h">
-      <Filter>Browser</Filter>
     </ClInclude>
     <ClInclude Include="App.h">
       <Filter>App</Filter>
@@ -2097,9 +2079,6 @@
     <ClInclude Include="TabBarBacking.h">
       <Filter>Tab Backing\UI</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserPaneView.h">
-      <Filter>Core</Filter>
-    </ClInclude>
     <ClInclude Include="TabBarBackingViewDelegate.h">
       <Filter>Tab Backing\UI\Views</Filter>
     </ClInclude>
@@ -2171,6 +2150,27 @@
     </ClInclude>
     <ClInclude Include="ShellBrowser\ShellBrowserView.h">
       <Filter>ShellBrowser</Filter>
+    </ClInclude>
+    <ClInclude Include="Browser.h">
+      <Filter>Browser\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="BrowserFactory.h">
+      <Filter>Browser\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="BrowserFactoryImpl.h">
+      <Filter>Browser\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="BrowserImpl.h">
+      <Filter>Browser\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="BrowserPane.h">
+      <Filter>Browser\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="BrowserPaneView.h">
+      <Filter>Browser\UI\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="BrowserList.h">
+      <Filter>Browser</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

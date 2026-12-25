@@ -400,9 +400,6 @@
     <ClCompile Include="BrowserCommandTargetManagerTest.cpp">
       <Filter>Browser\Command Handling</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserFake.cpp">
-      <Filter>Browser</Filter>
-    </ClCompile>
     <ClCompile Include="BrowserCommandControllerTest.cpp">
       <Filter>Browser\Command Handling</Filter>
     </ClCompile>
@@ -532,17 +529,11 @@
     <ClCompile Include="SessionRestorerTest.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserTest.cpp">
-      <Filter>Browser</Filter>
-    </ClCompile>
     <ClCompile Include="AppControllerFake.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="DarkModeManagerFake.cpp">
       <Filter>Dark Mode Support</Filter>
-    </ClCompile>
-    <ClCompile Include="BrowserFactoryFake.cpp">
-      <Filter>Browser</Filter>
     </ClCompile>
     <ClCompile Include="IconFetcherFake.cpp">
       <Filter>Core</Filter>
@@ -658,9 +649,6 @@
     <ClCompile Include="TestToolbarButton.cpp">
       <Filter>UI\Views\Toolbar</Filter>
     </ClCompile>
-    <ClCompile Include="BrowserViewFake.cpp">
-      <Filter>Browser</Filter>
-    </ClCompile>
     <ClCompile Include="ControlTestHelper.cpp" />
     <ClCompile Include="TabViewTestApi.cpp">
       <Filter>UI\Views\TabView</Filter>
@@ -673,9 +661,6 @@
     </ClCompile>
     <ClCompile Include="CustomDropHelperTest.cpp">
       <Filter>Data Exchange</Filter>
-    </ClCompile>
-    <ClCompile Include="BrowserMock.cpp">
-      <Filter>Browser</Filter>
     </ClCompile>
     <ClCompile Include="TreeViewTestApi.cpp">
       <Filter>UI\Views\TreeView</Filter>
@@ -691,6 +676,21 @@
     </ClCompile>
     <ClCompile Include="UserDataStoreTest.cpp">
       <Filter>Helper\Miscellaneous</Filter>
+    </ClCompile>
+    <ClCompile Include="BrowserFactoryFake.cpp">
+      <Filter>Browser\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="BrowserFake.cpp">
+      <Filter>Browser\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="BrowserMock.cpp">
+      <Filter>Browser\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="BrowserTest.cpp">
+      <Filter>Browser\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="BrowserViewFake.cpp">
+      <Filter>Browser\UI\Views</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -907,6 +907,12 @@
     <Filter Include="Address Bar\UI\Views">
       <UniqueIdentifier>{1e1378c4-e2b9-40fa-9aad-c16a0eefd25b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Browser\UI">
+      <UniqueIdentifier>{7f3895c6-5aac-47f3-aab2-5396940e3d2c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Browser\UI\Views">
+      <UniqueIdentifier>{53ac8e5b-3f33-4fc5-af0c-6fec40df350c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="TestExplorer++.rc">
@@ -1022,12 +1028,6 @@
     <ClInclude Include="BrowserCommandTargetFake.h">
       <Filter>Browser\Command Handling</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserFake.h">
-      <Filter>Browser</Filter>
-    </ClInclude>
-    <ClInclude Include="BrowserMock.h">
-      <Filter>Browser</Filter>
-    </ClInclude>
     <ClInclude Include="SimulatedClipboardStore.h" />
     <ClInclude Include="SimulatedClipboardDataObject.h" />
     <ClInclude Include="ShellBrowserFactoryFake.h">
@@ -1093,9 +1093,6 @@
     <ClInclude Include="DarkModeManagerFake.h">
       <Filter>Dark Mode Support</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserFactoryFake.h">
-      <Filter>Browser</Filter>
-    </ClInclude>
     <ClInclude Include="NoOpClipboardWatcher.h">
       <Filter>Helper\Data Exchange\Clipboard</Filter>
     </ClInclude>
@@ -1132,9 +1129,6 @@
     <ClInclude Include="TestToolbarButton.h">
       <Filter>UI\Views\Toolbar</Filter>
     </ClInclude>
-    <ClInclude Include="BrowserViewFake.h">
-      <Filter>Browser</Filter>
-    </ClInclude>
     <ClInclude Include="ControlTestHelper.h" />
     <ClInclude Include="TabViewTestApi.h">
       <Filter>UI\Views\TabView</Filter>
@@ -1153,6 +1147,18 @@
     </ClInclude>
     <ClInclude Include="AddressBarViewTestApi.h">
       <Filter>Address Bar\UI\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="BrowserFactoryFake.h">
+      <Filter>Browser\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="BrowserFake.h">
+      <Filter>Browser\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="BrowserMock.h">
+      <Filter>Browser\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="BrowserViewFake.h">
+      <Filter>Browser\UI\Views</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
