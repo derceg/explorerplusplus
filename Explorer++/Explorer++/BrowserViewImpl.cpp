@@ -485,17 +485,15 @@ void BrowserViewImpl::UpdateLayout()
 
 BrowserViewImpl::PanelLayout BrowserViewImpl::DeterminePanelLayout()
 {
-	RECT browserClientRect;
-	auto res = GetClientRect(GetHWND(), &browserClientRect);
-	CHECK(res);
+	auto browserClientBounds = GetClientBounds();
 
-	LayoutRect layoutRect(browserClientRect);
+	LayoutRect layoutRect(browserClientBounds);
 	PanelLayout layout = {};
 
 	auto &dpiCompatibility = DpiCompatibility::GetInstance();
 
 	int maxTreeWidth =
-		static_cast<int>(TREEVIEW_MAXIMUM_WIDTH_PERCENTAGE * GetRectWidth(&browserClientRect));
+		static_cast<int>(TREEVIEW_MAXIMUM_WIDTH_PERCENTAGE * browserClientBounds.GetWidth());
 	int minTreeWidth =
 		std::min(dpiCompatibility.ScaleValue(m_foldersPaneView->GetHWND(), TREEVIEW_MINIMUM_WIDTH),
 			maxTreeWidth);
@@ -510,11 +508,8 @@ BrowserViewImpl::PanelLayout BrowserViewImpl::DeterminePanelLayout()
 
 	if (m_config->showStatusBar.get())
 	{
-		RECT statusBarRect;
-		res = GetWindowRect(m_statusBarView->GetHWND(), &statusBarRect);
-		CHECK(res);
-
-		layout.statusBar = layoutRect.TakeBottom(GetRectHeight(&statusBarRect));
+		auto statusBarBounds = m_statusBarView->GetBounds();
+		layout.statusBar = layoutRect.TakeBottom(statusBarBounds.GetHeight());
 	}
 
 	if (m_config->showDisplayWindow.get() && !m_config->displayWindowVertical.get())

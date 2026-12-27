@@ -214,6 +214,9 @@
     <ClCompile Include="WindowLayoutBatch.cpp">
       <Filter>Control Support</Filter>
     </ClCompile>
+    <ClCompile Include="Rect.cpp">
+      <Filter>Control Support</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="MessageForwarder.h">
@@ -497,6 +500,9 @@
     </ClInclude>
     <ClInclude Include="UserDataStore.h">
       <Filter>Miscellaneous</Filter>
+    </ClInclude>
+    <ClInclude Include="Rect.h">
+      <Filter>Control Support</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

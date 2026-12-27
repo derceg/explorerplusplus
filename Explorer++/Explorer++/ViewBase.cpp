@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 #include "ViewBase.h"
+#include "../Helper/Rect.h"
 #include "../Helper/ScopedDropTargetRegistration.h"
 #include "../Helper/WindowSubclass.h"
 
@@ -22,6 +23,43 @@ HWND ViewBase::GetHWND() const
 	CHECK(m_hwnd);
 
 	return m_hwnd;
+}
+
+Rect ViewBase::GetBounds() const
+{
+	if (m_parent)
+	{
+		return GetBoundsRelativeTo(m_parent);
+	}
+
+	return GetBoundsInScreen();
+}
+
+Rect ViewBase::GetBoundsRelativeTo(const ViewBase *view) const
+{
+	auto bounds = GetBoundsInScreen();
+
+	SetLastError(0);
+	auto res = MapWindowPoints(nullptr, view->GetHWND(), reinterpret_cast<POINT *>(&bounds), 2);
+	CHECK(!(res == 0 && GetLastError() != 0));
+
+	return bounds;
+}
+
+Rect ViewBase::GetBoundsInScreen() const
+{
+	Rect bounds;
+	auto res = GetWindowRect(GetHWND(), &bounds);
+	CHECK(res);
+	return bounds;
+}
+
+Rect ViewBase::GetClientBounds() const
+{
+	Rect bounds;
+	auto res = GetClientRect(GetHWND(), &bounds);
+	CHECK(res);
+	return bounds;
 }
 
 bool ViewBase::IsVisible() const

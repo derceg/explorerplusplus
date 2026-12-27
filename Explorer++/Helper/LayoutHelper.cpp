@@ -7,15 +7,15 @@
 #include "WindowHelper.h"
 #include <algorithm>
 
-LayoutRect::LayoutRect(const RECT &bounds) : m_remaining(bounds)
+LayoutRect::LayoutRect(const Rect &bounds) : m_remaining(bounds)
 {
 }
 
-RECT LayoutRect::TakeLeft(int width)
+Rect LayoutRect::TakeLeft(int width)
 {
 	width = std::min(width, GetRectWidth(&m_remaining));
 
-	RECT result = m_remaining;
+	Rect result = m_remaining;
 	result.right = result.left + width;
 
 	m_remaining.left += width;
@@ -23,11 +23,11 @@ RECT LayoutRect::TakeLeft(int width)
 	return result;
 }
 
-RECT LayoutRect::TakeTop(int height)
+Rect LayoutRect::TakeTop(int height)
 {
 	height = std::min(height, GetRectHeight(&m_remaining));
 
-	RECT result = m_remaining;
+	Rect result = m_remaining;
 	result.bottom = result.top + height;
 
 	m_remaining.top += height;
@@ -35,11 +35,11 @@ RECT LayoutRect::TakeTop(int height)
 	return result;
 }
 
-RECT LayoutRect::TakeRight(int width)
+Rect LayoutRect::TakeRight(int width)
 {
 	width = std::min(width, GetRectWidth(&m_remaining));
 
-	RECT result = m_remaining;
+	Rect result = m_remaining;
 	result.left = result.right - width;
 
 	m_remaining.right -= width;
@@ -47,11 +47,11 @@ RECT LayoutRect::TakeRight(int width)
 	return result;
 }
 
-RECT LayoutRect::TakeBottom(int height)
+Rect LayoutRect::TakeBottom(int height)
 {
 	height = std::min(height, GetRectHeight(&m_remaining));
 
-	RECT result = m_remaining;
+	Rect result = m_remaining;
 	result.top = result.bottom - height;
 
 	m_remaining.bottom -= height;
@@ -59,14 +59,14 @@ RECT LayoutRect::TakeBottom(int height)
 	return result;
 }
 
-RECT LayoutRect::GetRemaining() const
+Rect LayoutRect::GetRemaining() const
 {
 	return m_remaining;
 }
 
-RECT CenterVertically(const RECT &rect, int height)
+Rect CenterVertically(const Rect &rect, int height)
 {
-	RECT result = rect;
+	Rect result = rect;
 	result.top += (GetRectHeight(&result) - height) / 2;
 	result.bottom = result.top + height;
 	return result;

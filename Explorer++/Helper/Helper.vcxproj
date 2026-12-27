@@ -805,6 +805,7 @@
     <ClCompile Include="MessageWindowHelper.cpp" />
     <ClCompile Include="OleWindow.cpp" />
     <ClCompile Include="PidlHelper.cpp" />
+    <ClCompile Include="Rect.cpp" />
     <ClCompile Include="ScopedDCState.cpp" />
     <ClCompile Include="ScopedDropTargetRegistration.cpp" />
     <ClCompile Include="ScopedRedrawDisabler.cpp" />
@@ -907,6 +908,7 @@
     <ClInclude Include="OleWindow.h" />
     <ClInclude Include="PassKey.h" />
     <ClInclude Include="PidlHelper.h" />
+    <ClInclude Include="Rect.h" />
     <ClInclude Include="RemoveMode.h" />
     <ClInclude Include="DetoursHelper.h" />
     <ClInclude Include="DialogSettings.h" />

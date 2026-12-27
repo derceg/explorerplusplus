@@ -8,6 +8,7 @@
 #include <vector>
 
 class DropTargetDelegate;
+struct Rect;
 class ScopedDropTargetRegistration;
 class WindowSubclass;
 
@@ -18,6 +19,19 @@ public:
 	virtual ~ViewBase();
 
 	HWND GetHWND() const;
+
+	// Returns the bounds of the view in parent client coordinates, or screen coordinates for a
+	// top-level view.
+	Rect GetBounds() const;
+
+	// Returns the bounds of the view in the specified view's client coordinates.
+	Rect GetBoundsRelativeTo(const ViewBase *view) const;
+
+	// Returns the bounds of the view in screen coordinates.
+	Rect GetBoundsInScreen() const;
+
+	// Returns the client rectangle in local client coordinates.
+	Rect GetClientBounds() const;
 
 	// Returns true if this view and its parents are all visible.
 	bool IsVisible() const;

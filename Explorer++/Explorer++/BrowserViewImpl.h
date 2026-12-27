@@ -12,6 +12,7 @@
 #include "Tab.h"
 #include "WindowStorage.h"
 #include "../Helper/DropTargetDelegate.h"
+#include "../Helper/Rect.h"
 #include "../Helper/WeakPtr.h"
 #include "../Helper/WeakPtrFactory.h"
 #include "../Helper/WindowSubclass.h"
@@ -93,12 +94,12 @@ private:
 
 	struct PanelLayout
 	{
-		RECT mainRebar;
-		std::optional<RECT> foldersPane;
-		std::optional<RECT> tabBarBacking;
-		RECT tabContent;
-		std::optional<RECT> displayWindow;
-		std::optional<RECT> statusBar;
+		Rect mainRebar;
+		std::optional<Rect> foldersPane;
+		std::optional<Rect> tabBarBacking;
+		Rect tabContent;
+		std::optional<Rect> displayWindow;
+		std::optional<Rect> statusBar;
 	};
 
 	enum class TabFocusTarget

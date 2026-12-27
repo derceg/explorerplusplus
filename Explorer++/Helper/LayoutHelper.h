@@ -4,20 +4,22 @@
 
 #pragma once
 
+#include "Rect.h"
+
 class LayoutRect
 {
 public:
-	LayoutRect(const RECT &bounds);
+	LayoutRect(const Rect &bounds);
 
-	RECT TakeLeft(int width);
-	RECT TakeTop(int height);
-	RECT TakeRight(int width);
-	RECT TakeBottom(int height);
+	Rect TakeLeft(int width);
+	Rect TakeTop(int height);
+	Rect TakeRight(int width);
+	Rect TakeBottom(int height);
 
-	RECT GetRemaining() const;
+	Rect GetRemaining() const;
 
 private:
-	RECT m_remaining;
+	Rect m_remaining;
 };
 
-RECT CenterVertically(const RECT &rect, int height);
+Rect CenterVertically(const Rect &rect, int height);
