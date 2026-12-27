@@ -17,9 +17,12 @@ class BrowserFactoryFake : public BrowserFactory
 public:
 	BrowserFactoryFake(BrowserFake::ViewType viewType, ShellBrowserFactory *shellBrowserFactory,
 		AppServices *appServices);
+	~BrowserFactoryFake();
 
 	// BrowserFactory
 	BrowserFake *CreateBrowser(const WindowStorageData &storageData) override;
+
+	void CloseAllBrowsers();
 
 private:
 	void OnBrowserClosed(BrowserFake *browser);

@@ -156,7 +156,8 @@ void PerformV2UpdateObserverInvokedOnceTest(BookmarkTree *loadedBookmarkTree)
 {
 	MockFunction<void(BookmarkItem & bookmarkItem, BookmarkItem::PropertyType propertyType)>
 		callback;
-	loadedBookmarkTree->bookmarkItemUpdatedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		loadedBookmarkTree->bookmarkItemUpdatedSignal.AddObserver(callback.AsStdFunction());
 
 	auto *nestedBookmark =
 		loadedBookmarkTree->MaybeGetBookmarkItemById(L"CC620AF8-6761-4A1C-A7CD-CD23F5054FBD");
@@ -172,7 +173,8 @@ void PerformV1UpdateObserverInvokedOnceTest(BookmarkTree *loadedBookmarkTree)
 {
 	MockFunction<void(BookmarkItem & bookmarkItem, BookmarkItem::PropertyType propertyType)>
 		callback;
-	loadedBookmarkTree->bookmarkItemUpdatedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		loadedBookmarkTree->bookmarkItemUpdatedSignal.AddObserver(callback.AsStdFunction());
 
 	auto *folder1 = loadedBookmarkTree->GetBookmarksToolbarFolder()->GetChildAtIndex(1);
 	auto *bookmark = folder1->GetChildAtIndex(0);

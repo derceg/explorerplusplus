@@ -4,8 +4,8 @@
 
 #include "pch.h"
 #include "SearchTabsModel.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
 #include "GeneratorTestHelper.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/ShellBrowser.h"
@@ -68,7 +68,8 @@ TEST_F(SearchTabsModelTest, TabCreationTriggersUpdatedSignal)
 	auto *browser = AddBrowser();
 
 	MockFunction<void()> callback;
-	m_model.updatedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_model.updatedSignal.AddObserver(callback.AsStdFunction());
 
 	// This can trigger multiple updates, due to the tab selection being set and a navigation
 	// occurring. The callback should be triggered at least once.
@@ -83,7 +84,8 @@ TEST_F(SearchTabsModelTest, TabSelectionTriggersUpdatedSignal)
 	browser->AddTab(L"c:\\");
 
 	MockFunction<void()> callback;
-	m_model.updatedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_model.updatedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call());
 	browser->GetActiveTabBar()->SelectTabAtIndex(1);
@@ -95,7 +97,8 @@ TEST_F(SearchTabsModelTest, TabUpdateTriggersUpdatedSignal)
 	auto *tab = browser->AddTab(L"c:\\");
 
 	MockFunction<void()> callback;
-	m_model.updatedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_model.updatedSignal.AddObserver(callback.AsStdFunction());
 
 	MockFunction<void(int)> check;
 	{
@@ -118,7 +121,8 @@ TEST_F(SearchTabsModelTest, TabMoveTriggersUpdatedSignal)
 	browser->AddTab(L"c:\\");
 
 	MockFunction<void()> callback;
-	m_model.updatedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_model.updatedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call());
 	browser->GetActiveTabBar()->MoveTab(*tab1, 1);
@@ -131,7 +135,8 @@ TEST_F(SearchTabsModelTest, TabRemovalTriggersUpdatedSignal)
 	int tabId2 = browser->AddTabAndReturnId(L"c:\\");
 
 	MockFunction<void()> callback;
-	m_model.updatedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_model.updatedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call());
 	browser->GetActiveTabBar()->CloseTab(browser->GetActiveTabBar()->GetTab(tabId2));
@@ -143,7 +148,8 @@ TEST_F(SearchTabsModelTest, DirectoryPropertiesChangedTriggersUpdatedSignal)
 	auto *tab = browser->AddTab(L"c:\\");
 
 	MockFunction<void()> callback;
-	m_model.updatedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_model.updatedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call());
 	m_shellBrowserEvents.NotifyDirectoryPropertiesChanged(tab->GetShellBrowser());
@@ -155,7 +161,8 @@ TEST_F(SearchTabsModelTest, NavigationTriggersUpdatedSignal)
 	auto *tab = browser->AddTab(L"c:\\");
 
 	MockFunction<void()> callback;
-	m_model.updatedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_model.updatedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call());
 	NavigateTab(tab, L"c:\\users");
@@ -170,7 +177,8 @@ TEST_F(SearchTabsModelTest, SearchTermUpdateTriggersUpdatedSignal)
 	browser2->AddTab(L"f:\\path\\to\\project");
 
 	MockFunction<void()> callback;
-	m_model.updatedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_model.updatedSignal.AddObserver(callback.AsStdFunction());
 
 	MockFunction<void(int)> check;
 	{

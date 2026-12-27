@@ -5,8 +5,8 @@
 #include "pch.h"
 #include "Bookmarks/UI/BookmarkContextMenu.h"
 #include "Bookmarks/BookmarkClipboard.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
 #include "CopiedBookmark.h"
 #include "MainResource.h"
 #include "PidlTestHelper.h"
@@ -140,7 +140,8 @@ TEST_F(BookmarkContextMenuSingleBookmarkTest, Delete)
 	auto contextMenu = BuildContextMenu(&menuView);
 
 	MockFunction<void(const std::wstring &guid)> removedCallback;
-	m_bookmarkTree.bookmarkItemRemovedSignal.AddObserver(removedCallback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_bookmarkTree.bookmarkItemRemovedSignal.AddObserver(removedCallback.AsStdFunction());
 
 	EXPECT_CALL(removedCallback, Call(m_bookmark->GetGUID()));
 	RootMenuViewTestApi::SelectItem(&menuView, BookmarkContextMenu::Item::Delete, false, false);

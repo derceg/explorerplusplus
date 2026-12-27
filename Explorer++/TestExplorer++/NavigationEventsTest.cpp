@@ -3,8 +3,8 @@
 // See LICENSE in the top level directory
 
 #include "pch.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
 #include "NavigationRequestDelegateMock.h"
 #include "PidlTestHelper.h"
 #include "ShellEnumeratorFake.h"
@@ -72,39 +72,40 @@ protected:
 TEST_F(NavigationEventsTest, Signals)
 {
 	InSequence seq;
+	std::vector<boost::signals2::scoped_connection> connections;
 
-	m_navigationEvents.AddStartedObserver(m_startedCallback.AsStdFunction(),
-		NavigationEventScope::Global());
+	connections.push_back(m_navigationEvents.AddStartedObserver(m_startedCallback.AsStdFunction(),
+		NavigationEventScope::Global()));
 	EXPECT_CALL(m_startedCallback, Call(&m_request1));
 	EXPECT_CALL(m_startedCallback, Call(&m_request2));
 	EXPECT_CALL(m_startedCallback, Call(&m_request3));
 
-	m_navigationEvents.AddWillCommitObserver(m_willCommitCallback.AsStdFunction(),
-		NavigationEventScope::Global());
+	connections.push_back(m_navigationEvents.AddWillCommitObserver(
+		m_willCommitCallback.AsStdFunction(), NavigationEventScope::Global()));
 	EXPECT_CALL(m_willCommitCallback, Call(&m_request1));
 	EXPECT_CALL(m_willCommitCallback, Call(&m_request2));
 	EXPECT_CALL(m_willCommitCallback, Call(&m_request3));
 
-	m_navigationEvents.AddCommittedObserver(m_committedCallback.AsStdFunction(),
-		NavigationEventScope::Global());
+	connections.push_back(m_navigationEvents.AddCommittedObserver(
+		m_committedCallback.AsStdFunction(), NavigationEventScope::Global()));
 	EXPECT_CALL(m_committedCallback, Call(&m_request1));
 	EXPECT_CALL(m_committedCallback, Call(&m_request2));
 	EXPECT_CALL(m_committedCallback, Call(&m_request3));
 
-	m_navigationEvents.AddFailedObserver(m_failedCallback.AsStdFunction(),
-		NavigationEventScope::Global());
+	connections.push_back(m_navigationEvents.AddFailedObserver(m_failedCallback.AsStdFunction(),
+		NavigationEventScope::Global()));
 	EXPECT_CALL(m_failedCallback, Call(&m_request1));
 	EXPECT_CALL(m_failedCallback, Call(&m_request2));
 	EXPECT_CALL(m_failedCallback, Call(&m_request3));
 
-	m_navigationEvents.AddCancelledObserver(m_cancelledCallback.AsStdFunction(),
-		NavigationEventScope::Global());
+	connections.push_back(m_navigationEvents.AddCancelledObserver(
+		m_cancelledCallback.AsStdFunction(), NavigationEventScope::Global()));
 	EXPECT_CALL(m_cancelledCallback, Call(&m_request1));
 	EXPECT_CALL(m_cancelledCallback, Call(&m_request2));
 	EXPECT_CALL(m_cancelledCallback, Call(&m_request3));
 
-	m_navigationEvents.AddStoppedObserver(m_stoppedCallback.AsStdFunction(),
-		NavigationEventScope::Global());
+	connections.push_back(m_navigationEvents.AddStoppedObserver(m_stoppedCallback.AsStdFunction(),
+		NavigationEventScope::Global()));
 	EXPECT_CALL(m_stoppedCallback, Call(m_tab1->GetShellBrowser()));
 	EXPECT_CALL(m_stoppedCallback, Call(m_tab2->GetShellBrowser()));
 	EXPECT_CALL(m_stoppedCallback, Call(m_tab3->GetShellBrowser()));
@@ -140,14 +141,15 @@ TEST_F(NavigationEventsTest, Signals)
 TEST_F(NavigationEventsTest, SignalsFilteredByBrowser)
 {
 	InSequence seq;
+	std::vector<boost::signals2::scoped_connection> connections;
 
-	m_navigationEvents.AddStartedObserver(m_startedCallback.AsStdFunction(),
-		NavigationEventScope::ForBrowser(*m_browser1));
+	connections.push_back(m_navigationEvents.AddStartedObserver(m_startedCallback.AsStdFunction(),
+		NavigationEventScope::ForBrowser(*m_browser1)));
 	EXPECT_CALL(m_startedCallback, Call(&m_request1));
 	EXPECT_CALL(m_startedCallback, Call(&m_request2));
 
-	m_navigationEvents.AddStoppedObserver(m_stoppedCallback.AsStdFunction(),
-		NavigationEventScope::ForBrowser(*m_browser2));
+	connections.push_back(m_navigationEvents.AddStoppedObserver(m_stoppedCallback.AsStdFunction(),
+		NavigationEventScope::ForBrowser(*m_browser2)));
 	EXPECT_CALL(m_stoppedCallback, Call(m_tab3->GetShellBrowser()));
 
 	m_navigationEvents.NotifyStarted(&m_request1);
@@ -162,13 +164,14 @@ TEST_F(NavigationEventsTest, SignalsFilteredByBrowser)
 TEST_F(NavigationEventsTest, SignalsFilteredByShellBrowser)
 {
 	InSequence seq;
+	std::vector<boost::signals2::scoped_connection> connections;
 
-	m_navigationEvents.AddStartedObserver(m_startedCallback.AsStdFunction(),
-		NavigationEventScope::ForShellBrowser(*m_tab1->GetShellBrowser()));
+	connections.push_back(m_navigationEvents.AddStartedObserver(m_startedCallback.AsStdFunction(),
+		NavigationEventScope::ForShellBrowser(*m_tab1->GetShellBrowser())));
 	EXPECT_CALL(m_startedCallback, Call(&m_request1));
 
-	m_navigationEvents.AddStoppedObserver(m_stoppedCallback.AsStdFunction(),
-		NavigationEventScope::ForShellBrowser(*m_tab2->GetShellBrowser()));
+	connections.push_back(m_navigationEvents.AddStoppedObserver(m_stoppedCallback.AsStdFunction(),
+		NavigationEventScope::ForShellBrowser(*m_tab2->GetShellBrowser())));
 	EXPECT_CALL(m_stoppedCallback, Call(m_tab2->GetShellBrowser()));
 
 	m_navigationEvents.NotifyStarted(&m_request1);
@@ -183,16 +186,17 @@ TEST_F(NavigationEventsTest, SignalsFilteredByShellBrowser)
 TEST_F(NavigationEventsTest, SignalsFilteredByActiveShellBrowser)
 {
 	InSequence seq;
+	std::vector<boost::signals2::scoped_connection> connections;
 
 	m_browser1->GetActiveTabBar()->SelectTabAtIndex(1);
 	m_browser2->GetActiveTabBar()->SelectTabAtIndex(0);
 
-	m_navigationEvents.AddStartedObserver(m_startedCallback.AsStdFunction(),
-		NavigationEventScope::ForActiveShellBrowser(*m_browser1));
+	connections.push_back(m_navigationEvents.AddStartedObserver(m_startedCallback.AsStdFunction(),
+		NavigationEventScope::ForActiveShellBrowser(*m_browser1)));
 	EXPECT_CALL(m_startedCallback, Call(&m_request2));
 
-	m_navigationEvents.AddStoppedObserver(m_stoppedCallback.AsStdFunction(),
-		NavigationEventScope::ForActiveShellBrowser(*m_browser2));
+	connections.push_back(m_navigationEvents.AddStoppedObserver(m_stoppedCallback.AsStdFunction(),
+		NavigationEventScope::ForActiveShellBrowser(*m_browser2)));
 	EXPECT_CALL(m_stoppedCallback, Call(m_tab3->GetShellBrowser()));
 
 	m_navigationEvents.NotifyStarted(&m_request1);

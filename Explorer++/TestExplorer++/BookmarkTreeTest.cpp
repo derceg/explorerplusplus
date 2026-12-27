@@ -240,8 +240,9 @@ protected:
 
 TEST_F(BookmarkTreeObserverTest, Add)
 {
-	m_bookmarkTree.bookmarkItemAddedSignal.AddObserver(
-		std::bind_front(&BookmarkTreeObserver::OnBookmarkItemAdded, &m_observer));
+	boost::signals2::scoped_connection connection =
+		m_bookmarkTree.bookmarkItemAddedSignal.AddObserver(
+			std::bind_front(&BookmarkTreeObserver::OnBookmarkItemAdded, &m_observer));
 
 	auto folder = std::make_unique<BookmarkItem>(L"Test folder");
 	auto rawFolder = folder.get();
@@ -261,8 +262,9 @@ TEST_F(BookmarkTreeObserverTest, Add)
 
 TEST_F(BookmarkTreeObserverTest, Update)
 {
-	m_bookmarkTree.bookmarkItemUpdatedSignal.AddObserver(
-		std::bind_front(&BookmarkTreeObserver::OnBookmarkItemUpdated, &m_observer));
+	boost::signals2::scoped_connection connection =
+		m_bookmarkTree.bookmarkItemUpdatedSignal.AddObserver(
+			std::bind_front(&BookmarkTreeObserver::OnBookmarkItemUpdated, &m_observer));
 
 	EXPECT_CALL(m_observer,
 		OnBookmarkItemUpdated(Ref(*m_rawFolder), BookmarkItem::PropertyType::Name));
@@ -286,8 +288,9 @@ TEST_F(BookmarkTreeObserverTest, Update)
 
 TEST_F(BookmarkTreeObserverTest, Move)
 {
-	m_bookmarkTree.bookmarkItemMovedSignal.AddObserver(
-		std::bind_front(&BookmarkTreeObserver::OnBookmarkItemMoved, &m_observer));
+	boost::signals2::scoped_connection connection =
+		m_bookmarkTree.bookmarkItemMovedSignal.AddObserver(
+			std::bind_front(&BookmarkTreeObserver::OnBookmarkItemMoved, &m_observer));
 
 	EXPECT_CALL(m_observer,
 		OnBookmarkItemMoved(m_rawFolder, m_bookmarkTree.GetBookmarksMenuFolder(), 0,
@@ -302,11 +305,13 @@ TEST_F(BookmarkTreeObserverTest, Move)
 
 TEST_F(BookmarkTreeObserverTest, Remove)
 {
-	m_bookmarkTree.bookmarkItemPreRemovalSignal.AddObserver(
-		std::bind_front(&BookmarkTreeObserver::OnBookmarkItemPreRemoval, &m_observer));
+	boost::signals2::scoped_connection preRemovalConnection =
+		m_bookmarkTree.bookmarkItemPreRemovalSignal.AddObserver(
+			std::bind_front(&BookmarkTreeObserver::OnBookmarkItemPreRemoval, &m_observer));
 
-	m_bookmarkTree.bookmarkItemRemovedSignal.AddObserver(
-		std::bind_front(&BookmarkTreeObserver::OnBookmarkItemRemoved, &m_observer));
+	boost::signals2::scoped_connection removedConnection =
+		m_bookmarkTree.bookmarkItemRemovedSignal.AddObserver(
+			std::bind_front(&BookmarkTreeObserver::OnBookmarkItemRemoved, &m_observer));
 
 	EXPECT_CALL(m_observer, OnBookmarkItemPreRemoval(Ref(*m_rawBookmark)));
 	EXPECT_CALL(m_observer, OnBookmarkItemRemoved(m_rawBookmark->GetGUID()));

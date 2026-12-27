@@ -105,8 +105,9 @@ TEST_F(BookmarkDropperBookmarkItemTest, DropOnFolder)
 {
 	BookmarkTreeObserver observer;
 
-	m_bookmarkTree.bookmarkItemMovedSignal.AddObserver(
-		std::bind_front(&BookmarkTreeObserver::OnBookmarkItemMoved, &observer));
+	boost::signals2::scoped_connection connection =
+		m_bookmarkTree.bookmarkItemMovedSignal.AddObserver(
+			std::bind_front(&BookmarkTreeObserver::OnBookmarkItemMoved, &observer));
 
 	EXPECT_CALL(observer,
 		OnBookmarkItemMoved(m_rawGrandparentFolder, m_bookmarkTree.GetBookmarksMenuFolder(), 0,

@@ -179,7 +179,8 @@ TEST_F(FrequentLocationsModelTest, VisitTimeOrderChanges)
 TEST_F(FrequentLocationsModelTest, LocationsChangedEvent)
 {
 	MockFunction<void()> callback;
-	m_frequentLocationsModel.AddLocationsChangedObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_frequentLocationsModel.AddLocationsChangedObserver(callback.AsStdFunction());
 	EXPECT_CALL(callback, Call()).Times(4);
 
 	PidlAbsolute fake1 = CreateSimplePidlForTest(L"C:\\Fake1");
@@ -194,7 +195,8 @@ TEST_F(FrequentLocationsModelTest, LocationsChangedEvent)
 TEST_F(FrequentLocationsModelTest, SetLocationVisits)
 {
 	MockFunction<void()> callback;
-	m_frequentLocationsModel.AddLocationsChangedObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_frequentLocationsModel.AddLocationsChangedObserver(callback.AsStdFunction());
 	EXPECT_CALL(callback, Call());
 
 	auto location1 = FrequentLocationsStorageTestHelper::BuildFrequentLocation(L"c:\\fake1", 4,

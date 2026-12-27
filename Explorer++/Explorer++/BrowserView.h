@@ -36,6 +36,11 @@ public:
 	{
 	}
 
+	~BrowserView()
+	{
+		CHECK(IsDestroyed());
+	}
+
 	virtual bool IsActive() const = 0;
 	virtual void Activate() = 0;
 

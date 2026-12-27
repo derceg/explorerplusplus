@@ -132,16 +132,23 @@ class NavigationRequestSignalTest : public NavigationRequestTest
 protected:
 	NavigationRequestSignalTest()
 	{
-		m_navigationEvents.AddStartedObserver(m_navigationStartedCallback.AsStdFunction(),
-			NavigationEventScope::Global());
-		m_navigationEvents.AddWillCommitObserver(m_navigationWillCommitCallback.AsStdFunction(),
-			NavigationEventScope::Global());
-		m_navigationEvents.AddCommittedObserver(m_navigationCommittedCallback.AsStdFunction(),
-			NavigationEventScope::Global());
-		m_navigationEvents.AddFailedObserver(m_navigationFailedCallback.AsStdFunction(),
-			NavigationEventScope::Global());
-		m_navigationEvents.AddCancelledObserver(m_navigationCancelledCallback.AsStdFunction(),
-			NavigationEventScope::Global());
+		m_connections.push_back(m_navigationEvents.AddStartedObserver(
+			m_navigationStartedCallback.AsStdFunction(), NavigationEventScope::Global()));
+		m_connections.push_back(m_navigationEvents.AddWillCommitObserver(
+			m_navigationWillCommitCallback.AsStdFunction(), NavigationEventScope::Global()));
+		m_connections.push_back(m_navigationEvents.AddCommittedObserver(
+			m_navigationCommittedCallback.AsStdFunction(), NavigationEventScope::Global()));
+		m_connections.push_back(m_navigationEvents.AddFailedObserver(
+			m_navigationFailedCallback.AsStdFunction(), NavigationEventScope::Global()));
+		m_connections.push_back(m_navigationEvents.AddCancelledObserver(
+			m_navigationCancelledCallback.AsStdFunction(), NavigationEventScope::Global()));
+	}
+
+	void TearDown() override
+	{
+		m_connections.clear();
+
+		NavigationRequestTest::TearDown();
 	}
 
 	NavigationRequestDelegate *GetDelegate() override
@@ -156,6 +163,8 @@ protected:
 	StrictMock<MockFunction<void(const NavigationRequest *request)>> m_navigationCancelledCallback;
 
 	StrictMock<NavigationRequestDelegateMock> m_strictDelegate;
+
+	std::vector<boost::signals2::scoped_connection> m_connections;
 };
 
 TEST_F(NavigationRequestSignalTest, CommittedNavigation)

@@ -152,7 +152,8 @@ TEST_F(ListViewColumnModelTest, MoveColumn)
 TEST_F(ListViewColumnModelTest, VisibilityChangedSignal)
 {
 	MockFunction<void(ListViewColumnId columnId, bool visible)> callback;
-	m_model.columnVisibilityChangedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_model.columnVisibilityChangedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call(COLUMN_B, false));
 	m_model.SetColumnVisible(COLUMN_B, false);
@@ -164,7 +165,8 @@ TEST_F(ListViewColumnModelTest, VisibilityChangedSignal)
 TEST_F(ListViewColumnModelTest, ColumnMovedSignal)
 {
 	MockFunction<void(ListViewColumnId columnId, int newVisibleIndex)> callback;
-	m_model.columnMovedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_model.columnMovedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call(COLUMN_B, 2));
 	m_model.MoveColumn(COLUMN_B, 2);

@@ -110,7 +110,8 @@ TEST_F(ShellEntryCollectionTest, TopLevelEntryAddedSignal)
 	auto folderPidl = m_fileSystem->AddFolder(m_fileSystem->GetRoot(), L"Folder");
 
 	MockFunction<void(ShellEntry * callbackEntry)> callback;
-	m_collection.entryAddedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_collection.entryAddedSignal.AddObserver(callback.AsStdFunction());
 
 	PidlAbsolute callbackPidl;
 	EXPECT_CALL(callback, Call(_))
@@ -127,7 +128,8 @@ TEST_F(ShellEntryCollectionTest, EntryAddedSignal)
 	shellEntry->LoadChildren();
 
 	MockFunction<void(ShellEntry * callbackEntry)> callback;
-	m_collection.entryAddedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_collection.entryAddedSignal.AddObserver(callback.AsStdFunction());
 
 	PidlAbsolute callbackPidl;
 	EXPECT_CALL(callback, Call(_))
@@ -144,7 +146,8 @@ TEST_F(ShellEntryCollectionTest, EntryRenamedSignal)
 	shellEntry->LoadChildren();
 
 	MockFunction<void(ShellEntry * callbackEntry)> callback;
-	m_collection.entryRenamedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_collection.entryRenamedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call(shellEntry));
 	m_fileSystem->RenameItem(folderPidl, L"Updated name");
@@ -157,7 +160,8 @@ TEST_F(ShellEntryCollectionTest, EntryUpdatedSignal)
 	shellEntry->LoadChildren();
 
 	MockFunction<void(ShellEntry * callbackEntry)> callback;
-	m_collection.entryUpdatedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_collection.entryUpdatedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call(shellEntry));
 	m_fileSystem->UpdateItem(folderPidl, ShellItemExtraAttributes::Hidden);
@@ -170,7 +174,8 @@ TEST_F(ShellEntryCollectionTest, TopLevelEntryRemovedSignal)
 	shellEntry->LoadChildren();
 
 	MockFunction<void(ShellEntry * callbackEntry)> callback;
-	m_collection.entryRemovedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_collection.entryRemovedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call(shellEntry));
 	m_fileSystem->RemoveItem(folderPidl);
@@ -184,7 +189,8 @@ TEST_F(ShellEntryCollectionTest, EntryRemovedSignal)
 	shellEntry->LoadChildren();
 
 	MockFunction<void(ShellEntry * callbackEntry)> callback;
-	m_collection.entryRemovedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_collection.entryRemovedSignal.AddObserver(callback.AsStdFunction());
 
 	PidlAbsolute callbackPidl;
 	EXPECT_CALL(callback, Call(_))

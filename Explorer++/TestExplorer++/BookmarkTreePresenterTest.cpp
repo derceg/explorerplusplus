@@ -8,8 +8,8 @@
 #include "Bookmarks/BookmarkClipboard.h"
 #include "Bookmarks/UI//BookmarkTreeViewNode.h"
 #include "Bookmarks/UI/BookmarkTreeViewAdapter.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
 #include "CopiedBookmark.h"
 #include "LabelEditHandler.h"
 #include "PidlTestHelper.h"
@@ -177,7 +177,8 @@ TEST_F(BookmarkTreePresenterTest, CreateFolder)
 	auto presenter = BuildPresenter();
 
 	MockFunction<void(BookmarkItem & bookmarkItem, size_t index)> callback;
-	m_bookmarkTree.bookmarkItemAddedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_bookmarkTree.bookmarkItemAddedSignal.AddObserver(callback.AsStdFunction());
 
 	InSequence seq;
 
@@ -422,7 +423,8 @@ TEST_F(BookmarkTreePresenterTest, SelectionChangedSignal)
 	auto presenter = BuildPresenter();
 
 	MockFunction<void(BookmarkItem * bookmarkFolder)> callback;
-	presenter->selectionChangedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		presenter->selectionChangedSignal.AddObserver(callback.AsStdFunction());
 
 	auto *adaptor = presenter->GetAdaptorForTesting();
 	EXPECT_CALL(callback, Call(folder));

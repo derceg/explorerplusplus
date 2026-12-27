@@ -145,6 +145,11 @@ void ViewBase::Destroy()
 	CHECK(res);
 }
 
+bool ViewBase::IsDestroyed() const
+{
+	return m_hwnd == nullptr;
+}
+
 void ViewBase::AddSubclass(std::unique_ptr<WindowSubclass> subclass)
 {
 	m_windowSubclasses.push_back(std::move(subclass));

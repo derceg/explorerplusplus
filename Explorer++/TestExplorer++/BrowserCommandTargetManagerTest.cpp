@@ -5,8 +5,8 @@
 #include "pch.h"
 #include "BrowserCommandTargetManager.h"
 #include "BrowserCommandTargetFake.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
@@ -45,7 +45,8 @@ TEST_F(BrowserCommandTargetManagerTest, SetClear)
 TEST_F(BrowserCommandTargetManagerTest, ChangeSignal)
 {
 	MockFunction<void()> changeCallback;
-	m_targetManager->targetChangedSignal.AddObserver(changeCallback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_targetManager->targetChangedSignal.AddObserver(changeCallback.AsStdFunction());
 
 	MockFunction<void(int)> check;
 	{
@@ -67,7 +68,8 @@ TEST_F(BrowserCommandTargetManagerTest, ChangeSignal)
 TEST_F(BrowserCommandTargetManagerTest, ChangeSignalOutsideOfMainLifecycle)
 {
 	MockFunction<void()> changeCallback;
-	m_targetManager->targetChangedSignal.AddObserver(changeCallback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_targetManager->targetChangedSignal.AddObserver(changeCallback.AsStdFunction());
 
 	MockFunction<void(int)> check;
 	{

@@ -4,8 +4,8 @@
 
 #include "pch.h"
 #include "HistoryTracker.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
 #include <gtest/gtest.h>
 
 using namespace testing;
@@ -20,7 +20,8 @@ TEST_F(HistoryTrackerTest, CheckNavigationsAdded)
 	EXPECT_EQ(history.size(), 0U);
 
 	MockFunction<void()> callback;
-	m_historyModel.AddHistoryChangedObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_historyModel.AddHistoryChangedObserver(callback.AsStdFunction());
 	EXPECT_CALL(callback, Call()).Times(3);
 
 	auto *browser1 = AddBrowser();

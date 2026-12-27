@@ -49,7 +49,8 @@ TEST_F(BrowserListTest, AddRemoveBrowser)
 TEST_F(BrowserListTest, AddedSignal)
 {
 	MockFunction<void(Browser *)> callback;
-	m_browserList.browserAddedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_browserList.browserAddedSignal.AddObserver(callback.AsStdFunction());
 
 	BrowserMock browser1;
 	EXPECT_CALL(callback, Call(&browser1));
@@ -63,7 +64,8 @@ TEST_F(BrowserListTest, AddedSignal)
 TEST_F(BrowserListTest, RemovedSignal)
 {
 	MockFunction<void(Browser *)> callback;
-	m_browserList.browserRemovedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_browserList.browserRemovedSignal.AddObserver(callback.AsStdFunction());
 
 	BrowserMock browser1;
 	BrowserMock browser2;
@@ -82,7 +84,8 @@ TEST_F(BrowserListTest, RemovedSignal)
 TEST_F(BrowserListTest, WillRemoveSignal)
 {
 	MockFunction<void(Browser *)> callback;
-	m_browserList.willRemoveBrowserSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_browserList.willRemoveBrowserSignal.AddObserver(callback.AsStdFunction());
 
 	BrowserMock browser1;
 	BrowserMock browser2;

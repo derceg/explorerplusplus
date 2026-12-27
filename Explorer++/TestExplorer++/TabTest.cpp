@@ -128,7 +128,8 @@ TEST_F(TabTest, Update)
 	auto tab = BuildTab();
 
 	MockFunction<void(const Tab &tab, Tab::PropertyType propertyType)> tabUpdatedCallback;
-	m_tabEvents.AddUpdatedObserver(tabUpdatedCallback.AsStdFunction(), TabEventScope::Global());
+	boost::signals2::scoped_connection connection =
+		m_tabEvents.AddUpdatedObserver(tabUpdatedCallback.AsStdFunction(), TabEventScope::Global());
 
 	InSequence seq;
 
@@ -146,7 +147,8 @@ TEST_F(TabTest, Update)
 TEST_F(TabTest, NoUpdateOnCreation)
 {
 	MockFunction<void(const Tab &tab, Tab::PropertyType propertyType)> tabUpdatedCallback;
-	m_tabEvents.AddUpdatedObserver(tabUpdatedCallback.AsStdFunction(), TabEventScope::Global());
+	boost::signals2::scoped_connection connection =
+		m_tabEvents.AddUpdatedObserver(tabUpdatedCallback.AsStdFunction(), TabEventScope::Global());
 
 	// Specifying a lock state during construction shouldn't result in an update notification being
 	// triggered.

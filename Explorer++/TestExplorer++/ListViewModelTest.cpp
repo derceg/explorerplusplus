@@ -66,10 +66,13 @@ TEST(ListViewModelTest, BatchUpdates)
 	ListViewModelFake model;
 
 	MockFunction<void()> batchUpdatesBeganCallback;
-	model.batchUpdatesBeganSignal.AddObserver(batchUpdatesBeganCallback.AsStdFunction());
+	boost::signals2::scoped_connection updatesBeganConnection =
+		model.batchUpdatesBeganSignal.AddObserver(batchUpdatesBeganCallback.AsStdFunction());
 
 	MockFunction<void()> batchUpdatesCompletedCallback;
-	model.batchUpdatesCompletedSignal.AddObserver(batchUpdatesCompletedCallback.AsStdFunction());
+	boost::signals2::scoped_connection updatesCompletedConnection =
+		model.batchUpdatesCompletedSignal.AddObserver(
+			batchUpdatesCompletedCallback.AsStdFunction());
 
 	InSequence seq;
 
@@ -164,7 +167,8 @@ TEST(ListViewModelTest, AddedSignal)
 	ListViewModelFake model;
 
 	MockFunction<void(ListViewItem * item, int index)> callback;
-	model.itemAddedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		model.itemAddedSignal.AddObserver(callback.AsStdFunction());
 
 	const ListViewItem *callbackItem = nullptr;
 	EXPECT_CALL(callback, Call(_, 0))
@@ -186,10 +190,12 @@ TEST(ListViewModelTest, UpdatedWithoutMoveSignal)
 	model.AddItem(L"C");
 
 	MockFunction<void(ListViewItem * item)> updateCallback;
-	model.itemUpdatedSignal.AddObserver(updateCallback.AsStdFunction());
+	boost::signals2::scoped_connection updateConnection =
+		model.itemUpdatedSignal.AddObserver(updateCallback.AsStdFunction());
 
 	MockFunction<void(ListViewItem * item, int newIndex)> moveCallback;
-	model.itemMovedSignal.AddObserver(moveCallback.AsStdFunction());
+	boost::signals2::scoped_connection moveConnection =
+		model.itemMovedSignal.AddObserver(moveCallback.AsStdFunction());
 
 	EXPECT_CALL(updateCallback, Call(itemA));
 	EXPECT_CALL(moveCallback, Call(_, _)).Times(0);
@@ -205,10 +211,12 @@ TEST(ListViewModelTest, UpdatedWithMoveSignal)
 	model.AddItem(L"D");
 
 	MockFunction<void(ListViewItem * item)> updateCallback;
-	model.itemUpdatedSignal.AddObserver(updateCallback.AsStdFunction());
+	boost::signals2::scoped_connection updateConnection =
+		model.itemUpdatedSignal.AddObserver(updateCallback.AsStdFunction());
 
 	MockFunction<void(ListViewItem * item, int newIndex)> moveCallback;
-	model.itemMovedSignal.AddObserver(moveCallback.AsStdFunction());
+	boost::signals2::scoped_connection moveConnection =
+		model.itemMovedSignal.AddObserver(moveCallback.AsStdFunction());
 
 	EXPECT_CALL(updateCallback, Call(itemA));
 	EXPECT_CALL(moveCallback, Call(itemA, 1));
@@ -221,7 +229,8 @@ TEST(ListViewModelTest, RemovedSignal)
 	auto *item = model.AddItem();
 
 	MockFunction<void(const ListViewItem *item)> callback;
-	model.itemRemovedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		model.itemRemovedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call(item));
 	model.RemoveItem(item);
@@ -233,7 +242,8 @@ TEST(ListViewModelTest, AllItemsRemovedSignal)
 	model.AddItem();
 
 	MockFunction<void()> callback;
-	model.allItemsRemovedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		model.allItemsRemovedSignal.AddObserver(callback.AsStdFunction());
 
 	EXPECT_CALL(callback, Call());
 	model.RemoveAllItems();
@@ -244,7 +254,8 @@ TEST(ListViewModelTest, SortOrderChangedSignal)
 	ListViewModelFake model;
 
 	MockFunction<void()> callback;
-	model.sortOrderChangedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		model.sortOrderChangedSignal.AddObserver(callback.AsStdFunction());
 
 	MockFunction<void(int)> check;
 	{

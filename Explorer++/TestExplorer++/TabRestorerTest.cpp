@@ -4,8 +4,8 @@
 
 #include "pch.h"
 #include "TabRestorer.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
 #include "PidlTestHelper.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellNavigationController.h"
@@ -220,7 +220,8 @@ TEST_F(TabRestorerTest, StateDuringRestore)
 				EXPECT_EQ(m_tabRestorer.GetTabById(tabId2), nullptr);
 			});
 
-	m_tabEvents.AddCreatedObserver(callback.AsStdFunction(), TabEventScope::ForBrowser(*browser));
+	boost::signals2::scoped_connection connection = m_tabEvents.AddCreatedObserver(
+		callback.AsStdFunction(), TabEventScope::ForBrowser(*browser));
 
 	EXPECT_NE(m_tabRestorer.RestoreLastTab(), nullptr);
 }
@@ -233,7 +234,8 @@ TEST_F(TabRestorerTest, ItemsChangedSignal)
 	int tabId3 = browser->AddTabAndReturnId(L"e:\\");
 
 	MockFunction<void()> callback;
-	m_tabRestorer.AddItemsChangedObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_tabRestorer.AddItemsChangedObserver(callback.AsStdFunction());
 
 	// See https://google.github.io/googletest/gmock_cook_book.html#UsingCheckPoints.
 	//

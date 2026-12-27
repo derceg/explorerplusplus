@@ -33,6 +33,13 @@ BrowserTestBase::BrowserTestBase(BrowserFake::ViewType viewType) :
 	SetUpAppServices();
 }
 
+BrowserTestBase::~BrowserTestBase()
+{
+	m_browserFactory.CloseAllBrowsers();
+
+	CHECK(m_browserList.IsEmpty());
+}
+
 void BrowserTestBase::SetUpAppServices()
 {
 	m_appServices.SetAcceleratorManager(&m_acceleratorManager);
@@ -70,8 +77,6 @@ void BrowserTestBase::SetUpAppServices()
 	m_appServices.SetWindowThemeManager(&m_windowThemeManager);
 	m_appServices.CheckFullyInitialized();
 }
-
-BrowserTestBase::~BrowserTestBase() = default;
 
 BrowserFake *BrowserTestBase::AddBrowser(const WindowStorageData &storageData)
 {

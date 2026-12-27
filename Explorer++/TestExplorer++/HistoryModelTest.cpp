@@ -20,7 +20,8 @@ TEST(HistoryModelTest, RepeatedNavigation)
 	EXPECT_EQ(history.size(), 1U);
 
 	MockFunction<void()> callback;
-	historyModel.AddHistoryChangedObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		historyModel.AddHistoryChangedObserver(callback.AsStdFunction());
 	EXPECT_CALL(callback, Call()).Times(0);
 
 	// A repeated navigation to the most recent entry should be ignored.

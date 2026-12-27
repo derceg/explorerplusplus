@@ -62,7 +62,8 @@ TEST_F(BookmarkTreeViewContextMenuTest, Selection)
 		false, false);
 
 	MockFunction<void(const std::wstring &guid)> removedCallback;
-	m_bookmarkTree.bookmarkItemRemovedSignal.AddObserver(removedCallback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_bookmarkTree.bookmarkItemRemovedSignal.AddObserver(removedCallback.AsStdFunction());
 
 	EXPECT_CALL(removedCallback, Call(m_targetFolder->GetGUID()));
 	RootMenuViewTestApi::SelectItem(&m_menuView, BookmarkTreeViewContextMenu::Item::Delete, false,

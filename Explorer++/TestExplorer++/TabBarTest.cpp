@@ -556,7 +556,8 @@ TEST_F(TabBarTest, MiddleClickOnTab)
 TEST_F(TabBarTest, CreatedSignal)
 {
 	MockFunction<void(const Tab &tab)> callback;
-	m_tabEvents.AddCreatedObserver(callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
+	boost::signals2::scoped_connection connection = m_tabEvents.AddCreatedObserver(
+		callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
 
 	const Tab *callbackTab = nullptr;
 	EXPECT_CALL(callback, Call(_))
@@ -571,8 +572,8 @@ TEST_F(TabBarTest, DeselectedSignal)
 	const auto *tab2 = m_browser->AddTab(L"d:\\");
 
 	MockFunction<void(const Tab &tab)> callback;
-	m_tabEvents.AddDeselectedObserver(callback.AsStdFunction(),
-		TabEventScope::ForBrowser(*m_browser));
+	boost::signals2::scoped_connection connection = m_tabEvents.AddDeselectedObserver(
+		callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
 
 	MockFunction<void(int)> check;
 	{
@@ -594,8 +595,8 @@ TEST_F(TabBarTest, SelectedSignal)
 	const auto *tab2 = m_browser->AddTab(L"d:\\");
 
 	MockFunction<void(const Tab &tab, const Tab *optPreviousTab)> callback;
-	m_tabEvents.AddSelectedObserver(callback.AsStdFunction(),
-		TabEventScope::ForBrowser(*m_browser));
+	boost::signals2::scoped_connection connection = m_tabEvents.AddSelectedObserver(
+		callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
 
 	MockFunction<void(int)> check;
 	{
@@ -622,8 +623,8 @@ TEST_F(TabBarTest, SelectedSignal)
 TEST_F(TabBarTest, SelectedSignalOnFirstTabCreation)
 {
 	MockFunction<void(const Tab &tab, const Tab *optPreviousTab)> callback;
-	m_tabEvents.AddSelectedObserver(callback.AsStdFunction(),
-		TabEventScope::ForBrowser(*m_browser));
+	boost::signals2::scoped_connection connection = m_tabEvents.AddSelectedObserver(
+		callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
 
 	// The first tab will be selected on creation. That should trigger a selection event.
 	const Tab *callbackTab = nullptr;
@@ -644,8 +645,8 @@ TEST_F(TabBarTest, SelectedSignalOnSelectedTabCreation)
 	const auto *tab1 = m_browser->AddTab(L"c:\\");
 
 	MockFunction<void(const Tab &tab, const Tab *optPreviousTab)> callback;
-	m_tabEvents.AddSelectedObserver(callback.AsStdFunction(),
-		TabEventScope::ForBrowser(*m_browser));
+	boost::signals2::scoped_connection connection = m_tabEvents.AddSelectedObserver(
+		callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
 
 	const Tab *callbackTab = nullptr;
 	EXPECT_CALL(callback, Call(_, tab1))
@@ -668,8 +669,8 @@ TEST_F(TabBarTest, SelectedSignalOnClose)
 	m_tabBar->SelectTab(m_tabBar->GetTab(tabId2));
 
 	MockFunction<void(const Tab &tab, const Tab *optPreviousTab)> callback;
-	m_tabEvents.AddSelectedObserver(callback.AsStdFunction(),
-		TabEventScope::ForBrowser(*m_browser));
+	boost::signals2::scoped_connection connection = m_tabEvents.AddSelectedObserver(
+		callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
 
 	// The second tab is selected, so closing it should result in the first tab being selected and a
 	// signal being emitted.
@@ -684,7 +685,8 @@ TEST_F(TabBarTest, MovedSignal)
 	m_browser->AddTab(L"e:\\");
 
 	MockFunction<void(const Tab &tab, int fromIndex, int toIndex)> callback;
-	m_tabEvents.AddMovedObserver(callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
+	boost::signals2::scoped_connection connection = m_tabEvents.AddMovedObserver(
+		callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
 
 	EXPECT_CALL(callback, Call(Ref(*tab1), 0, 2));
 	m_tabBar->MoveTab(*tab1, 2);
@@ -697,8 +699,8 @@ TEST_F(TabBarTest, PreRemovalSignal)
 	m_browser->AddTab(L"e:\\");
 
 	MockFunction<void(const Tab &tab, int index)> callback;
-	m_tabEvents.AddPreRemovalObserver(callback.AsStdFunction(),
-		TabEventScope::ForBrowser(*m_browser));
+	boost::signals2::scoped_connection connection = m_tabEvents.AddPreRemovalObserver(
+		callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
 
 	EXPECT_CALL(callback, Call(Property(&Tab::GetId, tabId2), 1));
 	m_tabBar->CloseTab(m_tabBar->GetTab(tabId2));
@@ -711,7 +713,8 @@ TEST_F(TabBarTest, RemovedSignal)
 	m_browser->AddTab(L"e:\\");
 
 	MockFunction<void(const Tab &tab)> callback;
-	m_tabEvents.AddRemovedObserver(callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
+	boost::signals2::scoped_connection connection = m_tabEvents.AddRemovedObserver(
+		callback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
 
 	EXPECT_CALL(callback, Call(Property(&Tab::GetId, tabId2)));
 	m_tabBar->CloseTab(m_tabBar->GetTab(tabId2));
@@ -723,12 +726,12 @@ TEST_F(TabBarTest, CloseAllTabsSignals)
 	int tabId2 = m_browser->AddTabAndReturnId(L"d:\\");
 
 	MockFunction<void(const Tab &tab, int index)> preRemovalCallback;
-	m_tabEvents.AddPreRemovalObserver(preRemovalCallback.AsStdFunction(),
-		TabEventScope::ForBrowser(*m_browser));
+	boost::signals2::scoped_connection preRemovalConnection = m_tabEvents.AddPreRemovalObserver(
+		preRemovalCallback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
 
 	MockFunction<void(const Tab &tab)> removedCallback;
-	m_tabEvents.AddRemovedObserver(removedCallback.AsStdFunction(),
-		TabEventScope::ForBrowser(*m_browser));
+	boost::signals2::scoped_connection removedConnection = m_tabEvents.AddRemovedObserver(
+		removedCallback.AsStdFunction(), TabEventScope::ForBrowser(*m_browser));
 
 	{
 		InSequence seq;

@@ -13,6 +13,11 @@ BrowserFactoryFake::BrowserFactoryFake(BrowserFake::ViewType viewType,
 {
 }
 
+BrowserFactoryFake::~BrowserFactoryFake()
+{
+	CHECK(m_browsers.empty());
+}
+
 BrowserFake *BrowserFactoryFake::CreateBrowser(const WindowStorageData &storageData)
 {
 	auto browser = std::make_unique<BrowserFake>(storageData, m_viewType, m_shellBrowserFactory,
@@ -28,4 +33,12 @@ void BrowserFactoryFake::OnBrowserClosed(BrowserFake *browser)
 		[browser](const auto &ownedBrowser) { return ownedBrowser.get() == browser; });
 	CHECK(itr != m_browsers.end());
 	m_browsers.erase(itr);
+}
+
+void BrowserFactoryFake::CloseAllBrowsers()
+{
+	while (!m_browsers.empty())
+	{
+		m_browsers.back()->Close();
+	}
 }

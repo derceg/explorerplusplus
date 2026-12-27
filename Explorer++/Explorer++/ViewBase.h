@@ -57,6 +57,7 @@ public:
 	void DisableDropTarget();
 
 	void Destroy();
+	bool IsDestroyed() const;
 
 protected:
 	void AddSubclass(std::unique_ptr<WindowSubclass> subclass);

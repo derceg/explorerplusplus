@@ -310,8 +310,9 @@ TEST_F(ShellNavigationControllerTest, SetNavigationTargetMode)
 	auto params = NavigateParams::Normal(pidl1.Raw());
 
 	MockFunction<void(const NavigationRequest *request)> navigationStartedCallback;
-	m_navigationEvents.AddStartedObserver(navigationStartedCallback.AsStdFunction(),
-		NavigationEventScope::ForShellBrowser(m_shellBrowser));
+	boost::signals2::scoped_connection connection =
+		m_navigationEvents.AddStartedObserver(navigationStartedCallback.AsStdFunction(),
+			NavigationEventScope::ForShellBrowser(m_shellBrowser));
 
 	EXPECT_CALL(navigationStartedCallback, Call(NavigateParamsMatch(params)));
 
@@ -369,8 +370,9 @@ TEST_F(ShellNavigationControllerTest, SetNavigationTargetModeFirstNavigation)
 	auto params = NavigateParams::Normal(pidl1.Raw());
 
 	MockFunction<void(const NavigationRequest *request)> navigationStartedCallback;
-	m_navigationEvents.AddStartedObserver(navigationStartedCallback.AsStdFunction(),
-		NavigationEventScope::ForShellBrowser(m_shellBrowser));
+	boost::signals2::scoped_connection connection =
+		m_navigationEvents.AddStartedObserver(navigationStartedCallback.AsStdFunction(),
+			NavigationEventScope::ForShellBrowser(m_shellBrowser));
 
 	// The first navigation in a tab should always take place within that tab, regardless of the
 	// navigation mode in effect.
@@ -489,8 +491,9 @@ TEST_F(ShellNavigationControllerTest, SlotOrdering)
 					HistoryEntry::InitialNavigationType::NonInitial);
 			});
 
-	m_navigationEvents.AddCommittedObserver(navigationCommittedCallback.AsStdFunction(),
-		NavigationEventScope::ForShellBrowser(m_shellBrowser), boost::signals2::at_front);
+	boost::signals2::scoped_connection connection =
+		m_navigationEvents.AddCommittedObserver(navigationCommittedCallback.AsStdFunction(),
+			NavigationEventScope::ForShellBrowser(m_shellBrowser), boost::signals2::at_front);
 	EXPECT_CALL(navigationCommittedCallback, Call(_));
 
 	m_shellBrowser.NavigateToPath(L"C:\\Fake");

@@ -9,8 +9,8 @@
 #include "Bookmarks/UI/BookmarkColumnModel.h"
 #include "Bookmarks/UI/BookmarkListViewItem.h"
 #include "Bookmarks/UI/BookmarkListViewModel.h"
-#include "BrowserTestBase.h"
 #include "BrowserFake.h"
+#include "BrowserTestBase.h"
 #include "CopiedBookmark.h"
 #include "GeneratorTestHelper.h"
 #include "LabelEditHandler.h"
@@ -147,7 +147,8 @@ TEST_F(BookmarkListPresenterTest, CreateFolder)
 	presenter->NavigateToBookmarkFolder(targetFolder);
 
 	MockFunction<void(BookmarkItem & bookmarkItem, size_t index)> callback;
-	m_bookmarkTree.bookmarkItemAddedSignal.AddObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		m_bookmarkTree.bookmarkItemAddedSignal.AddObserver(callback.AsStdFunction());
 
 	BookmarkItem *createdBookmarkItem = nullptr;
 	ON_CALL(callback, Call)
@@ -497,7 +498,8 @@ TEST_F(BookmarkListPresenterTest, NavigationCompletedSignal)
 	auto presenter = BuildPresenter();
 
 	MockFunction<void(BookmarkItem * bookmarkFolder, const BookmarkHistoryEntry *entry)> callback;
-	presenter->AddNavigationCompletedObserver(callback.AsStdFunction());
+	boost::signals2::scoped_connection connection =
+		presenter->AddNavigationCompletedObserver(callback.AsStdFunction());
 
 	auto *targetFolder = m_bookmarkTree.GetOtherBookmarksFolder();
 	EXPECT_CALL(callback, Call(targetFolder, nullptr));
