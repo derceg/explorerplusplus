@@ -15,8 +15,7 @@ class ShellBrowserFactory;
 class BrowserFactoryFake : public BrowserFactory
 {
 public:
-	BrowserFactoryFake(BrowserFake::ViewType viewType, ShellBrowserFactory *shellBrowserFactory,
-		AppServices *appServices);
+	BrowserFactoryFake(ShellBrowserFactory *shellBrowserFactory, AppServices *appServices);
 	~BrowserFactoryFake();
 
 	// BrowserFactory
@@ -27,7 +26,6 @@ public:
 private:
 	void OnBrowserClosed(BrowserFake *browser);
 
-	BrowserFake::ViewType m_viewType;
 	ShellBrowserFactory *const m_shellBrowserFactory;
 	AppServices *const m_appServices;
 	std::vector<std::unique_ptr<BrowserFake>> m_browsers;

@@ -44,6 +44,8 @@ TEST_F(BrowserCommandTargetManagerTest, SetClear)
 
 TEST_F(BrowserCommandTargetManagerTest, ChangeSignal)
 {
+	m_browser->AddTab(L"c:\\");
+
 	MockFunction<void()> changeCallback;
 	boost::signals2::scoped_connection connection =
 		m_targetManager->targetChangedSignal.AddObserver(changeCallback.AsStdFunction());
@@ -67,6 +69,8 @@ TEST_F(BrowserCommandTargetManagerTest, ChangeSignal)
 
 TEST_F(BrowserCommandTargetManagerTest, ChangeSignalOutsideOfMainLifecycle)
 {
+	m_browser->AddTab(L"c:\\");
+
 	MockFunction<void()> changeCallback;
 	boost::signals2::scoped_connection connection =
 		m_targetManager->targetChangedSignal.AddObserver(changeCallback.AsStdFunction());

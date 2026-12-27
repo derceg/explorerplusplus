@@ -23,20 +23,20 @@ class ApplicationToolbarTestBase : public BrowserTestBase
 protected:
 	ApplicationToolbarTestBase(std::vector<std::unique_ptr<Application>> initialApplications = {}) :
 		m_browser(AddBrowser()),
-		m_applicationToolbarView(m_browser->GetView(), m_browser, &m_config)
+		m_applicationToolbarView(m_browser->GetView()->GetApplicationToolbarView())
 	{
 		for (auto &application : initialApplications)
 		{
 			m_applicationModel.AddItem(std::move(application));
 		}
 
-		m_applicationToolbar = std::make_unique<ApplicationToolbar>(&m_applicationToolbarView,
+		m_applicationToolbar = std::make_unique<ApplicationToolbar>(m_applicationToolbarView,
 			&m_applicationModel, &m_applicationExecutor, m_browser, nullptr, nullptr);
 	}
 
 	void VerifyToolbarButtons()
 	{
-		auto toolbarItems = m_applicationToolbarView.GetItems();
+		auto toolbarItems = m_applicationToolbarView->GetItems();
 		const auto &applications = m_applicationModel.GetItems();
 		ASSERT_EQ(toolbarItems.size(), applications.size());
 
@@ -55,7 +55,7 @@ protected:
 	ApplicationExecutorMock m_applicationExecutor;
 
 	BrowserFake *const m_browser;
-	ApplicationToolbarView m_applicationToolbarView;
+	ApplicationToolbarView *const m_applicationToolbarView;
 	std::unique_ptr<ApplicationToolbar> m_applicationToolbar;
 };
 
@@ -120,7 +120,7 @@ TEST_F(ApplicationToolbarTest, OpenOnClick)
 		EXPECT_CALL(m_applicationExecutor, Execute(application.get(), std::wstring()));
 	}
 
-	for (const auto &toolbarItem : m_applicationToolbarView.GetItems())
+	for (const auto &toolbarItem : m_applicationToolbarView->GetItems())
 	{
 		ASSERT_TRUE(toolbarItem.IsButton());
 
@@ -161,7 +161,7 @@ TEST_F(ApplicationToolbarDropTest, DropShellItems)
 	auto dataObject = CreateDataObjectFromPaths(droppedItemPaths);
 
 	POINT dropPt = { 0, 0 };
-	ASSERT_TRUE(ClientToScreen(m_applicationToolbarView.GetHWND(), &dropPt));
+	ASSERT_TRUE(ClientToScreen(m_applicationToolbarView->GetHWND(), &dropPt));
 
 	auto effect = m_applicationToolbar->SimulateDropForTest(dataObject.get(), MK_LBUTTON, dropPt,
 		DROPEFFECT_COPY | DROPEFFECT_MOVE | DROPEFFECT_LINK);

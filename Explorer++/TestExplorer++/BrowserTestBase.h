@@ -10,7 +10,6 @@
 #include "ApplicationModel.h"
 #include "Bookmarks/BookmarkTree.h"
 #include "BrowserFactoryFake.h"
-#include "BrowserFake.h"
 #include "BrowserList.h"
 #include "ColorRuleModel.h"
 #include "CommandLine.h"
@@ -50,12 +49,13 @@
 #include <gtest/gtest.h>
 #include <string>
 
+class BrowserFake;
 class Tab;
 
 class BrowserTestBase : public testing::Test
 {
 protected:
-	BrowserTestBase(BrowserFake::ViewType viewType = BrowserFake::ViewType::Fake);
+	BrowserTestBase();
 	~BrowserTestBase();
 
 	BrowserFake *AddBrowser(const WindowStorageData &storageData = {});

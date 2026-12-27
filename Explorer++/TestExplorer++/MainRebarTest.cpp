@@ -61,7 +61,9 @@ struct RebarBandTestData
 class MainRebarTest : public BrowserTestBase
 {
 protected:
-	MainRebarTest() : m_browser(AddBrowser())
+	MainRebarTest() :
+		m_browser(AddBrowser()),
+		m_mainRebarView(m_browser->GetView()->GetMainRebarView())
 	{
 	}
 
@@ -80,16 +82,15 @@ protected:
 	}
 
 	BrowserFake *const m_browser;
+	MainRebarView *const m_mainRebarView;
 };
 
 TEST_F(MainRebarTest, StorageData)
 {
-	MainRebarView mainRebarView(m_browser->GetView());
-
-	RebarBandTestData band1(mainRebarView.GetHWND());
-	RebarBandTestData band2(mainRebarView.GetHWND());
-	RebarBandTestData band3(mainRebarView.GetHWND());
-	RebarBandTestData band4(mainRebarView.GetHWND());
+	RebarBandTestData band1(m_mainRebarView->GetHWND());
+	RebarBandTestData band2(m_mainRebarView->GetHWND());
+	RebarBandTestData band3(m_mainRebarView->GetHWND());
+	RebarBandTestData band4(m_mainRebarView->GetHWND());
 
 	std::vector<MainRebar::BandDefinition> bandDefinitions =
 		CreateDefinitionsForBands({ &band1, &band2, &band3, &band4 });
@@ -101,24 +102,22 @@ TEST_F(MainRebarTest, StorageData)
 		{ band3.id, 0, 0 },
 	};
 
-	MainRebar mainRebar(&mainRebarView, bandDefinitions, storageInfo, m_browser, &m_appServices);
+	MainRebar mainRebar(m_mainRebarView, bandDefinitions, storageInfo, m_browser, &m_appServices);
 
-	EXPECT_EQ(mainRebarView.GetStorageData(), storageInfo);
+	EXPECT_EQ(m_mainRebarView->GetStorageData(), storageInfo);
 }
 
 TEST_F(MainRebarTest, ShowState)
 {
-	MainRebarView mainRebarView(m_browser->GetView());
-
-	RebarBandTestData band1(mainRebarView.GetHWND(), InitialShowState::Hide);
-	RebarBandTestData band2(mainRebarView.GetHWND(), InitialShowState::Show);
+	RebarBandTestData band1(m_mainRebarView->GetHWND(), InitialShowState::Hide);
+	RebarBandTestData band2(m_mainRebarView->GetHWND(), InitialShowState::Show);
 
 	std::vector<MainRebar::BandDefinition> bandDefinitions =
 		CreateDefinitionsForBands({ &band1, &band2 });
 
-	MainRebar mainRebar(&mainRebarView, bandDefinitions, {}, m_browser, &m_appServices);
+	MainRebar mainRebar(m_mainRebarView, bandDefinitions, {}, m_browser, &m_appServices);
 
-	RebarViewTestApi testApi(&mainRebarView);
+	RebarViewTestApi testApi(m_mainRebarView);
 	EXPECT_FALSE(testApi.IsBandShown(band1.id));
 	EXPECT_TRUE(testApi.IsBandShown(band2.id));
 
@@ -135,10 +134,9 @@ TEST_F(MainRebarTest, LockToolbars)
 {
 	m_config.lockToolbars = true;
 
-	MainRebarView mainRebarView(m_browser->GetView());
-	MainRebar mainRebar(&mainRebarView, {}, {}, m_browser, &m_appServices);
+	MainRebar mainRebar(m_mainRebarView, {}, {}, m_browser, &m_appServices);
 
-	RebarViewTestApi testApi(&mainRebarView);
+	RebarViewTestApi testApi(m_mainRebarView);
 	EXPECT_TRUE(testApi.AreBandsLocked());
 
 	m_config.lockToolbars = false;

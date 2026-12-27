@@ -20,7 +20,7 @@ class BookmarksToolbarTest : public BrowserTestBase
 protected:
 	BookmarksToolbarTest() :
 		m_browser(AddBrowser()),
-		m_bookmarksToolbarView(m_browser->GetView(), m_browser, &m_config)
+		m_bookmarksToolbarView(m_browser->GetView()->GetBookmarksToolbarView())
 	{
 		m_bookmarkTree.AddBookmarkItem(m_bookmarkTree.GetBookmarksToolbarFolder(),
 			std::make_unique<BookmarkItem>(L"Folder 1"));
@@ -30,12 +30,12 @@ protected:
 			std::make_unique<BookmarkItem>(L"Folder 2"));
 
 		m_bookmarksToolbar =
-			std::make_unique<BookmarksToolbar>(&m_bookmarksToolbarView, m_browser, &m_appServices);
+			std::make_unique<BookmarksToolbar>(m_bookmarksToolbarView, m_browser, &m_appServices);
 	}
 
 	void VerifyToolbarButtons()
 	{
-		auto toolbarItems = m_bookmarksToolbarView.GetItems();
+		auto toolbarItems = m_bookmarksToolbarView->GetItems();
 		const auto &bookmarks = m_bookmarkTree.GetBookmarksToolbarFolder()->GetChildren();
 		ASSERT_EQ(toolbarItems.size(), bookmarks.size());
 
@@ -53,7 +53,7 @@ protected:
 	}
 
 	BrowserFake *const m_browser;
-	BookmarksToolbarView m_bookmarksToolbarView;
+	BookmarksToolbarView *const m_bookmarksToolbarView;
 	std::unique_ptr<BookmarksToolbar> m_bookmarksToolbar;
 };
 
@@ -120,7 +120,7 @@ TEST_F(BookmarksToolbarTest, OpenBookmarkOnClick)
 {
 	auto *tab = m_browser->AddTab(L"c:\\original\\path");
 
-	auto toolbarItems = m_bookmarksToolbarView.GetItems();
+	auto toolbarItems = m_bookmarksToolbarView->GetItems();
 	const auto &bookmarks = m_bookmarkTree.GetBookmarksToolbarFolder()->GetChildren();
 	ASSERT_EQ(toolbarItems.size(), bookmarks.size());
 

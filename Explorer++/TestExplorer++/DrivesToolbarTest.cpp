@@ -21,19 +21,19 @@ class DrivesToolbarTest : public BrowserTestBase
 protected:
 	DrivesToolbarTest() :
 		m_browser(AddBrowser()),
-		m_drivesToolbarView(m_browser->GetView(), m_browser, &m_config)
+		m_drivesToolbarView(m_browser->GetView()->GetDrivesToolbarView())
 	{
 		m_driveWatcher.AddDrive(L"C:\\");
 		m_driveWatcher.AddDrive(L"F:\\");
 		m_driveWatcher.AddDrive(L"H:\\");
 
-		m_drivesToolbar = std::make_unique<DrivesToolbar>(&m_drivesToolbarView, &m_driveModel,
+		m_drivesToolbar = std::make_unique<DrivesToolbar>(m_drivesToolbarView, &m_driveModel,
 			m_browser, &m_acceleratorManager, &m_resourceLoader);
 	}
 
 	void VerifyToolbarButtons()
 	{
-		auto toolbarItems = m_drivesToolbarView.GetItems();
+		auto toolbarItems = m_drivesToolbarView->GetItems();
 		const auto &drives = m_driveModel.GetDrives();
 		ASSERT_EQ(toolbarItems.size(), drives.size());
 
@@ -48,7 +48,7 @@ protected:
 	}
 
 	BrowserFake *const m_browser;
-	DrivesToolbarView m_drivesToolbarView;
+	DrivesToolbarView *const m_drivesToolbarView;
 	std::unique_ptr<DrivesToolbar> m_drivesToolbar;
 };
 
@@ -78,7 +78,7 @@ TEST_F(DrivesToolbarTest, OpenOnClick)
 {
 	auto *tab = m_browser->AddTab(L"c:\\original\\path");
 
-	auto toolbarItems = m_drivesToolbarView.GetItems();
+	auto toolbarItems = m_drivesToolbarView->GetItems();
 	const auto &drives = m_driveModel.GetDrives();
 	ASSERT_EQ(toolbarItems.size(), drives.size());
 
@@ -95,7 +95,7 @@ TEST_F(DrivesToolbarTest, OpenOnClick)
 
 TEST_F(DrivesToolbarTest, OpenOnMiddleClick)
 {
-	auto toolbarItems = m_drivesToolbarView.GetItems();
+	auto toolbarItems = m_drivesToolbarView->GetItems();
 	const auto &drives = m_driveModel.GetDrives();
 	ASSERT_EQ(toolbarItems.size(), drives.size());
 

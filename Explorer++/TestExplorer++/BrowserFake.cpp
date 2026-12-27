@@ -7,8 +7,6 @@
 #include "AppServices.h"
 #include "BrowserList.h"
 #include "BrowserView.h"
-#include "BrowserViewFake.h"
-#include "BrowserViewImpl.h"
 #include "Config.h"
 #include "PidlTestHelper.h"
 #include "RebarBandStorageData.h"
@@ -20,14 +18,14 @@
 #include "TabStorage.h"
 #include "WindowStorage.h"
 
-BrowserFake::BrowserFake(const WindowStorageData &storageData, ViewType viewType,
+BrowserFake::BrowserFake(const WindowStorageData &storageData,
 	ShellBrowserFactory *shellBrowserFactory, AppServices *appServices,
 	ClosedCallback closedCallback) :
 	m_closedCallback(std::move(closedCallback)),
-	m_view(CreateView(storageData, viewType, appServices)),
+	m_view(this, storageData.bounds, BrowserViewImpl::PanelSizes{}, appServices),
 	m_config(appServices->GetConfig()),
 	m_browserList(appServices->GetBrowserList()),
-	m_browserPane(m_view.get(), this, shellBrowserFactory, appServices)
+	m_browserPane(&m_view, this, shellBrowserFactory, appServices)
 {
 	for (const auto &tab : storageData.tabs)
 	{
@@ -51,30 +49,14 @@ BrowserFake::BrowserFake(const WindowStorageData &storageData, ViewType viewType
 	m_browserList->AddBrowser(this);
 }
 
-BrowserFake::~BrowserFake() = default;
-
-std::unique_ptr<BrowserView> BrowserFake::CreateView(const WindowStorageData &storageData,
-	ViewType viewType, AppServices *appServices)
-{
-	if (viewType == ViewType::Real)
-	{
-		return std::make_unique<BrowserViewImpl>(this, storageData.bounds,
-			BrowserViewImpl::PanelSizes{}, appServices);
-	}
-	else
-	{
-		return std::make_unique<BrowserViewFake>(storageData.bounds);
-	}
-}
-
 BrowserView *BrowserFake::GetView()
 {
-	return m_view.get();
+	return &m_view;
 }
 
 const BrowserView *BrowserFake::GetView() const
 {
-	return m_view.get();
+	return &m_view;
 }
 
 BrowserCommandController *BrowserFake::GetCommandController()
@@ -221,7 +203,7 @@ WindowStorageData BrowserFake::GetStorageData() const
 {
 	WINDOWPLACEMENT placement = {};
 	placement.length = sizeof(placement);
-	BOOL res = GetWindowPlacement(m_view->GetHWND(), &placement);
+	BOOL res = GetWindowPlacement(m_view.GetHWND(), &placement);
 	CHECK(res);
 
 	const auto *tabBar = GetActiveTabBar();
@@ -240,7 +222,7 @@ void BrowserFake::Close()
 {
 	GetActiveTabBar()->CloseAllTabs();
 	m_browserList->RemoveBrowser(this);
-	m_view->Destroy();
+	m_view.Destroy();
 	m_closedCallback(this);
 }
 
@@ -261,12 +243,12 @@ void BrowserFake::SetWorkspaceBounds(const RECT &bounds)
 {
 	WINDOWPLACEMENT placement = {};
 	placement.length = sizeof(placement);
-	BOOL res = GetWindowPlacement(m_view->GetHWND(), &placement);
+	BOOL res = GetWindowPlacement(m_view.GetHWND(), &placement);
 	CHECK(res);
 
 	placement.showCmd = SW_HIDE;
 	placement.rcNormalPosition = bounds;
-	res = SetWindowPlacement(m_view->GetHWND(), &placement);
+	res = SetWindowPlacement(m_view.GetHWND(), &placement);
 	CHECK(res);
 }
 

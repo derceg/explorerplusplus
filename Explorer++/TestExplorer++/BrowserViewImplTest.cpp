@@ -18,10 +18,7 @@
 class BrowserViewImplTest : public BrowserTestBase
 {
 protected:
-	BrowserViewImplTest() :
-		BrowserTestBase(BrowserFake::ViewType::Real),
-		m_browser(AddBrowser()),
-		m_browserView(m_browser->GetView())
+	BrowserViewImplTest() : m_browser(AddBrowser()), m_browserView(m_browser->GetView())
 	{
 	}
 

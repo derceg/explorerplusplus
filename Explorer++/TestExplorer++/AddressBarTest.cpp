@@ -25,19 +25,18 @@ class AddressBarTest : public BrowserTestBase
 protected:
 	AddressBarTest() :
 		m_browser(AddBrowser()),
-		m_addressBarView(
-			std::make_unique<AddressBarView>(m_browser->GetView(), &m_runtime, &m_config)),
-		m_addressBar(std::make_unique<AddressBar>(m_addressBarView.get(), m_browser, &m_tabEvents,
+		m_addressBarView(m_browser->GetView()->GetAddressBarView()),
+		m_addressBarViewTestApi(m_addressBarView),
+		m_addressBar(std::make_unique<AddressBar>(m_addressBarView, m_browser, &m_tabEvents,
 			&m_shellBrowserEvents, &m_navigationEvents, &m_frequentLocationsModel, &m_runtime,
-			&m_iconFetcher)),
-		m_addressBarViewTestApi(std::make_unique<AddressBarViewTestApi>(m_addressBarView.get()))
+			&m_iconFetcher))
 	{
 	}
 
 	BrowserFake *const m_browser;
-	std::unique_ptr<AddressBarView> m_addressBarView;
+	AddressBarView *const m_addressBarView;
+	AddressBarViewTestApi m_addressBarViewTestApi;
 	std::unique_ptr<AddressBar> m_addressBar;
-	std::unique_ptr<AddressBarViewTestApi> m_addressBarViewTestApi;
 };
 
 TEST_F(AddressBarTest, DisplayUpdateAfterNavigation)
@@ -170,7 +169,7 @@ TEST_F(AddressBarTest, OpenItemOnEnter)
 
 	std::wstring updatedPath = L"c:\\updated\\path";
 	m_addressBarView->SetUserText(updatedPath);
-	auto *delegate = m_addressBarViewTestApi->GetDelegate();
+	auto *delegate = m_addressBarViewTestApi.GetDelegate();
 	EXPECT_TRUE(delegate->OnKeyPressed(VK_RETURN));
 
 	// The key press above should have resulted in a navigation in the active tab.
@@ -186,7 +185,7 @@ TEST_F(AddressBarTest, RevertTextOnEscape)
 	m_addressBarView->SetUserText(L"c:\\path\\to\\second\\folder");
 
 	// This should result in the text being reverted back to the original text.
-	auto *delegate = m_addressBarViewTestApi->GetDelegate();
+	auto *delegate = m_addressBarViewTestApi.GetDelegate();
 	EXPECT_TRUE(delegate->OnKeyPressed(VK_ESCAPE));
 	EXPECT_THAT(m_addressBarView->GetText(), StrCaseEq(path));
 	EXPECT_FALSE(m_addressBarView->IsTextModified());
@@ -198,7 +197,7 @@ TEST_F(AddressBarTest, ActiveTargetOnFocus)
 	EXPECT_NE(commandTargetManager->GetCurrentTarget(), m_addressBar.get());
 
 	// When the address bar receives focus, it should mark itself as the active target.
-	auto *delegate = m_addressBarViewTestApi->GetDelegate();
+	auto *delegate = m_addressBarViewTestApi.GetDelegate();
 	delegate->OnFocused();
 	EXPECT_EQ(commandTargetManager->GetCurrentTarget(), m_addressBar.get());
 }
@@ -207,7 +206,7 @@ TEST_F(AddressBarTest, OpenDropDownItem)
 {
 	auto *tab = m_browser->AddTab(L"c:\\path");
 
-	auto *delegate = m_addressBarViewTestApi->GetDelegate();
+	auto *delegate = m_addressBarViewTestApi.GetDelegate();
 	auto pidl = CreateSimplePidlForTest(L"c:\\updated\\path");
 	delegate->OnDropDownItemSelected(pidl);
 
@@ -222,8 +221,6 @@ TEST_F(AddressBarTest, IconRetrievalAfterDestruction)
 	EXPECT_TRUE(m_iconFetcher.HasPendingRequests());
 
 	m_addressBar.reset();
-	m_addressBarView.reset();
-	m_addressBarViewTestApi.reset();
 
 	// This will cause the pending icon retrieval task(s) to return. This should be safe, even
 	// though the address bar has been destroyed.

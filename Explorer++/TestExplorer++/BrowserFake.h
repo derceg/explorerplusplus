@@ -6,13 +6,12 @@
 
 #include "Browser.h"
 #include "BrowserPane.h"
+#include "BrowserViewImpl.h"
 #include "../Helper/Pidl.h"
 #include <functional>
-#include <memory>
 
 class AppServices;
 class BrowserList;
-class BrowserView;
 struct Config;
 class ShellBrowserFactory;
 struct WindowStorageData;
@@ -22,16 +21,8 @@ class BrowserFake : public Browser
 public:
 	using ClosedCallback = std::function<void(BrowserFake *browser)>;
 
-	enum class ViewType
-	{
-		Fake,
-		Real
-	};
-
-	BrowserFake(const WindowStorageData &storageData, ViewType viewType,
-		ShellBrowserFactory *shellBrowserFactory, AppServices *appServices,
-		ClosedCallback closedCallback);
-	~BrowserFake();
+	BrowserFake(const WindowStorageData &storageData, ShellBrowserFactory *shellBrowserFactory,
+		AppServices *appServices, ClosedCallback closedCallback);
 
 	// Browser
 	BrowserView *GetView() override;
@@ -70,11 +61,8 @@ public:
 	Tab *AddTab(const PidlAbsolute &pidl, const TabSettings &tabSettings = {});
 
 private:
-	std::unique_ptr<BrowserView> CreateView(const WindowStorageData &storageData, ViewType viewType,
-		AppServices *appServices);
-
 	ClosedCallback m_closedCallback;
-	std::unique_ptr<BrowserView> m_view;
+	BrowserViewImpl m_view;
 	const Config *const m_config;
 	BrowserList *const m_browserList;
 
