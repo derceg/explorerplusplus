@@ -344,3 +344,8 @@ void FoldersPaneView::SetResizeRequestedCallback(ResizeRequestedCallback callbac
 {
 	m_resizeRequestedCallback = callback;
 }
+
+HWND FoldersPaneView::GetFocusTarget() const
+{
+	return m_treeView ? m_treeView : GetHWND();
+}

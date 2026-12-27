@@ -64,6 +64,9 @@ private:
 	bool OnSetCursor(HWND target);
 	bool IsCursorInResizeStartRange(const POINT &ptCursor);
 
+	// ViewBase
+	HWND GetFocusTarget() const override;
+
 	FoldersPaneToolbarView m_toolbarView;
 	const std::wstring m_foldersText;
 	const ThemeManager *const m_themeManager;

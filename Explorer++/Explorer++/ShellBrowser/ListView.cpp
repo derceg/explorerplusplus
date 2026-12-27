@@ -6,6 +6,7 @@
 #include "ShellBrowserImpl.h"
 #include "AppServices.h"
 #include "Browser.h"
+#include "BrowserView.h"
 #include "ColorRuleModel.h"
 #include "ColumnHelper.h"
 #include "Config.h"
@@ -135,6 +136,7 @@ LRESULT ShellBrowserImpl::ListViewProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
 		break;
 
 	case WM_SETFOCUS:
+		m_browser->GetView()->OnTargetFocused(BrowserView::FocusTarget::ListView);
 		m_commandTarget.TargetFocused();
 		break;
 

@@ -695,6 +695,9 @@
     <ClCompile Include="BrowserViewImplTest.cpp">
       <Filter>Browser\UI\Views</Filter>
     </ClCompile>
+    <ClCompile Include="BrowserViewImplTestApi.cpp">
+      <Filter>Browser\UI\Views</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Bookmarks">
@@ -1161,6 +1164,9 @@
       <Filter>Browser\UI</Filter>
     </ClInclude>
     <ClInclude Include="BrowserViewFake.h">
+      <Filter>Browser\UI\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="BrowserViewImplTestApi.h">
       <Filter>Browser\UI\Views</Filter>
     </ClInclude>
   </ItemGroup>

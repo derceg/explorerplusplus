@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "AddressBar.h"
 #include "Browser.h"
+#include "BrowserView.h"
 #include "FrequentLocationsModel.h"
 #include "IconFetcher.h"
 #include "NavigationHelper.h"
@@ -138,6 +139,7 @@ void AddressBar::OnBeginDrag()
 
 void AddressBar::OnFocused()
 {
+	m_browser->GetView()->OnTargetFocused(BrowserView::FocusTarget::AddressBar);
 	m_commandTarget.TargetFocused();
 }
 

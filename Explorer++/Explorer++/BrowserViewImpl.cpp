@@ -389,25 +389,16 @@ LRESULT BrowserViewImpl::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
 
 bool BrowserViewImpl::OnActivate(int activationState, bool minimized)
 {
-	if (activationState != WA_INACTIVE && !minimized)
+	if (activationState == WA_INACTIVE || minimized)
 	{
-		m_browser->OnActivated();
+		return false;
 	}
 
-	if (activationState == WA_INACTIVE)
-	{
-		m_lastFocusedWindow = GetFocus();
-	}
-	else
-	{
-		if (!minimized && m_lastFocusedWindow)
-		{
-			SetFocus(m_lastFocusedWindow);
-			return true;
-		}
-	}
+	m_browser->OnActivated();
 
-	return false;
+	SetFocusTo(m_lastFocusedTarget);
+
+	return true;
 }
 
 void BrowserViewImpl::OnSize(UINT state)
@@ -728,20 +719,44 @@ void BrowserViewImpl::OnTabSelected(const Tab &tab, const Tab *optPreviousTab)
 void BrowserViewImpl::SaveStateToTab(Tab &tab)
 {
 	auto target =
-		m_addressBarView->ContainsFocus() ? TabFocusTarget::AddressBar : TabFocusTarget::ListView;
+		m_addressBarView->ContainsFocus() ? FocusTarget::AddressBar : FocusTarget::ListView;
 	tab.GetUserData()->Set(target);
 }
 
 void BrowserViewImpl::RestoreStateFromTab(const Tab &tab)
 {
-	ViewBase *targetView = tab.GetShellBrowser()->GetView();
+	auto *target = tab.GetUserData()->MaybeGet<FocusTarget>();
+	SetFocusTo(target ? *target : FocusTarget::ListView);
+}
 
-	auto *focusTarget = tab.GetUserData()->MaybeGet<TabFocusTarget>();
-
-	if (focusTarget && *focusTarget == TabFocusTarget::AddressBar
-		&& m_addressBarView->IsVisibleInWindow())
+void BrowserViewImpl::SetFocusTo(FocusTarget target)
+{
+	if (m_browser->GetLifecycleState() != Browser::LifecycleState::Main)
 	{
-		targetView = m_addressBarView.get();
+		return;
+	}
+
+	ViewBase *targetView = m_browser->GetActiveShellBrowser()->GetView();
+
+	switch (target)
+	{
+	case BrowserViewImpl::FocusTarget::AddressBar:
+		if (m_addressBarView->IsVisibleInWindow())
+		{
+			targetView = m_addressBarView.get();
+		}
+		break;
+
+	case BrowserViewImpl::FocusTarget::TreeView:
+		if (m_foldersPaneView->IsVisibleInWindow())
+		{
+			targetView = m_foldersPaneView.get();
+		}
+		break;
+
+	case BrowserViewImpl::FocusTarget::ListView:
+		// This case is already handled above.
+		break;
 	}
 
 	if (!targetView->ContainsFocus())
@@ -810,6 +825,11 @@ void BrowserViewImpl::FocusNextWindow(FocusChangeDirection direction)
 	{
 		SetFocus(nextWindow);
 	}
+}
+
+void BrowserViewImpl::OnTargetFocused(FocusTarget target)
+{
+	m_lastFocusedTarget = target;
 }
 
 void BrowserViewImpl::InvalidateLayout()

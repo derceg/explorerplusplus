@@ -227,6 +227,7 @@
     <ClCompile Include="ApplicationToolbarXmlStorageTest.cpp" />
     <ClCompile Include="BrowserMock.cpp" />
     <ClCompile Include="BrowserViewImplTest.cpp" />
+    <ClCompile Include="BrowserViewImplTestApi.cpp" />
     <ClCompile Include="CustomDropHelperTest.cpp" />
     <ClCompile Include="FileActionHandlerFake.cpp" />
     <ClCompile Include="IconFetcherFake.cpp" />
@@ -496,6 +497,7 @@
     <ClInclude Include="AppControllerFake.h" />
     <ClInclude Include="ApplicationExecutorMock.h" />
     <ClInclude Include="ApplicationToolbarStorageTestHelper.h" />
+    <ClInclude Include="BrowserViewImplTestApi.h" />
     <ClInclude Include="FileActionHandlerFake.h" />
     <ClInclude Include="IconFetcherFake.h" />
     <ClInclude Include="BookmarkStorageTestHelper.h" />

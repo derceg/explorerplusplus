@@ -32,6 +32,13 @@ public:
 		Next
 	};
 
+	enum class FocusTarget
+	{
+		AddressBar,
+		TreeView,
+		ListView
+	};
+
 	BrowserView(HWND hwnd) : ViewBase(hwnd, nullptr)
 	{
 	}
@@ -58,4 +65,5 @@ public:
 	virtual StatusBarView *GetStatusBarView() const = 0;
 
 	virtual void FocusNextWindow(FocusChangeDirection direction) = 0;
+	virtual void OnTargetFocused(FocusTarget target) = 0;
 };

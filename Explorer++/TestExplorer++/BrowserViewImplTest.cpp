@@ -6,6 +6,7 @@
 #include "AddressBarView.h"
 #include "BrowserTestBase.h"
 #include "BrowserView.h"
+#include "BrowserViewImplTestApi.h"
 #include "DisplayWindowView.h"
 #include "FoldersPaneView.h"
 #include "MainRebarView.h"
@@ -18,12 +19,16 @@
 class BrowserViewImplTest : public BrowserTestBase
 {
 protected:
-	BrowserViewImplTest() : m_browser(AddBrowser()), m_browserView(m_browser->GetView())
+	BrowserViewImplTest() :
+		m_browser(AddBrowser()),
+		m_browserView(m_browser->GetView()),
+		m_testApi(m_browserView)
 	{
 	}
 
 	BrowserFake *const m_browser;
-	BrowserView *const m_browserView;
+	BrowserViewImpl *const m_browserView;
+	BrowserViewImplTestApi m_testApi;
 };
 
 TEST_F(BrowserViewImplTest, ListViewVisibility)
@@ -70,8 +75,9 @@ TEST_F(BrowserViewImplTest, ChildViewVisibility)
 
 TEST_F(BrowserViewImplTest, NewTabFocus)
 {
-	auto *tab1 = m_browser->AddTab(L"c:\\");
-	EXPECT_TRUE(tab1->GetShellBrowser()->GetView()->ContainsFocus());
+	m_browser->AddTab(L"c:\\");
+
+	m_browser->SetLifecycleState(Browser::LifecycleState::Main);
 
 	auto *addressBarView = m_browserView->GetAddressBarView();
 	addressBarView->Focus();
@@ -85,6 +91,8 @@ TEST_F(BrowserViewImplTest, FocusAfterTabSwitch)
 {
 	auto *tab1 = m_browser->AddTab(L"c:\\");
 	auto *tab2 = m_browser->AddTab(L"d:\\");
+
+	m_browser->SetLifecycleState(Browser::LifecycleState::Main);
 
 	m_browser->GetActiveTabBar()->SelectTab(*tab1);
 
@@ -120,13 +128,45 @@ TEST_F(BrowserViewImplTest, HiddenViewCannotReceiveFocus)
 	auto *tab1 = m_browser->AddTab(L"c:\\");
 	auto *tab2 = m_browser->AddTab(L"d:\\");
 
+	m_browser->SetLifecycleState(Browser::LifecycleState::Main);
+
 	m_browser->GetActiveTabBar()->SelectTab(*tab1);
+	tab1->GetShellBrowser()->GetView()->Focus();
 	ASSERT_TRUE(tab1->GetShellBrowser()->GetView()->ContainsFocus());
 
 	// tab2 is hidden, so it shouldn't be possible for it to receive focus.
 	tab2->GetShellBrowser()->GetView()->Focus();
 	EXPECT_FALSE(tab2->GetShellBrowser()->GetView()->ContainsFocus());
 	EXPECT_TRUE(tab1->GetShellBrowser()->GetView()->ContainsFocus());
+}
+
+TEST_F(BrowserViewImplTest, RestoreFocusOnActivation)
+{
+	auto *tab = m_browser->AddTab(L"c:\\");
+
+	m_browser->SetLifecycleState(Browser::LifecycleState::Main);
+
+	// TODO: AddressBar typically makes this call. However, in the tests here, only the views are
+	// available, the controllers aren't currently constructed. If the controllers become available,
+	// this call should be removed and replaced with a call to set the focus to the address bar
+	// view.
+	m_browserView->OnTargetFocused(BrowserView::FocusTarget::AddressBar);
+
+	SetFocus(nullptr);
+	ASSERT_EQ(GetFocus(), nullptr);
+
+	// When the browser window is activated, focus should be restored to the window that last had
+	// focus.
+	m_testApi.Activate();
+	EXPECT_TRUE(m_browserView->GetAddressBarView()->ContainsFocus());
+
+	m_browserView->OnTargetFocused(BrowserView::FocusTarget::ListView);
+
+	SetFocus(nullptr);
+	ASSERT_EQ(GetFocus(), nullptr);
+
+	m_testApi.Activate();
+	EXPECT_TRUE(tab->GetShellBrowser()->GetView()->ContainsFocus());
 }
 
 class BrowserViewImplLayoutTest : public BrowserViewImplTest

@@ -115,6 +115,11 @@ void BrowserViewFake::FocusNextWindow(FocusChangeDirection direction)
 	UNREFERENCED_PARAMETER(direction);
 }
 
+void BrowserViewFake::OnTargetFocused(FocusTarget target)
+{
+	UNREFERENCED_PARAMETER(target);
+}
+
 void BrowserViewFake::SetActive(bool active)
 {
 	m_active = active;

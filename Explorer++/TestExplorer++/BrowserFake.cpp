@@ -49,12 +49,12 @@ BrowserFake::BrowserFake(const WindowStorageData &storageData,
 	m_browserList->AddBrowser(this);
 }
 
-BrowserView *BrowserFake::GetView()
+BrowserViewImpl *BrowserFake::GetView()
 {
 	return &m_view;
 }
 
-const BrowserView *BrowserFake::GetView() const
+const BrowserViewImpl *BrowserFake::GetView() const
 {
 	return &m_view;
 }

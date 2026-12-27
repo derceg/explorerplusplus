@@ -25,8 +25,8 @@ public:
 		AppServices *appServices, ClosedCallback closedCallback);
 
 	// Browser
-	BrowserView *GetView() override;
-	const BrowserView *GetView() const override;
+	BrowserViewImpl *GetView() override;
+	const BrowserViewImpl *GetView() const override;
 	BrowserCommandController *GetCommandController() override;
 	void OnActivated() override;
 	BrowserPane *GetActivePane() override;

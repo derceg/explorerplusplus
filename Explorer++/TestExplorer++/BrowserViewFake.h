@@ -25,6 +25,7 @@ public:
 	DisplayWindowView *GetDisplayWindowView() const override;
 	StatusBarView *GetStatusBarView() const override;
 	void FocusNextWindow(FocusChangeDirection direction) override;
+	void OnTargetFocused(FocusTarget target) override;
 
 	void SetActive(bool active);
 	int GetActivationCount() const;

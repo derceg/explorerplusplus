@@ -166,6 +166,7 @@ LRESULT ShellTreeView::TreeViewProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM l
 	switch (msg)
 	{
 	case WM_SETFOCUS:
+		m_browser->GetView()->OnTargetFocused(BrowserView::FocusTarget::TreeView);
 		m_commandTarget.TargetFocused();
 		break;
 

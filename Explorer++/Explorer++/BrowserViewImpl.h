@@ -74,6 +74,7 @@ public:
 	DisplayWindowView *GetDisplayWindowView() const override;
 	StatusBarView *GetStatusBarView() const override;
 	void FocusNextWindow(FocusChangeDirection direction) override;
+	void OnTargetFocused(FocusTarget target) override;
 
 	void Show(WindowShowState showState);
 	void RedrawMenuBar();
@@ -84,6 +85,8 @@ public:
 	void InvalidateLayout() override;
 
 private:
+	friend class BrowserViewImplTestApi;
+
 	static constexpr UINT WM_APP_CLOSE = WM_APP + 1;
 
 	static constexpr int TREEVIEW_MINIMUM_WIDTH = 70_px;
@@ -100,12 +103,6 @@ private:
 		Rect tabContent;
 		std::optional<Rect> displayWindow;
 		std::optional<Rect> statusBar;
-	};
-
-	enum class TabFocusTarget
-	{
-		ListView,
-		AddressBar
 	};
 
 	static HWND CreateBrowserWindow(const RECT &bounds);
@@ -142,6 +139,7 @@ private:
 	void OnTabSelected(const Tab &tab, const Tab *optPreviousTab);
 	void SaveStateToTab(Tab &tab);
 	void RestoreStateFromTab(const Tab &tab);
+	void SetFocusTo(FocusTarget target);
 
 	// DropTargetDelegate
 	DWORD DragEnter(IDataObject *dataObject, DWORD keyState, POINT pt, DWORD effect) override;
@@ -158,7 +156,7 @@ private:
 	WindowThemeManager *const m_windowThemeManager;
 	Plugins::PluginCommandManager *const m_pluginCommandManager;
 	const ResourceLoader *const m_resourceLoader;
-	HWND m_lastFocusedWindow = nullptr;
+	FocusTarget m_lastFocusedTarget = FocusTarget::ListView;
 	bool m_showTabBar = true;
 	bool m_layoutRequired = false;
 	std::unique_ptr<ThemeWindowTracker> m_themeWindowTracker;
