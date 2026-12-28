@@ -228,7 +228,8 @@ void FoldersPaneView::UpdateLayout(int width, int height)
 		auto contentHorizontalPadding =
 			dpiCompatibility.ScaleValue(GetHWND(), CONTENT_SECTION_RIGHT_PADDING);
 		deferInfo = DeferWindowPos(deferInfo, m_treeView, nullptr, 0, captionSectionHeight,
-			width - contentHorizontalPadding, height - captionSectionHeight, SWP_NOZORDER);
+			width - contentHorizontalPadding, height - captionSectionHeight,
+			SWP_SHOWWINDOW | SWP_NOZORDER);
 	}
 
 	auto res = EndDeferWindowPos(deferInfo);

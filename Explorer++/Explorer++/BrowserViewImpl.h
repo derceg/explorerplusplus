@@ -32,6 +32,7 @@ class ResourceLoader;
 class Runtime;
 class ShellBrowser;
 class ShellBrowserEvents;
+class ShellTreeViewV2;
 class TabEvents;
 class ThemeManager;
 class ThemeWindowTracker;
@@ -71,6 +72,7 @@ public:
 	DrivesToolbarView *GetDrivesToolbarView() const override;
 	Applications::ApplicationToolbarView *GetApplicationToolbarView() const override;
 	FoldersPaneView *GetFoldersPaneView() const override;
+	ShellTreeViewV2 *GetShellTreeView() const override;
 	DisplayWindowView *GetDisplayWindowView() const override;
 	StatusBarView *GetStatusBarView() const override;
 	void FocusNextWindow(FocusChangeDirection direction) override;
@@ -113,7 +115,7 @@ private:
 	void SetUpTabBarVisibilityListeners(TabEvents *tabEvents);
 	void SetUpLayoutListeners(TabEvents *tabEvents);
 
-	void CreateViews(const ThemeManager *themeManager);
+	void CreateViews(AppServices *appServices);
 	void CreateMainRebarAndChildren();
 	void OnFoldersPaneResizeRequested(int updatedWidth);
 	void OnDisplayWindowResizeRequested(DisplayWindowView::ResizeDimension dimension,
@@ -177,6 +179,8 @@ private:
 	std::unique_ptr<Applications::ApplicationToolbarView> m_applicationToolbarView;
 
 	std::unique_ptr<FoldersPaneView> m_foldersPaneView;
+	std::unique_ptr<ShellTreeViewV2> m_shellTreeView;
+
 	std::unique_ptr<DisplayWindowView> m_displayWindowView;
 	std::unique_ptr<StatusBarView> m_statusBarView;
 

@@ -7,6 +7,7 @@
 #include "TreeViewAdapter.h"
 #include <boost/signals2.hpp>
 #include <wil/com.h>
+#include <ShObjIdl.h>
 #include <unordered_map>
 #include <vector>
 

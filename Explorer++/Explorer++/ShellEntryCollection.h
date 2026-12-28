@@ -22,6 +22,7 @@ class ShellEntryCollection
 public:
 	ShellEntryCollection(ShellContext *shellContext, ShellItemFilter::ItemType childItemType,
 		ShellItemFilter::HiddenItemPolicy hiddenItemPolicy);
+	~ShellEntryCollection();
 
 	ShellEntry *AddTopLevelEntry(const PidlAbsolute &pidl);
 	concurrencpp::generator<ShellEntry *> GetTopLevelEntries();

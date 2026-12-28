@@ -1208,6 +1208,7 @@
     <ClCompile Include="ShellContextImpl.cpp" />
     <ClCompile Include="ShellItemContextMenuHelper.cpp" />
     <ClCompile Include="ShellLinkResolverImpl.cpp" />
+    <ClCompile Include="ShellTreePresenter.cpp" />
     <ClCompile Include="ShellTreeViewAdapter.cpp" />
     <ClCompile Include="ShellTreeViewNode.cpp" />
     <ClCompile Include="ShellTreeViewV2.cpp" />
@@ -1596,6 +1597,7 @@
     <ClInclude Include="ShellItemContextMenuHelper.h" />
     <ClInclude Include="ShellLinkResolver.h" />
     <ClInclude Include="ShellLinkResolverImpl.h" />
+    <ClInclude Include="ShellTreePresenter.h" />
     <ClInclude Include="ShellTreeViewAdapter.h" />
     <ClInclude Include="ShellTreeViewNode.h" />
     <ClInclude Include="ShellTreeViewV2.h" />

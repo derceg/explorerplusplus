@@ -14,6 +14,7 @@ class FoldersPaneView;
 class MainRebarView;
 class MainToolbarView;
 class MenuView;
+class ShellTreeViewV2;
 class StatusBarView;
 
 namespace Applications
@@ -61,6 +62,8 @@ public:
 	virtual Applications::ApplicationToolbarView *GetApplicationToolbarView() const = 0;
 
 	virtual FoldersPaneView *GetFoldersPaneView() const = 0;
+	virtual ShellTreeViewV2 *GetShellTreeView() const = 0;
+
 	virtual DisplayWindowView *GetDisplayWindowView() const = 0;
 	virtual StatusBarView *GetStatusBarView() const = 0;
 

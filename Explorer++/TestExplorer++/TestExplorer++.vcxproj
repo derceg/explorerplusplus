@@ -282,6 +282,7 @@
     <ClCompile Include="ShellEntryCollectionTest.cpp" />
     <ClCompile Include="ShellLinkResolverFake.cpp" />
     <ClCompile Include="ShellNameParserFake.cpp" />
+    <ClCompile Include="ShellTreePresenterTest.cpp" />
     <ClCompile Include="SimulatedFileSystemWatcherFactory.cpp" />
     <ClCompile Include="SimulatedFileSystemWatcher.cpp" />
     <ClCompile Include="SimulatedFileSystem.cpp" />

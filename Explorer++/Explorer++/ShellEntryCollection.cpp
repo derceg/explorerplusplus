@@ -16,6 +16,8 @@ ShellEntryCollection::ShellEntryCollection(ShellContext *shellContext,
 {
 }
 
+ShellEntryCollection::~ShellEntryCollection() = default;
+
 ShellEntry *ShellEntryCollection::AddTopLevelEntry(const PidlAbsolute &pidl)
 {
 	auto shellEntry =

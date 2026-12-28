@@ -18,5 +18,8 @@ enum class Feature
 
 	// When enabled, directory enumeration will be performed on a background thread, rather than the
 	// main thread.
-	BackgroundThreadEnumeration
+	BackgroundThreadEnumeration,
+
+	// When enabled, the treeview will be managed by ShellTreePresenter, rather than ShellTreeView.
+	ShellTreeViewV2
 };

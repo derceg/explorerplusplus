@@ -698,6 +698,9 @@
     <ClCompile Include="BrowserViewImplTestApi.cpp">
       <Filter>Browser\UI\Views</Filter>
     </ClCompile>
+    <ClCompile Include="ShellTreePresenterTest.cpp">
+      <Filter>ShellTreeViewV2</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Bookmarks">
@@ -918,6 +921,9 @@
     </Filter>
     <Filter Include="Browser\UI\Views">
       <UniqueIdentifier>{53ac8e5b-3f33-4fc5-af0c-6fec40df350c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ShellTreeViewV2">
+      <UniqueIdentifier>{bb8fdbc9-ff7a-4f54-b879-337d5a79f685}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

@@ -100,6 +100,11 @@ FoldersPaneView *BrowserViewFake::GetFoldersPaneView() const
 	return nullptr;
 }
 
+ShellTreeViewV2 *BrowserViewFake::GetShellTreeView() const
+{
+	return nullptr;
+}
+
 DisplayWindowView *BrowserViewFake::GetDisplayWindowView() const
 {
 	return nullptr;

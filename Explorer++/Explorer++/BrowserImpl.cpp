@@ -32,6 +32,7 @@
 #include "ShellBrowser/NavigateParams.h"
 #include "ShellBrowser/ShellBrowserImpl.h"
 #include "ShellBrowser/ShellNavigationController.h"
+#include "ShellTreePresenter.h"
 #include "ShellTreeView/ShellTreeView.h"
 #include "StatusBar.h"
 #include "TabEvents.h"
@@ -172,8 +173,17 @@ void BrowserImpl::CreateFolderControls()
 	m_foldersPane = std::make_unique<FoldersPane>(foldersPaneView, m_config, this,
 		m_acceleratorManager, m_resourceLoader);
 
-	m_shellTreeView = ShellTreeView::Create(foldersPaneView->GetHWND(), this, m_appServices);
-	foldersPaneView->SetTreeView(m_shellTreeView->GetHWND());
+	if (m_appServices->GetFeatureList()->IsEnabled(Feature::ShellTreeViewV2))
+	{
+		std::vector<PidlAbsolute> rootPidls = { GetRootPidl() };
+		m_shellTreePresenter = std::make_unique<ShellTreePresenter>(m_view.GetShellTreeView(),
+			rootPidls, m_appServices);
+	}
+	else
+	{
+		m_shellTreeView = ShellTreeView::Create(foldersPaneView->GetHWND(), this, m_appServices);
+		foldersPaneView->SetTreeView(m_shellTreeView->GetHWND());
+	}
 }
 
 void BrowserImpl::OnTabPreRemoval(const Tab &tab, int index)

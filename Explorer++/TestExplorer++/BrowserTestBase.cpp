@@ -12,8 +12,9 @@
 #include "ShellBrowser/ShellNavigationController.h"
 #include <wil/common.h>
 
-BrowserTestBase::BrowserTestBase() :
+BrowserTestBase::BrowserTestBase(const std::set<Feature> &featuresToEnable) :
 	m_runtime(BuildRuntimeForTest()),
+	m_featureList(featuresToEnable),
 	m_resourceLoader(GetModuleHandle(nullptr), IconSet::Color, nullptr, nullptr),
 	m_themeManager(&m_darkModeManager),
 	m_cachedIcons(10),

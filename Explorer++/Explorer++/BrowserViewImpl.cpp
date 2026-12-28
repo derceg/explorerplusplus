@@ -15,11 +15,14 @@
 #include "BrowserPaneView.h"
 #include "Config.h"
 #include "DrivesToolbarView.h"
+#include "FeatureList.h"
 #include "FoldersPaneView.h"
+#include "LabelEditHandler.h"
 #include "MainRebarView.h"
 #include "MainResource.h"
 #include "MainToolbarView.h"
 #include "MenuRanges.h"
+#include "PlatformContext.h"
 #include "Plugins/PluginCommandManager.h"
 #include "ResourceLoader.h"
 #include "Runtime.h"
@@ -27,6 +30,7 @@
 #include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellBrowserEvents.h"
 #include "ShellBrowser/ShellBrowserView.h"
+#include "ShellTreeViewV2.h"
 #include "StatusBarView.h"
 #include "TabBar.h"
 #include "TabEvents.h"
@@ -79,7 +83,7 @@ BrowserViewImpl::BrowserViewImpl(Browser *browser, const RECT &bounds,
 	// registered.
 	EnableDropTarget(this);
 
-	CreateViews(appServices->GetThemeManager());
+	CreateViews(appServices);
 }
 
 BrowserViewImpl::~BrowserViewImpl() = default;
@@ -191,16 +195,29 @@ void BrowserViewImpl::SetUpLayoutListeners(TabEvents *tabEvents)
 		std::bind(&BrowserViewImpl::UpdateLayout, this)));
 }
 
-void BrowserViewImpl::CreateViews(const ThemeManager *themeManager)
+void BrowserViewImpl::CreateViews(AppServices *appServices)
 {
 	m_mainMenuView = std::make_unique<WindowMenuView>(GetHWND(), m_browser);
 
 	CreateMainRebarAndChildren();
 
-	m_foldersPaneView = std::make_unique<FoldersPaneView>(this, m_browser, themeManager, m_config,
-		m_resourceLoader);
+	m_foldersPaneView = std::make_unique<FoldersPaneView>(this, m_browser,
+		appServices->GetThemeManager(), m_config, m_resourceLoader);
 	m_foldersPaneView->SetResizeRequestedCallback(
 		std::bind_front(&BrowserViewImpl::OnFoldersPaneResizeRequested, this));
+
+	if (appServices->GetFeatureList()->IsEnabled(Feature::ShellTreeViewV2))
+	{
+		m_shellTreeView = std::make_unique<ShellTreeViewV2>(m_foldersPaneView.get(),
+			appServices->GetPlatformContext()->GetKeyboardState(),
+			[appServices](HWND hwnd, bool itemIsFile)
+			{
+				return LabelEditHandler::CreateForMainWindow(hwnd,
+					appServices->GetAcceleratorManager(), itemIsFile);
+			});
+
+		m_foldersPaneView->SetTreeView(m_shellTreeView->GetHWND());
+	}
 
 	m_displayWindowView = std::make_unique<DisplayWindowView>(this, m_config);
 	m_displayWindowView->SetResizeRequestedCallback(
@@ -308,6 +325,11 @@ Applications::ApplicationToolbarView *BrowserViewImpl::GetApplicationToolbarView
 FoldersPaneView *BrowserViewImpl::GetFoldersPaneView() const
 {
 	return m_foldersPaneView.get();
+}
+
+ShellTreeViewV2 *BrowserViewImpl::GetShellTreeView() const
+{
+	return m_shellTreeView.get();
 }
 
 DisplayWindowView *BrowserViewImpl::GetDisplayWindowView() const

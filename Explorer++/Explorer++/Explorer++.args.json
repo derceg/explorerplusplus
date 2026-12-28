@@ -25,6 +25,10 @@
         {
           "Id": "a3d4aea1-cdd0-4dd0-8a6f-76fee56013b5",
           "Command": "--enable-features BackgroundThreadEnumeration"
+        },
+        {
+          "Id": "1b77c2c6-b66d-4679-b8b7-6740a5331c4a",
+          "Command": "--enable-features ShellTreeViewV2"
         }
       ]
     },

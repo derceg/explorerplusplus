@@ -55,7 +55,7 @@ class Tab;
 class BrowserTestBase : public testing::Test
 {
 protected:
-	BrowserTestBase();
+	BrowserTestBase(const std::set<Feature> &featuresToEnable = {});
 	~BrowserTestBase();
 
 	BrowserFake *AddBrowser(const WindowStorageData &storageData = {});

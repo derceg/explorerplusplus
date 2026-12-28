@@ -37,6 +37,7 @@ class Runtime;
 class ShellBrowserEvents;
 class ShellBrowserFactory;
 class ShellBrowserImpl;
+class ShellTreePresenter;
 class ShellTreeView;
 class StatusBar;
 class TabBar;
@@ -144,6 +145,7 @@ private:
 
 	// Treeview
 	std::unique_ptr<FoldersPane> m_foldersPane;
+	std::unique_ptr<ShellTreePresenter> m_shellTreePresenter;
 	ShellTreeView *m_shellTreeView = nullptr;
 
 	std::unique_ptr<BrowserPane> m_browserPane;

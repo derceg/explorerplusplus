@@ -22,6 +22,7 @@ public:
 	DrivesToolbarView *GetDrivesToolbarView() const override;
 	Applications::ApplicationToolbarView *GetApplicationToolbarView() const override;
 	FoldersPaneView *GetFoldersPaneView() const override;
+	ShellTreeViewV2 *GetShellTreeView() const override;
 	DisplayWindowView *GetDisplayWindowView() const override;
 	StatusBarView *GetStatusBarView() const override;
 	void FocusNextWindow(FocusChangeDirection direction) override;
