@@ -12,6 +12,7 @@
 #include "MainRebarView.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include "ShellBrowser/ShellBrowserView.h"
+#include "ShellTreeViewV2.h"
 #include "StatusBarView.h"
 #include "../Helper/Rect.h"
 #include <gtest/gtest.h>
@@ -20,6 +21,7 @@ class BrowserViewImplTest : public BrowserTestBase
 {
 protected:
 	BrowserViewImplTest() :
+		BrowserTestBase({ Feature::ShellTreeViewV2 }),
 		m_browser(AddBrowser()),
 		m_browserView(m_browser->GetView()),
 		m_testApi(m_browserView)
@@ -121,6 +123,16 @@ TEST_F(BrowserViewImplTest, FocusAfterTabSwitch)
 	m_browser->GetActiveTabBar()->SelectTab(*tab1);
 	m_browser->GetActiveTabBar()->SelectTab(*tab2);
 	EXPECT_TRUE(addressBarView->ContainsFocus());
+
+	auto *shellTreeView = m_browserView->GetShellTreeView();
+	shellTreeView->Focus();
+	ASSERT_TRUE(shellTreeView->ContainsFocus());
+
+	// Treeview focus shouldn't be considered when switching tabs. So, if the treeview has focus
+	// when switching to another tab, the focus should be set to the listview when switching back.
+	m_browser->GetActiveTabBar()->SelectTab(*tab1);
+	m_browser->GetActiveTabBar()->SelectTab(*tab2);
+	EXPECT_TRUE(tab2->GetShellBrowser()->GetView()->ContainsFocus());
 }
 
 TEST_F(BrowserViewImplTest, HiddenViewCannotReceiveFocus)
@@ -167,6 +179,14 @@ TEST_F(BrowserViewImplTest, RestoreFocusOnActivation)
 
 	m_testApi.Activate();
 	EXPECT_TRUE(tab->GetShellBrowser()->GetView()->ContainsFocus());
+
+	m_browserView->OnTargetFocused(BrowserView::FocusTarget::TreeView);
+
+	SetFocus(nullptr);
+	ASSERT_EQ(GetFocus(), nullptr);
+
+	m_testApi.Activate();
+	EXPECT_TRUE(m_browserView->GetShellTreeView()->ContainsFocus());
 }
 
 class BrowserViewImplLayoutTest : public BrowserViewImplTest
