@@ -283,6 +283,7 @@
     <ClCompile Include="ShellLinkResolverFake.cpp" />
     <ClCompile Include="ShellNameParserFake.cpp" />
     <ClCompile Include="ShellTreePresenterTest.cpp" />
+    <ClCompile Include="ShellTreePresenterTestApi.cpp" />
     <ClCompile Include="SimulatedFileSystemWatcherFactory.cpp" />
     <ClCompile Include="SimulatedFileSystemWatcher.cpp" />
     <ClCompile Include="SimulatedFileSystem.cpp" />
@@ -520,6 +521,7 @@
     <ClInclude Include="RootMenuViewTestApi.h" />
     <ClInclude Include="ShellLinkResolverFake.h" />
     <ClInclude Include="ShellNameParserFake.h" />
+    <ClInclude Include="ShellTreePresenterTestApi.h" />
     <ClInclude Include="SimulatedFileSystemWatcherFactory.h" />
     <ClInclude Include="SimulatedFileSystemWatcher.h" />
     <ClInclude Include="SimulatedFileSystem.h" />

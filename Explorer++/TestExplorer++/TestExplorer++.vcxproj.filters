@@ -701,6 +701,9 @@
     <ClCompile Include="ShellTreePresenterTest.cpp">
       <Filter>ShellTreeViewV2</Filter>
     </ClCompile>
+    <ClCompile Include="ShellTreePresenterTestApi.cpp">
+      <Filter>ShellTreeViewV2</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Bookmarks">
@@ -1174,6 +1177,9 @@
     </ClInclude>
     <ClInclude Include="BrowserViewImplTestApi.h">
       <Filter>Browser\UI\Views</Filter>
+    </ClInclude>
+    <ClInclude Include="ShellTreePresenterTestApi.h">
+      <Filter>ShellTreeViewV2</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -5,18 +5,22 @@
 #include "stdafx.h"
 #include "ShellTreePresenter.h"
 #include "AppServices.h"
+#include "Browser.h"
+#include "MouseEvent.h"
+#include "ShellEntry.h"
 #include "ShellTreeViewNode.h"
 #include "ShellTreeViewV2.h"
-#include "TestHelper.h"
 
 ShellTreePresenter::ShellTreePresenter(ShellTreeViewV2 *view,
-	const std::vector<PidlAbsolute> &rootPidls, AppServices *appServices) :
+	const std::vector<PidlAbsolute> &rootPidls, Browser *browser, AppServices *appServices) :
 	m_view(view),
+	m_browser(browser),
 	m_shellEntryCollection(appServices->GetShellContext(), ShellItemFilter::ItemType::FoldersOnly,
 		ShellItemFilter::HiddenItemPolicy::Include),
 	m_adapter(&m_shellEntryCollection, appServices->GetRuntime(), appServices->GetIconFetcher())
 {
 	m_view->SetAdapter(&m_adapter);
+	m_view->SetDelegate(this);
 
 	SetUpRootNodes(rootPidls);
 }
@@ -30,8 +34,9 @@ void ShellTreePresenter::SetUpRootNodes(const std::vector<PidlAbsolute> &rootPid
 	}
 }
 
-const ShellTreeViewAdapter *ShellTreePresenter::GetAdaptorForTesting() const
+void ShellTreePresenter::OnNodeMiddleClicked(TreeViewNode *targetNode, const MouseEvent &event)
 {
-	CHECK(IsInTest());
-	return &m_adapter;
+	const auto *shellEntry = m_adapter.GetShellEntryForNode(targetNode);
+	const auto &pidl = shellEntry->GetPidl();
+	m_browser->OpenItem(pidl.Raw(), DetermineOpenDisposition(true, event.ctrlKey, event.shiftKey));
 }

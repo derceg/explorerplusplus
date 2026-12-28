@@ -28,6 +28,10 @@ public:
 	concurrencpp::generator<ShellEntry *> GetTopLevelEntries();
 	size_t GetTopLevelEntryIndex(const ShellEntry *shellEntry) const;
 
+	// Searches for an existing item in the collection.
+	ShellEntry *MaybeGetEntryForPidl(const PidlAbsolute &pidl) const;
+
+	// Searches for an item in the collection, with parent items being loaded if necessary.
 	ShellEntry *MaybeLoadEntryForPidl(const PidlAbsolute &pidl);
 
 	// Signals
@@ -37,6 +41,12 @@ public:
 	SignalWrapper<ShellEntryCollection, void(ShellEntry *shellEntry)> entryRemovedSignal;
 
 private:
+	enum class LoadChildren
+	{
+		No,
+		Yes
+	};
+
 	void OnShellEntryAdded(ShellEntry *shellEntry);
 	void OnShellEntryRenamed(ShellEntry *shellEntry);
 	void OnShellEntryUpdated(ShellEntry *shellEntry);
@@ -45,7 +55,10 @@ private:
 
 	void AddEntryObservers(ShellEntry *shellEntry);
 
-	ShellEntry *MaybeLoadEntryForPidl(const PidlAbsolute &pidl, ShellEntry *currentEntry);
+	static ShellEntry *MaybeFindEntryForPidl(const PidlAbsolute &pidl,
+		const std::vector<std::unique_ptr<ShellEntry>> &topLevelEntries, LoadChildren loadChildren);
+	static ShellEntry *MaybeFindEntryForPidl(const PidlAbsolute &pidl, ShellEntry *currentEntry,
+		LoadChildren loadChildren);
 
 	ShellContext *const m_shellContext;
 	const ShellItemFilter::ItemType m_childItemType;

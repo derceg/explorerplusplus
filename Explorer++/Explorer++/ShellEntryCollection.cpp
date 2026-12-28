@@ -46,13 +46,22 @@ size_t ShellEntryCollection::GetTopLevelEntryIndex(const ShellEntry *shellEntry)
 	return std::distance(m_topLevelEntries.begin(), itr);
 }
 
+ShellEntry *ShellEntryCollection::MaybeGetEntryForPidl(const PidlAbsolute &pidl) const
+{
+	return MaybeFindEntryForPidl(pidl, m_topLevelEntries, LoadChildren::No);
+}
+
 ShellEntry *ShellEntryCollection::MaybeLoadEntryForPidl(const PidlAbsolute &pidl)
 {
-	for (const auto &child : m_topLevelEntries)
-	{
-		auto *entry = MaybeLoadEntryForPidl(pidl, child.get());
+	return MaybeFindEntryForPidl(pidl, m_topLevelEntries, LoadChildren::Yes);
+}
 
-		if (entry)
+ShellEntry *ShellEntryCollection::MaybeFindEntryForPidl(const PidlAbsolute &pidl,
+	const std::vector<std::unique_ptr<ShellEntry>> &topLevelEntries, LoadChildren loadChildren)
+{
+	for (const auto &child : topLevelEntries)
+	{
+		if (auto *entry = MaybeFindEntryForPidl(pidl, child.get(), loadChildren))
 		{
 			return entry;
 		}
@@ -61,8 +70,8 @@ ShellEntry *ShellEntryCollection::MaybeLoadEntryForPidl(const PidlAbsolute &pidl
 	return nullptr;
 }
 
-ShellEntry *ShellEntryCollection::MaybeLoadEntryForPidl(const PidlAbsolute &pidl,
-	ShellEntry *currentEntry)
+ShellEntry *ShellEntryCollection::MaybeFindEntryForPidl(const PidlAbsolute &pidl,
+	ShellEntry *currentEntry, LoadChildren loadChildren)
 {
 	if (!currentEntry->GetPidl().IsAncestor(pidl))
 	{
@@ -74,13 +83,16 @@ ShellEntry *ShellEntryCollection::MaybeLoadEntryForPidl(const PidlAbsolute &pidl
 		return currentEntry;
 	}
 
-	currentEntry->LoadChildren();
+	if (loadChildren == LoadChildren::Yes)
+	{
+		currentEntry->LoadChildren();
+	}
 
 	for (auto *child : currentEntry->GetChildren())
 	{
-		if (auto *shellEntry = MaybeLoadEntryForPidl(pidl, child))
+		if (auto *entry = MaybeFindEntryForPidl(pidl, child, loadChildren))
 		{
-			return shellEntry;
+			return entry;
 		}
 	}
 

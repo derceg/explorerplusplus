@@ -177,7 +177,7 @@ void BrowserImpl::CreateFolderControls()
 	{
 		std::vector<PidlAbsolute> rootPidls = { GetRootPidl() };
 		m_shellTreePresenter = std::make_unique<ShellTreePresenter>(m_view.GetShellTreeView(),
-			rootPidls, m_appServices);
+			rootPidls, this, m_appServices);
 	}
 	else
 	{
