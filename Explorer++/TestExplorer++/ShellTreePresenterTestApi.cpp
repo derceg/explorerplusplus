@@ -11,9 +11,11 @@ ShellTreePresenterTestApi::ShellTreePresenterTestApi(ShellTreePresenter *present
 {
 }
 
-ShellEntry *ShellTreePresenterTestApi::MaybeGetShellEntryForPidl(const PidlAbsolute &pidl) const
+ShellEntry *ShellTreePresenterTestApi::GetShellEntryForPidl(const PidlAbsolute &pidl) const
 {
-	return m_presenter->m_shellEntryCollection.MaybeGetEntryForPidl(pidl);
+	auto *shellEntry = m_presenter->m_shellEntryCollection.MaybeGetEntryForPidl(pidl);
+	CHECK(shellEntry);
+	return shellEntry;
 }
 
 TreeViewDelegate *ShellTreePresenterTestApi::GetDelegate()

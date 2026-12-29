@@ -15,7 +15,7 @@ class ShellTreePresenterTestApi
 public:
 	ShellTreePresenterTestApi(ShellTreePresenter *presenter);
 
-	ShellEntry *MaybeGetShellEntryForPidl(const PidlAbsolute &pidl) const;
+	ShellEntry *GetShellEntryForPidl(const PidlAbsolute &pidl) const;
 	TreeViewDelegate *GetDelegate();
 	ShellTreeViewAdapter *GetAdaptor();
 	const ShellTreeViewAdapter *GetAdaptor() const;

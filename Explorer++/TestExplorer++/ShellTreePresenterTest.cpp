@@ -66,6 +66,31 @@ TEST_F(ShellTreePresenterTest, InitialItems)
 	VerifyViewItems(&presenterTestApi, { rootPidl, folder1Pidl, folder2Pidl });
 }
 
+TEST_F(ShellTreePresenterTest, SelectionWhenStartupFinished)
+{
+	auto *fileSystem = m_shellContext.GetFileSystem();
+
+	auto rootPidl = fileSystem->GetRoot();
+	auto folderPidl = fileSystem->AddFolder(rootPidl, L"Folder");
+
+	m_browser->AddTab(folderPidl);
+
+	std::vector<PidlAbsolute> rootPidls = { rootPidl };
+	ShellTreePresenter presenter(m_view, rootPidls, m_browser, &m_appServices);
+	ShellTreePresenterTestApi presenterTestApi(&presenter);
+
+	// Initially, the root node should be selected.
+	const auto *adaptor = presenterTestApi.GetAdaptor();
+	const auto *rootShellEntry = presenterTestApi.GetShellEntryForPidl(rootPidl);
+	EXPECT_EQ(m_view->GetSelectedNode(), adaptor->GetNodeForShellEntry(rootShellEntry));
+
+	m_browser->SetLifecycleState(Browser::LifecycleState::Main);
+
+	// Once the browser enters the main lifecycle state, the active folder should be selected.
+	const auto *folderShellEntry = presenterTestApi.GetShellEntryForPidl(folderPidl);
+	EXPECT_EQ(m_view->GetSelectedNode(), adaptor->GetNodeForShellEntry(folderShellEntry));
+}
+
 TEST_F(ShellTreePresenterTest, OnNodeMiddleClicked)
 {
 	m_browser->AddTab(L"c:\\");
@@ -79,12 +104,11 @@ TEST_F(ShellTreePresenterTest, OnNodeMiddleClicked)
 	ShellTreePresenter presenter(m_view, rootPidls, m_browser, &m_appServices);
 	ShellTreePresenterTestApi presenterTestApi(&presenter);
 
-	auto *shellEntry = presenterTestApi.MaybeGetShellEntryForPidl(folderPidl);
-	ASSERT_NE(shellEntry, nullptr);
+	const auto *folderShellEntry = presenterTestApi.GetShellEntryForPidl(folderPidl);
 
 	auto *delegate = presenterTestApi.GetDelegate();
 	auto *adaptor = presenterTestApi.GetAdaptor();
-	delegate->OnNodeMiddleClicked(adaptor->GetNodeForShellEntry(shellEntry),
+	delegate->OnNodeMiddleClicked(adaptor->GetNodeForShellEntry(folderShellEntry),
 		{ { 0, 0 }, false, false });
 	ASSERT_EQ(m_browser->GetActiveTabBar()->GetNumTabs(), 2);
 

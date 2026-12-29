@@ -98,9 +98,6 @@ ShellTreeView::ShellTreeView(HWND parent, Browser *browser, AppServices *appServ
 				return;
 			}
 
-			// Updating the treeview selection is relatively expensive, so it's not done at all
-			// during startup. Therefore, the selection will be set a single time, once the
-			// application initialization is complete and all tabs have been restored.
 			UpdateSelection();
 		}));
 
@@ -1499,16 +1496,6 @@ void ShellTreeView::UpdateSelection()
 
 	auto *selectedShellBrowser = GetSelectedShellBrowser();
 
-	// When locating a folder in the treeview, each of the parent folders has to be enumerated. UNC
-	// paths are contained within the Network folder and that folder can take a significant amount
-	// of time to enumerate (e.g. 30 seconds).
-	// Therefore, locating a UNC path can take a non-trivial amount of time, as the Network folder
-	// will have to be enumerated first. As that work is all done on the main thread, the
-	// application will hang while the enumeration completes, something that's especially noticeable
-	// on startup.
-	// Note that mapped drives don't have that specific issue, as they're contained within the This
-	// PC folder. However, there is still the general problem that each parent folder has to be
-	// enumerated and all the work is done on the main thread.
 	if (PathIsUNC(selectedShellBrowser->GetDirectoryPath().c_str()))
 	{
 		return;

@@ -4,13 +4,15 @@
 
 #pragma once
 
+#include "Browser.h"
 #include "ShellEntryCollection.h"
 #include "ShellTreeViewAdapter.h"
 #include "TreeViewDelegate.h"
+#include <boost/signals2.hpp>
 #include <vector>
 
 class AppServices;
-class Browser;
+struct Config;
 class PidlAbsolute;
 class ShellTreeViewV2;
 
@@ -26,6 +28,9 @@ private:
 
 	void SetUpRootNodes(const std::vector<PidlAbsolute> &rootPidls);
 
+	void OnBrowserLifecycleStateChanged(Browser::LifecycleState updatedState);
+	void UpdateSelection();
+
 	// TreeViewDelegate
 	void OnNodeMiddleClicked(TreeViewNode *targetNode, const MouseEvent &event) override;
 	void OnBeginDrag(TreeViewNode *targetNode) override;
@@ -35,6 +40,8 @@ private:
 
 	ShellTreeViewV2 *const m_view;
 	Browser *const m_browser;
+	const Config *const m_config;
 	ShellEntryCollection m_shellEntryCollection;
 	ShellTreeViewAdapter m_adapter;
+	std::vector<boost::signals2::scoped_connection> m_connections;
 };
