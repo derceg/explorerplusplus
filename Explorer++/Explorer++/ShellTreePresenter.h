@@ -28,6 +28,10 @@ private:
 
 	// TreeViewDelegate
 	void OnNodeMiddleClicked(TreeViewNode *targetNode, const MouseEvent &event) override;
+	void OnBeginDrag(TreeViewNode *targetNode) override;
+	void OnBeginRightButtonDrag(TreeViewNode *targetNode) override;
+
+	void StartDrag(TreeViewNode *targetNode);
 
 	ShellTreeViewV2 *const m_view;
 	Browser *const m_browser;

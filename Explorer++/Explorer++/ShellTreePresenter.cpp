@@ -10,6 +10,7 @@
 #include "ShellEntry.h"
 #include "ShellTreeViewNode.h"
 #include "ShellTreeViewV2.h"
+#include "../Helper/DragDropHelper.h"
 
 ShellTreePresenter::ShellTreePresenter(ShellTreeViewV2 *view,
 	const std::vector<PidlAbsolute> &rootPidls, Browser *browser, AppServices *appServices) :
@@ -39,4 +40,20 @@ void ShellTreePresenter::OnNodeMiddleClicked(TreeViewNode *targetNode, const Mou
 	const auto *shellEntry = m_adapter.GetShellEntryForNode(targetNode);
 	const auto &pidl = shellEntry->GetPidl();
 	m_browser->OpenItem(pidl.Raw(), DetermineOpenDisposition(true, event.ctrlKey, event.shiftKey));
+}
+
+void ShellTreePresenter::OnBeginDrag(TreeViewNode *targetNode)
+{
+	StartDrag(targetNode);
+}
+
+void ShellTreePresenter::OnBeginRightButtonDrag(TreeViewNode *targetNode)
+{
+	StartDrag(targetNode);
+}
+
+void ShellTreePresenter::StartDrag(TreeViewNode *targetNode)
+{
+	const auto *shellEntry = m_adapter.GetShellEntryForNode(targetNode);
+	StartDragForShellItems({ shellEntry->GetPidl().Raw() });
 }
