@@ -4,7 +4,9 @@
 
 #include "pch.h"
 #include "ShellTreePresenterTestApi.h"
+#include "ShellEntry.h"
 #include "ShellTreePresenter.h"
+#include "ShellTreeViewV2.h"
 
 ShellTreePresenterTestApi::ShellTreePresenterTestApi(ShellTreePresenter *presenter) :
 	m_presenter(presenter)
@@ -16,6 +18,13 @@ ShellEntry *ShellTreePresenterTestApi::GetShellEntryForPidl(const PidlAbsolute &
 	auto *shellEntry = m_presenter->m_shellEntryCollection.MaybeGetEntryForPidl(pidl);
 	CHECK(shellEntry);
 	return shellEntry;
+}
+
+const PidlAbsolute &ShellTreePresenterTestApi::GetSelectedPidl() const
+{
+	const auto *shellEntry =
+		m_presenter->m_adapter.GetShellEntryForNode(m_presenter->m_view->GetSelectedNode());
+	return shellEntry->GetPidl();
 }
 
 TreeViewDelegate *ShellTreePresenterTestApi::GetDelegate()

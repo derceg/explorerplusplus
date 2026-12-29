@@ -111,9 +111,6 @@ ShellTreeView::ShellTreeView(HWND parent, Browser *browser, AppServices *appServ
 		std::bind(&ShellTreeView::UpdateSelection, this),
 		NavigationEventScope::ForActiveShellBrowser(*m_browser)));
 
-	// When manually selecting an item in the treeview, a navigation will be initiated. It's
-	// possible that navigation may fail, in which case, the selection will be reset by this
-	// observer.
 	m_connections.push_back(appServices->GetNavigationEvents()->AddFailedObserver(
 		std::bind(&ShellTreeView::UpdateSelection, this),
 		NavigationEventScope::ForActiveShellBrowser(*m_browser)));

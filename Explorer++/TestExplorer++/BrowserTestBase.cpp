@@ -92,3 +92,9 @@ void BrowserTestBase::NavigateTab(Tab *tab, const std::wstring &path, PidlAbsolu
 
 	wil::assign_to_opt_param(outputPidl, pidl);
 }
+
+void BrowserTestBase::NavigateTab(Tab *tab, const PidlAbsolute &pidl)
+{
+	auto navigateParams = NavigateParams::Normal(pidl.Raw());
+	tab->GetShellBrowser()->GetNavigationController()->Navigate(navigateParams);
+}

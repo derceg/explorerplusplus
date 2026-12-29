@@ -61,6 +61,7 @@ protected:
 	BrowserFake *AddBrowser(const WindowStorageData &storageData = {});
 
 	static void NavigateTab(Tab *tab, const std::wstring &path, PidlAbsolute *outputPidl = nullptr);
+	static void NavigateTab(Tab *tab, const PidlAbsolute &pidl);
 
 	CommandLine::Settings m_commandLineSettings;
 	AppServices m_appServices;

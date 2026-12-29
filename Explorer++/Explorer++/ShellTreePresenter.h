@@ -13,8 +13,10 @@
 
 class AppServices;
 struct Config;
+class NavigationEvents;
 class PidlAbsolute;
 class ShellTreeViewV2;
+class TabEvents;
 
 // Manages a TreeView instance that contains a hierarchical set of shell folders.
 class ShellTreePresenter : private TreeViewDelegate
@@ -27,7 +29,7 @@ private:
 	friend class ShellTreePresenterTestApi;
 
 	void SetUpRootNodes(const std::vector<PidlAbsolute> &rootPidls);
-
+	void AddSelectionObservers(NavigationEvents *navigationEvents, TabEvents *tabEvents);
 	void OnBrowserLifecycleStateChanged(Browser::LifecycleState updatedState);
 	void UpdateSelection();
 

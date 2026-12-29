@@ -7,10 +7,12 @@
 #include "AppServices.h"
 #include "Config.h"
 #include "MouseEvent.h"
+#include "ShellBrowser/NavigationEvents.h"
 #include "ShellBrowser/ShellBrowser.h"
 #include "ShellEntry.h"
 #include "ShellTreeViewNode.h"
 #include "ShellTreeViewV2.h"
+#include "TabEvents.h"
 #include "../Helper/DragDropHelper.h"
 
 ShellTreePresenter::ShellTreePresenter(ShellTreeViewV2 *view,
@@ -27,8 +29,7 @@ ShellTreePresenter::ShellTreePresenter(ShellTreeViewV2 *view,
 
 	SetUpRootNodes(rootPidls);
 
-	m_connections.push_back(m_browser->AddLifecycleStateChangedObserver(
-		std::bind_front(&ShellTreePresenter::OnBrowserLifecycleStateChanged, this)));
+	AddSelectionObservers(appServices->GetNavigationEvents(), appServices->GetTabEvents());
 }
 
 void ShellTreePresenter::SetUpRootNodes(const std::vector<PidlAbsolute> &rootPidls)
@@ -38,6 +39,38 @@ void ShellTreePresenter::SetUpRootNodes(const std::vector<PidlAbsolute> &rootPid
 		auto *topLevelItem = m_shellEntryCollection.AddTopLevelEntry(rootPidl);
 		m_view->ExpandNode(m_adapter.GetNodeForShellEntry(topLevelItem));
 	}
+}
+
+void ShellTreePresenter::AddSelectionObservers(NavigationEvents *navigationEvents,
+	TabEvents *tabEvents)
+{
+	m_connections.push_back(m_browser->AddLifecycleStateChangedObserver(
+		std::bind_front(&ShellTreePresenter::OnBrowserLifecycleStateChanged, this)));
+
+	m_connections.push_back(m_config->synchronizeTreeview.addObserver(
+		std::bind(&ShellTreePresenter::UpdateSelection, this)));
+
+	m_connections.push_back(
+		m_config->showFolders.addObserver(std::bind(&ShellTreePresenter::UpdateSelection, this)));
+
+	m_connections.push_back(navigationEvents->AddCommittedObserver(
+		std::bind(&ShellTreePresenter::UpdateSelection, this),
+		NavigationEventScope::ForActiveShellBrowser(*m_browser)));
+
+	// When manually selecting an item in the treeview, a navigation will be initiated. It's
+	// possible that navigation may fail, in which case, the selection will be reset by this
+	// observer.
+	m_connections.push_back(
+		navigationEvents->AddFailedObserver(std::bind(&ShellTreePresenter::UpdateSelection, this),
+			NavigationEventScope::ForActiveShellBrowser(*m_browser)));
+
+	m_connections.push_back(navigationEvents->AddCancelledObserver(
+		std::bind(&ShellTreePresenter::UpdateSelection, this),
+		NavigationEventScope::ForActiveShellBrowser(*m_browser)));
+
+	m_connections.push_back(
+		tabEvents->AddSelectedObserver(std::bind(&ShellTreePresenter::UpdateSelection, this),
+			TabEventScope::ForBrowser(*m_browser)));
 }
 
 void ShellTreePresenter::OnBrowserLifecycleStateChanged(Browser::LifecycleState updatedState)
